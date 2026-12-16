@@ -1,0 +1,1591 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>技能图谱 H5 设计稿 · 七屏（按代码口径重绘）</title>
+<style>
+:root{
+  --ground:#F4F1E9; --paper:#FCFAF5; --inset:#F7F4EC;
+  --ink:#26241F; --ink2:#3D3A33; --ink3:#5F594D; --ink4:#6B6558;
+  --line:#DCD5C4; --line2:#EAE5D9;
+  --accent:#9E3D2F; --accent-deep:#7A2C22; --accent-tint:#F0DFD9; --accent-line:#C9A99E;
+  --moss:#5E7357; --slate:#52697A; --ochre:#8A743D;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{background:#E6E0D2;overflow:hidden;}
+body{font-family:"PingFang SC","Noto Sans SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;}
+.screen{width:560px;height:1200px;background:var(--ground);position:relative;overflow:hidden;display:none;}
+.screen.on{display:block;}
+.canvas{width:700px;height:1500px;transform:scale(0.8);transform-origin:top left;position:relative;background:var(--ground);}
+
+/* 顶部导航栏 */
+.nav{height:88px;display:flex;align-items:center;justify-content:center;position:relative;}
+.nav .back{position:absolute;left:18px;top:50%;transform:translateY(-50%);width:22px;height:22px;}
+.nav .back svg{width:22px;height:22px;stroke:var(--ink);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}
+.nav .title{font-size:19px;font-weight:700;letter-spacing:2px;}
+.nav .more{position:absolute;right:18px;top:50%;transform:translateY(-50%);font-size:22px;color:var(--ink2);letter-spacing:2px;}
+
+/* 内容区 */
+.page{padding:0 18px;}
+
+/* sheet 纸面区块 */
+.sheet{position:relative;background:var(--paper);border:1.5px solid var(--line);border-radius:9px;padding:18px 19px 16px;overflow:hidden;}
+.sheet-head{display:flex;justify-content:space-between;align-items:baseline;}
+.sheet-kicker{font-size:16.5px;letter-spacing:4.5px;color:var(--ink4);}
+.sheet-tag{font-size:16.5px;color:var(--ink4);}
+.sheet-note{display:block;font-size:18px;color:var(--ink3);margin-top:9px;line-height:1.55;}
+
+/* 状态标签 */
+.state-chip{display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;font-size:16.5px;padding:4px 9px 4px 6px;border-radius:5px;font-weight:700;border:1px solid transparent;line-height:1.4;white-space:nowrap;}
+.state-chip::before{content:"";width:7.5px;height:7.5px;border-radius:2px;margin-right:6px;flex-shrink:0;}
+.state-done{background:var(--accent-tint);color:var(--accent-deep);border-color:var(--accent-line);}
+.state-done::before{background:var(--accent-deep);}
+.state-active{background:#E6ECD9;color:#4A5D3A;border-color:#AFBE9D;}
+.state-active::before{background:#4A5D3A;border:1.5px solid #4A5D3A;box-sizing:border-box;opacity:.55;}
+.state-locked{background:#EAE5D9;color:#4A463D;border-color:var(--line);}
+.state-locked::before{background:transparent;border:1.5px solid #7C7260;box-sizing:border-box;}
+
+/* 筛选 chip */
+.chip-row{white-space:nowrap;overflow:hidden;margin-top:20px;}
+.chip{display:inline-block;padding:10px 18px;margin-right:10px;background:var(--paper);border-radius:6px;font-size:19.5px;color:var(--ink3);border:1.5px solid var(--line);}
+.chip.on{background:var(--accent);color:var(--paper);border-color:var(--accent);}
+.chip-count{font-size:15px;color:var(--ink4);margin-left:5px;}
+.chip.on .chip-count{color:var(--paper);opacity:.8;}
+
+/* 分段 */
+.seg-bar{display:flex;background:var(--paper);border:1.5px solid var(--line);border-radius:8px;padding:4.5px;margin-top:15px;}
+.seg-tab{flex:1;text-align:center;padding:10px 0;font-size:19.5px;color:var(--ink3);border-radius:4.5px;}
+.seg-tab.on{background:var(--accent-tint);color:var(--accent-deep);font-weight:700;}
+.seg-count{font-size:16.5px;color:var(--ink4);margin-left:3px;}
+
+/* 底部 tabBar */
+.tabbar{position:absolute;left:0;right:0;bottom:0;height:104px;background:var(--paper);border-top:1px solid #E6E0D2;display:flex;padding-top:9px;}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;color:#8C8474;font-size:14px;}
+.tab img{width:34px;height:34px;}
+.tab.on{color:var(--accent);font-weight:700;}
+.home-ind{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);width:150px;height:4px;border-radius:2px;background:#B9B2A2;}
+
+/* ───────── 01 图谱 ───────── */
+.head-line{display:flex;align-items:flex-end;justify-content:space-between;padding:4px 1.5px 13px;}
+.head-main{display:flex;align-items:baseline;}
+.head-num{font-size:37px;font-weight:700;color:var(--accent);line-height:1.05;letter-spacing:-.7px;}
+.head-of{font-size:19.5px;color:var(--ink3);margin-left:6px;}
+.head-cap{font-size:19.5px;color:var(--ink2);margin-left:7px;}
+.head-sub{font-size:16.5px;color:var(--ink4);padding-bottom:4px;}
+.notice{display:flex;align-items:center;padding:16px 18px 16px 16px;margin-bottom:15px;background:var(--paper);border:1.5px solid var(--line);border-left:4.5px solid var(--accent);border-radius:6px;}
+.notice-main{flex:1;min-width:0;}
+.notice-kicker{display:block;font-size:15px;font-weight:700;letter-spacing:3px;color:var(--accent-deep);margin-bottom:4px;}
+.notice-text{display:block;font-size:19.5px;color:var(--ink2);line-height:1.5;}
+.notice-arrow{font-size:22px;color:#B5AC98;margin-left:12px;}
+.plate{position:relative;background:var(--paper);border:1.5px solid var(--line);border-radius:9px;padding:19px 19px 18px;overflow:hidden;}
+.plate::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--accent);}
+.plate .trace-cell{width:29.8px;height:28.4px;}
+.specimen{display:flex;align-items:center;margin-top:4px;}
+.figure{width:128px;height:142px;flex-shrink:0;display:flex;align-items:center;justify-content:center;}
+.figure img{width:128px;height:137px;object-fit:contain;}
+.anno-col{flex:1;min-width:0;padding-left:19px;border-left:1px solid var(--line2);}
+.anno{padding:5px 0;}
+.anno:not(:last-child){border-bottom:1px dashed var(--line2);}
+.anno-label{display:block;font-size:16.5px;color:var(--accent);font-weight:700;}
+.anno-text{display:block;font-size:19.5px;color:var(--ink2);line-height:1.5;margin-top:3px;}
+.plate-title-row{display:flex;align-items:center;justify-content:space-between;margin-top:12px;}
+.plate-name{font-size:28px;font-weight:800;color:var(--ink);flex:1;min-width:0;}
+.plate-goal{display:block;font-size:19.5px;color:var(--ink3);line-height:1.55;margin-top:6px;}
+.lead-text{display:block;font-size:18px;color:var(--ink3);line-height:1.6;margin-top:6px;}
+.trace-block{display:flex;align-items:flex-end;margin-top:13px;}
+.trace-grid{display:flex;flex-wrap:wrap;width:209px;}
+.trace-cell{display:flex;}
+.trace-dot{flex:1;background:#F0EBDE;border:1px solid #E4DED0;}
+.trace-dot.on{background:var(--accent);border-color:var(--accent-deep);}
+.trace-cap{display:block;font-size:15px;color:var(--ink4);margin-top:7px;letter-spacing:1px;}
+.trace-side{flex:1;padding-left:18px;display:flex;flex-direction:column;align-items:flex-end;}
+.trace-side-num{font-size:39px;font-weight:700;color:var(--accent);line-height:1;}
+.trace-side-cap{font-size:16.5px;color:var(--ink4);margin-top:4px;}
+.plate-actions{display:flex;margin-top:15px;gap:12px;}
+.plate-btn{flex:1;text-align:center;padding:16px 10px;border-radius:6px;background:var(--accent);color:var(--paper);font-size:21px;font-weight:700;}
+.plate-btn.ghost{background:var(--paper);color:var(--accent-deep);border:1.5px solid var(--accent-line);}
+.index-head{display:flex;justify-content:space-between;align-items:center;margin:22px 3px 10px;}
+.index-title{font-size:19.5px;letter-spacing:4.5px;color:var(--ink4);}
+.index-count{font-size:18px;letter-spacing:0;margin-left:6px;}
+.index-actions{display:flex;align-items:center;gap:8px;}
+.index-all{font-size:18px;color:var(--accent-deep);font-weight:700;padding:6px 10px;}
+.index-add{font-size:19.5px;color:var(--accent-deep);font-weight:700;padding:6px 14px;border:1.5px solid var(--accent-line);border-radius:6px;}
+.row{display:flex;align-items:center;background:var(--paper);border:1.5px solid var(--line);border-radius:7.5px;padding:13px 14px;margin-bottom:10px;}
+.row-figure{width:72px;height:72px;flex-shrink:0;display:flex;align-items:center;justify-content:center;}
+.row-motif{width:66px;height:66px;object-fit:contain;}
+.view-status-locked .row-motif{opacity:.4;}
+.row-body{flex:1;margin-left:14px;min-width:0;}
+.row-head{display:flex;align-items:center;justify-content:space-between;}
+.row-head .state-chip{margin-left:12px;}
+.row-name{font-size:22.5px;font-weight:700;color:var(--ink);flex:1;min-width:0;}
+.row-meta{display:block;font-size:16.5px;color:var(--ink4);margin-top:5px;line-height:1.4;}
+.row-guard{display:block;font-size:16.5px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.guard-done{color:var(--accent-deep);} .guard-active{color:#4A5D3A;} .guard-locked{color:var(--ink3);}
+.row-arrow{font-size:24px;color:#B5AC98;margin-left:3px;flex-shrink:0;}
+
+/* ───────── 02 技能详情 ───────── */
+.d-sheet{padding-bottom:5px;}
+.d-figure{display:flex;justify-content:center;padding:6px 0 2px;}
+.d-figure img{width:239px;height:239px;object-fit:contain;}
+.d-name{display:block;font-size:33px;font-weight:800;color:var(--ink);margin-top:4px;}
+.d-tags{margin-top:9px;}
+.param-list{margin-top:14px;border-top:1px solid var(--line2);}
+.param{display:flex;align-items:flex-start;padding:11px 0;border-bottom:1px dashed var(--line2);}
+.param:last-child{border-bottom:none;}
+.param-key{width:104px;flex-shrink:0;font-size:16.5px;color:var(--accent);font-weight:700;}
+.param-val{flex:1;font-size:19.5px;color:var(--ink2);line-height:1.5;}
+.card{background:var(--paper);border:1.5px solid var(--line);border-radius:9px;padding:17px 19px;margin-top:14px;}
+.card-label{font-size:19.5px;font-weight:700;color:var(--ink);display:block;margin-bottom:10px;}
+.goal-text{font-size:19.5px;color:var(--ink3);line-height:1.6;display:block;}
+.trace-head{display:flex;justify-content:space-between;align-items:baseline;}
+.trace-head .card-label{margin-bottom:0;}
+.d-num{font-size:16.5px;color:var(--ink3);}
+.d-trace{display:flex;flex-wrap:wrap;margin-top:12px;width:476px;}
+.d-cell{width:68px;height:42px;display:flex;}
+.d-more{display:flex;align-items:center;justify-content:space-between;margin-top:12px;padding:10px 0 3px;border-top:1px dashed var(--line2);font-size:17px;color:var(--accent-deep);font-weight:700;}
+.d-more .ar{font-size:22px;color:var(--accent);margin-left:7px;}
+.d-plist{margin-top:14px;border-top:1px solid var(--line2);padding-top:5px;}
+.d-prow{display:flex;padding:9px 0;border-bottom:1px dashed var(--line2);}
+.d-prow:last-child{border-bottom:none;}
+.d-pdate{font-size:15.5px;color:var(--ink4);width:82px;flex-shrink:0;padding-top:2px;}
+.d-pcontent{flex:1;font-size:18.5px;color:var(--ink);line-height:1.4;}
+.checkbox{width:30px;height:30px;border:2px solid #B5AC98;border-radius:4.5px;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:var(--paper);font-size:19px;}
+.checkbox.checked{background:var(--accent);border-color:var(--accent);}
+.goal-item{display:flex;align-items:center;padding:15px 0;border-top:1.5px solid var(--line2);}
+.goal-item-text{font-size:21px;margin-left:15px;color:var(--ink);}
+.goal-item-text.done{text-decoration:line-through;color:var(--ink4);}
+.action-bar{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:stretch;gap:9px;padding:13px 18px 34px;background:var(--paper);border-top:1px solid #E6E0D2;}
+.act-btn{flex:1;text-align:center;padding:16px 0 14px;border-radius:6px;font-size:20px;font-weight:700;}
+.act-ghost{background:var(--ground);color:var(--ink2);border:1px solid #E2DCCB;}
+.act-primary{background:var(--accent);color:var(--paper);flex:1.4;}
+.act-quiet{flex:0 0 auto;padding:16px 6px 14px;font-size:18px;font-weight:400;color:#8C8474;}
+
+/* ───────── 03 练习记录 ───────── */
+.pr-stat-row{display:flex;margin-top:18px;align-items:stretch;}
+.pr-stat{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;padding-left:16px;}
+.pr-stat:first-child{padding-left:0;}
+.pr-stat + .pr-stat{border-left:1px solid var(--line2);}
+.pr-num{font-size:42px;font-weight:800;color:var(--ink);line-height:1.05;}
+.pr-cap{font-size:16px;color:var(--ink4);margin-top:6px;}
+.pr-last{display:block;font-size:16px;color:var(--ink4);margin-top:13px;}
+.pr-log{margin-top:9px;}
+.pr-group{margin-top:15px;}
+.pr-date{display:flex;justify-content:space-between;align-items:baseline;padding:0 3px 7px;border-bottom:1.5px solid var(--line);}
+.pr-date-label{font-size:18px;font-weight:700;color:var(--ink);letter-spacing:1.5px;}
+.pr-date-count{font-size:15px;color:var(--ink4);}
+.pr-row{display:flex;align-items:flex-start;padding:15px 3px;border-bottom:1px dashed var(--line2);}
+.pr-motif{width:57px;height:57px;flex-shrink:0;object-fit:contain;}
+.pr-body{flex:1;min-width:0;margin-left:12px;}
+.pr-row-head{display:flex;justify-content:space-between;align-items:baseline;}
+.pr-skill{font-size:16.5px;color:var(--accent-deep);font-weight:700;}
+.pr-duration{font-size:15px;color:var(--ink4);flex-shrink:0;margin-left:9px;}
+.pr-content{display:block;font-size:20px;color:var(--ink);line-height:1.45;margin-top:4px;}
+.pr-add-bar{position:absolute;left:0;right:0;bottom:0;padding:13px 18px 34px;background:var(--paper);border-top:1px solid #E6E0D2;}
+.pr-add-btn{background:var(--accent);color:var(--paper);text-align:center;padding:18px 0 16px;border-radius:6px;font-size:21px;font-weight:700;}
+
+/* ───────── 04 徽章印谱 ───────── */
+.seal-row{display:flex;align-items:flex-end;margin-top:18px;}
+.seal-stat{flex-shrink:0;width:180px;display:flex;flex-direction:column;}
+.seal-figure{display:flex;align-items:baseline;}
+.seal-num{font-size:63px;font-weight:800;color:var(--ink);line-height:1;letter-spacing:-1.5px;}
+.seal-unit{font-size:22.5px;font-weight:700;color:var(--ink3);margin-left:3px;}
+.seal-cap{font-size:16.5px;color:var(--ink3);margin-top:7px;}
+.seal-side{flex:1;padding-left:19px;border-left:1px solid var(--line2);}
+.seal-side-l{display:block;font-size:16.5px;color:var(--ink3);}
+.seal-side-v{display:block;font-size:21px;font-weight:700;color:var(--ink);margin:1px 0 10px;}
+.seal-side-v:last-child{margin-bottom:0;}
+.section-note{font-size:16.5px;color:var(--ink4);margin:15px 2px 11px;}
+.seal-grid{display:flex;flex-wrap:wrap;}
+.seal-item{width:33.33%;padding:0 6px 21px;display:flex;flex-direction:column;align-items:center;}
+.seal-mark{width:91px;height:91px;border-radius:6px;display:flex;align-items:center;justify-content:center;border:1.5px dashed var(--line);background:var(--inset);}
+.seal-mark.on{border:1.5px solid var(--accent);background:var(--accent);box-shadow:inset 0 0 0 3px var(--paper), inset 0 0 0 4.5px rgba(0,0,0,.18);}
+.seal-glyph{font-size:34px;font-weight:700;color:var(--paper);letter-spacing:-1px;line-height:1;}
+.seal-name{font-size:18px;color:var(--ink);margin-top:10px;text-align:center;line-height:1.35;height:49px;display:flex;align-items:flex-start;justify-content:center;word-break:break-all;}
+.seal-locked .seal-name{color:var(--ink4);}
+.seal-meta{font-size:15px;color:var(--ink4);margin-top:3px;text-align:center;}
+
+/* ───────── 05 我的 ───────── */
+.colophon{position:relative;background:var(--paper);border:1.5px solid var(--line);border-radius:9px;padding:18px 19px 17px;overflow:hidden;}
+.sign-row{display:flex;align-items:center;margin-top:16px;}
+.avatar{width:75px;height:75px;border-radius:6px;flex-shrink:0;background:var(--accent-tint);border:1.5px solid var(--accent);display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:800;color:var(--accent-deep);}
+.sign-info{flex:1;min-width:0;margin-left:18px;}
+.sign-name{display:block;font-size:28px;font-weight:800;color:var(--ink);}
+.sign-title{display:block;font-size:18px;color:var(--ink3);margin-top:6px;line-height:1.45;}
+.sign-edit{font-size:16.5px;color:var(--accent-deep);padding:7px 14px;border:1.5px solid var(--accent-line);border-radius:6px;flex-shrink:0;}
+.impressum{margin-top:16px;border-top:1px solid var(--line);padding-top:4px;}
+.imp-row{display:flex;justify-content:space-between;align-items:baseline;padding:9px 0;}
+.imp-key{font-size:18px;color:var(--ink3);}
+.imp-val{font-size:19.5px;color:var(--ink);font-weight:700;}
+.imp-val-row{display:flex;align-items:baseline;}
+.imp-more{font-size:15.5px;color:var(--accent-deep);margin-left:10px;text-decoration:underline;}
+.exp-track{height:6px;background:var(--line2);border-radius:999px;margin-top:10px;overflow:hidden;}
+.exp-fill{height:100%;background:var(--accent);border-radius:999px;width:88%;}
+.pf-block{margin-top:22px;}
+.pf-block-title{display:block;font-size:19.5px;letter-spacing:4.5px;color:var(--ink4);margin:0 3px 4px;}
+.head-stat{background:var(--inset);border:1.5px solid var(--line);border-radius:7.5px;padding:16px 19px;margin-top:6px;}
+.hs-main{display:flex;align-items:baseline;}
+.hs-num{font-size:43px;font-weight:800;color:var(--accent);line-height:1;}
+.hs-of{font-size:21px;color:var(--ink3);margin-left:6px;}
+.hs-cap{font-size:18px;color:var(--ink2);margin-left:9px;}
+.hs-sub{display:block;font-size:16.5px;color:var(--ink3);margin-top:7px;}
+.table{border-top:1px solid var(--line);margin-top:4px;}
+.t-row{display:flex;align-items:center;justify-content:space-between;padding:13px 3px;border-bottom:1px solid var(--line2);}
+.t-key{font-size:20px;color:var(--ink);}
+.t-val{font-size:20px;font-weight:700;color:var(--ink);}
+.t-arrow{font-size:24px;color:#B5AC98;}
+.t-danger{color:var(--accent);}
+.dist-list{margin-top:4px;}
+.dist-row{display:flex;align-items:center;padding:6px 3px;}
+.dist-name{width:112px;flex-shrink:0;font-size:17px;color:var(--ink);}
+.dist-name.empty{color:#A69E8E;}
+.dist-bar{flex:1;height:7.5px;background:#EFEADC;border-radius:999px;overflow:hidden;margin:0 12px;}
+.dist-fill{height:100%;border-radius:999px;}
+.dist-num{width:57px;flex-shrink:0;text-align:right;font-size:15.5px;color:var(--ink3);}
+.dist-note{display:block;font-size:15.5px;color:var(--ink4);line-height:1.55;margin:7px 3px 0;}
+.theme-row{display:flex;gap:12px;margin-top:4px;}
+.theme-cell{flex:1;display:flex;flex-direction:column;align-items:flex-start;padding:14px 14px 13px;background:var(--paper);border:1.5px solid var(--line);border-radius:7.5px;}
+.theme-cell.on{border-color:var(--accent);background:var(--inset);}
+.theme-swatch{width:30px;height:30px;border-radius:4.5px;margin-bottom:9px;}
+.theme-name{font-size:19.5px;font-weight:700;color:var(--ink);}
+.theme-cell.on .theme-name{color:var(--accent-deep);}
+.theme-note{font-size:15.5px;color:var(--ink4);margin-top:3px;}
+.data-note{display:block;font-size:15.5px;color:var(--ink3);line-height:1.6;margin:8px 3px 0;}
+.colophon-foot{margin-top:24px;padding:0 3px;font-size:16.5px;color:var(--ink3);line-height:1.6;}
+
+/* ───────── 06 计划 ───────── */
+.ledger-row{display:flex;margin-top:13px;}
+.ledger-stat{flex:1;position:relative;}
+.ledger-stat:not(:first-child){padding-left:20px;}
+.ledger-stat:not(:last-child)::after{content:"";position:absolute;right:0;top:6px;bottom:3px;width:1px;background:var(--line);}
+.ledger-num{display:block;font-size:39px;font-weight:800;color:var(--ink);line-height:1.1;}
+.ledger-cap{display:block;font-size:16.5px;color:var(--ink3);margin-top:3px;}
+.group{margin-top:22px;}
+.group-head{display:flex;align-items:center;margin:0 3px 4px;}
+.group-title{font-size:19.5px;letter-spacing:4.5px;color:var(--ink4);}
+.group-count{font-size:18px;color:var(--ink4);margin-left:7px;}
+.group-add{margin-left:auto;font-size:19.5px;color:#4A5D3A;font-weight:700;padding:6px 13px;border:1.5px solid #AFBE9D;border-radius:6px;}
+.line{display:flex;align-items:center;padding:17px 3px;border-bottom:1px solid var(--line);}
+.line-check{width:33px;height:33px;flex-shrink:0;border:2px solid #B5AC98;border-radius:4.5px;}
+.line-body{flex:1;margin-left:15px;min-width:0;}
+.line-title{display:block;font-size:21.5px;color:var(--ink);line-height:1.4;}
+.line-meta-row{display:flex;align-items:center;margin-top:5px;}
+.line-dot{width:9px;height:9px;border-radius:2px;margin-right:7px;flex-shrink:0;}
+.line-meta{font-size:16.5px;color:var(--ink4);}
+.line-del{font-size:17px;color:var(--accent);padding:12px 4px 12px 12px;flex-shrink:0;}
+
+/* ───────── 07 时间线 ───────── */
+.log{margin-top:22px;}
+.log-group{margin-bottom:24px;}
+.log-date{display:flex;align-items:baseline;margin-bottom:3px;}
+.log-date-main{font-size:19.5px;font-weight:700;color:var(--ink);}
+.log-date-count{font-size:16.5px;color:var(--ink4);margin-left:7px;}
+.log-items{border-top:1px solid var(--line);}
+.log-item{display:flex;align-items:center;padding:15px 0;border-bottom:1px solid var(--line2);}
+.log-mark{flex-shrink:0;text-align:center;min-width:63px;border:1.5px solid var(--line);border-radius:4.5px;padding:4px 9px;}
+.log-mark-txt{font-size:15px;font-weight:700;}
+.mark-accent{border-color:var(--accent-line);} .mark-accent .log-mark-txt{color:var(--accent-deep);}
+.mark-moss{border-color:#AFBE9D;} .mark-moss .log-mark-txt{color:#4A5D3A;}
+.mark-goal{border-color:#4A5D3A;} .mark-goal .log-mark-txt{color:#4A5D3A;font-weight:700;}
+.log-body{flex:1;min-width:0;margin-left:15px;}
+.log-text{display:block;font-size:19.5px;color:var(--ink);line-height:1.45;}
+.log-context{display:block;font-size:15.5px;color:var(--ink4);margin-top:4px;line-height:1.4;}
+.log-time{font-size:16.5px;color:var(--ink4);flex-shrink:0;margin-left:9px;align-self:flex-start;padding-top:2px;}
+</style>
+</head>
+<body>
+<!-- screens injected by script -->
+<script>
+var DATA = {
+ "idx": {
+  "head": {
+   "lit": 2,
+   "total": 13,
+   "days": 11,
+   "text": "2 / 13 项已点亮",
+   "subText": "累计练习 11 天"
+  },
+  "notice": {
+   "kind": "welcome",
+   "kicker": "接上次",
+   "text": "5 天没练了，从搓球接着来",
+   "id": "sk_pingpong"
+  },
+  "focus": {
+   "name": "正手高远球",
+   "domainName": "运动",
+   "levelGoal": "入门",
+   "goal": "把球稳定打到对方后场底线",
+   "annotations": [
+    {
+     "key": "a0",
+     "label": "✓ 已达标",
+     "text": "击球点在右肩前上方"
+    },
+    {
+     "key": "a1",
+     "label": "待达标",
+     "text": "拍面触球瞬间正对"
+    },
+    {
+     "key": "a2",
+     "label": "待达标",
+     "text": "连续对拉 20 拍不失误"
+    }
+   ],
+   "leadText": "练了 6 次　·　上次 12/15　·　还差 2 项子目标",
+   "traceDone": 6,
+   "trace": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+    0,
+    1,
+    0,
+    0,
+    0,
+    1,
+    0,
+    1,
+    0,
+    0,
+    1,
+    0,
+    1,
+    0
+   ],
+   "motifSrc": "/assets/motifs/badminton.png",
+   "state": {
+    "label": "学习中",
+    "icon": "",
+    "kind": "active"
+   }
+  },
+  "statusTabs": [
+   {
+    "id": "all",
+    "name": "全部",
+    "count": 13
+   },
+   {
+    "id": "active",
+    "name": "学习中",
+    "count": 9
+   },
+   {
+    "id": "done",
+    "name": "已点亮",
+    "count": 2
+   },
+   {
+    "id": "locked",
+    "name": "未解锁",
+    "count": 2
+   }
+  ],
+  "domains": [
+   {
+    "id": "frontend",
+    "name": "前端开发",
+    "color": "#52697A"
+   },
+   {
+    "id": "backend",
+    "name": "后端开发",
+    "color": "#6B6252"
+   },
+   {
+    "id": "design",
+    "name": "设计",
+    "color": "#9C6249"
+   },
+   {
+    "id": "language",
+    "name": "语言",
+    "color": "#5E7357"
+   },
+   {
+    "id": "softskill",
+    "name": "软技能",
+    "color": "#8A743D"
+   },
+   {
+    "id": "life",
+    "name": "生活",
+    "color": "#A0522D"
+   },
+   {
+    "id": "sports",
+    "name": "运动",
+    "color": "#3F6E6B"
+   },
+   {
+    "id": "art",
+    "name": "艺术",
+    "color": "#8A5A6B"
+   },
+   {
+    "id": "other",
+    "name": "其他",
+    "color": "#7B7669"
+   }
+  ],
+  "rows": [
+   {
+    "name": "HTML 语义化",
+    "motifSrc": "/assets/motifs/brace.png",
+    "rowMeta": "前端开发 · 入门",
+    "guardText": "已于 2026-11-26 点亮",
+    "kind": "done",
+    "label": "已点亮"
+   },
+   {
+    "name": "CSS 布局",
+    "motifSrc": "/assets/motifs/brace.png",
+    "rowMeta": "前端开发 · 进阶 · 练过 1 次",
+    "guardText": "1/3 目标进行中",
+    "kind": "active",
+    "label": "学习中"
+   },
+   {
+    "name": "JavaScript 核心",
+    "motifSrc": "/assets/motifs/brace.png",
+    "rowMeta": "前端开发 · 进阶",
+    "guardText": "需先完成：CSS 布局",
+    "kind": "locked",
+    "label": "未解锁"
+   },
+   {
+    "name": "Vue 3 组合式 API",
+    "motifSrc": "/assets/motifs/brace.png",
+    "rowMeta": "前端开发 · 精通",
+    "guardText": "需先完成：JavaScript 核心",
+    "kind": "locked",
+    "label": "未解锁"
+   },
+   {
+    "name": "Git 协作",
+    "motifSrc": "/assets/motifs/steps.png",
+    "rowMeta": "软技能 · 入门",
+    "guardText": "已于 2026-12-04 点亮",
+    "kind": "done",
+    "label": "已点亮"
+   },
+   {
+    "name": "技术英语阅读",
+    "motifSrc": "/assets/motifs/book.png",
+    "rowMeta": "语言 · 进阶 · 练过 1 次",
+    "guardText": "0/1 目标进行中",
+    "kind": "active",
+    "label": "学习中"
+   },
+   {
+    "name": "家常烹饪",
+    "motifSrc": "/assets/motifs/pot.png",
+    "rowMeta": "生活 · 入门",
+    "guardText": "1/2 目标进行中",
+    "kind": "active",
+    "label": "学习中"
+   },
+   {
+    "name": "规律跑步",
+    "motifSrc": "/assets/motifs/shoe.png",
+    "rowMeta": "运动 · 入门",
+    "guardText": "0/2 目标进行中",
+    "kind": "active",
+    "label": "学习中"
+   },
+   {
+    "name": "素描基础",
+    "motifSrc": "/assets/motifs/brush.png",
+    "rowMeta": "艺术 · 入门",
+    "guardText": "0/2 目标进行中",
+    "kind": "active",
+    "label": "学习中"
+   },
+   {
+    "name": "正手高远球",
+    "motifSrc": "/assets/motifs/badminton.png",
+    "rowMeta": "运动 · 入门 · 练过 6 次",
+    "guardText": "1/3 目标进行中",
+    "kind": "active",
+    "label": "学习中"
+   },
+   {
+    "name": "搓球",
+    "motifSrc": "/assets/motifs/pingpong.png",
+    "rowMeta": "运动 · 入门 · 练过 2 次",
+    "guardText": "1/2 目标进行中",
+    "kind": "active",
+    "label": "学习中"
+   },
+   {
+    "name": "发球上旋",
+    "motifSrc": "/assets/motifs/tennis.png",
+    "rowMeta": "运动 · 进阶 · 练过 1 次",
+    "guardText": "1/3 目标进行中",
+    "kind": "active",
+    "label": "学习中"
+   },
+   {
+    "name": "老火例汤",
+    "motifSrc": "/assets/motifs/pot.png",
+    "rowMeta": "生活 · 入门 · 练过 2 次",
+    "guardText": "1/3 目标进行中",
+    "kind": "active",
+    "label": "学习中"
+   }
+  ],
+  "filteredCount": 13
+ },
+ "pr": {
+  "summary": {
+   "count": 13,
+   "days": 11,
+   "skills": 6,
+   "minutes": 0,
+   "lastDate": "2026-12-15",
+   "withGoal": 0,
+   "withNote": 0,
+   "minutesLabel": "未计时"
+  },
+  "tabs": [
+   {
+    "id": "all",
+    "name": "全部"
+   },
+   {
+    "id": "sk_html",
+    "name": "HTML 语义化"
+   },
+   {
+    "id": "sk_css",
+    "name": "CSS 布局"
+   },
+   {
+    "id": "sk_js",
+    "name": "JavaScript 核心"
+   },
+   {
+    "id": "sk_vue",
+    "name": "Vue 3 组合式 API"
+   },
+   {
+    "id": "sk_git",
+    "name": "Git 协作"
+   },
+   {
+    "id": "sk_english",
+    "name": "技术英语阅读"
+   },
+   {
+    "id": "sk_cook",
+    "name": "家常烹饪"
+   },
+   {
+    "id": "sk_run",
+    "name": "规律跑步"
+   },
+   {
+    "id": "sk_sketch",
+    "name": "素描基础"
+   },
+   {
+    "id": "sk_badminton",
+    "name": "正手高远球"
+   },
+   {
+    "id": "sk_pingpong",
+    "name": "搓球"
+   },
+   {
+    "id": "sk_tennis",
+    "name": "发球上旋"
+   },
+   {
+    "id": "sk_soup",
+    "name": "老火例汤"
+   }
+  ],
+  "groups": [
+   {
+    "date": "2026-12-15",
+    "label": "昨天",
+    "count": 2,
+    "items": [
+     {
+      "skillName": "正手高远球",
+      "motifSrc": "/assets/motifs/generic.png",
+      "content": "完成一次练习",
+      "domainColor": "#3F6E6B"
+     },
+     {
+      "skillName": "技术英语阅读",
+      "motifSrc": "/assets/motifs/generic.png",
+      "content": "完成一次练习",
+      "domainColor": "#5E7357"
+     }
+    ]
+   },
+   {
+    "date": "2026-12-14",
+    "label": "12月14日",
+    "count": 1,
+    "items": [
+     {
+      "skillName": "老火例汤",
+      "motifSrc": "/assets/motifs/generic.png",
+      "content": "完成一次练习",
+      "domainColor": "#A0522D"
+     }
+    ]
+   },
+   {
+    "date": "2026-12-13",
+    "label": "12月13日",
+    "count": 2,
+    "items": [
+     {
+      "skillName": "正手高远球",
+      "motifSrc": "/assets/motifs/generic.png",
+      "content": "完成一次练习",
+      "domainColor": "#3F6E6B"
+     },
+     {
+      "skillName": "CSS 布局",
+      "motifSrc": "/assets/motifs/generic.png",
+      "content": "完成一次练习",
+      "domainColor": "#52697A"
+     }
+    ]
+   },
+   {
+    "date": "2026-12-12",
+    "label": "12月12日",
+    "count": 1,
+    "items": [
+     {
+      "skillName": "发球上旋",
+      "motifSrc": "/assets/motifs/generic.png",
+      "content": "完成一次练习",
+      "domainColor": "#3F6E6B"
+     }
+    ]
+   },
+   {
+    "date": "2026-12-11",
+    "label": "12月11日",
+    "count": 1,
+    "items": [
+     {
+      "skillName": "搓球",
+      "motifSrc": "/assets/motifs/generic.png",
+      "content": "完成一次练习",
+      "domainColor": "#3F6E6B"
+     }
+    ]
+   },
+   {
+    "date": "2026-12-10",
+    "label": "12月10日",
+    "count": 1,
+    "items": [
+     {
+      "skillName": "正手高远球",
+      "motifSrc": "/assets/motifs/generic.png",
+      "content": "完成一次练习",
+      "domainColor": "#3F6E6B"
+     }
+    ]
+   },
+   {
+    "date": "2026-12-08",
+    "label": "12月8日",
+    "count": 1,
+    "items": [
+     {
+      "skillName": "正手高远球",
+      "motifSrc": "/assets/motifs/generic.png",
+      "content": "完成一次练习",
+      "domainColor": "#3F6E6B"
+     }
+    ]
+   },
+   {
+    "date": "2026-12-07",
+    "label": "12月7日",
+    "count": 1,
+    "items": [
+     {
+      "skillName": "老火例汤",
+      "motifSrc": "/assets/motifs/generic.png",
+      "content": "完成一次练习",
+      "domainColor": "#A0522D"
+     }
+    ]
+   },
+   {
+    "date": "2026-12-05",
+    "label": "12月5日",
+    "count": 1,
+    "items": [
+     {
+      "skillName": "搓球",
+      "motifSrc": "/assets/motifs/generic.png",
+      "content": "完成一次练习",
+      "domainColor": "#3F6E6B"
+     }
+    ]
+   },
+   {
+    "date": "2026-12-04",
+    "label": "12月4日",
+    "count": 1,
+    "items": [
+     {
+      "skillName": "正手高远球",
+      "motifSrc": "/assets/motifs/generic.png",
+      "content": "完成一次练习",
+      "domainColor": "#3F6E6B"
+     }
+    ]
+   },
+   {
+    "date": "2026-12-01",
+    "label": "12月1日",
+    "count": 1,
+    "items": [
+     {
+      "skillName": "正手高远球",
+      "motifSrc": "/assets/motifs/generic.png",
+      "content": "完成一次练习",
+      "domainColor": "#3F6E6B"
+     }
+    ]
+   }
+  ],
+  "totalCount": 13
+ },
+ "sd": {
+  "skill": {
+   "name": "正手高远球",
+   "domainName": "运动",
+   "levelGoal": "入门",
+   "goal": "把球稳定打到对方后场底线",
+   "motifSrc": "/assets/motifs/badminton.png",
+   "goals": [
+    {
+     "id": "g1",
+     "text": "击球点在右肩前上方",
+     "done": true
+    },
+    {
+     "id": "g2",
+     "text": "拍面触球瞬间正对",
+     "done": false
+    },
+    {
+     "id": "g3",
+     "text": "连续对拉 20 拍不失误",
+     "done": false
+    }
+   ],
+   "goalDone": 1,
+   "goalTotal": 3,
+   "annotations": [
+    {
+     "key": "a0",
+     "label": "✓ 已达标",
+     "text": "击球点在右肩前上方"
+    },
+    {
+     "key": "a1",
+     "label": "待达标",
+     "text": "拍面触球瞬间正对"
+    },
+    {
+     "key": "a2",
+     "label": "待达标",
+     "text": "连续对拉 20 拍不失误"
+    }
+   ],
+   "state": "active"
+  },
+  "trace": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   1,
+   0,
+   0,
+   1,
+   0,
+   0,
+   0,
+   1,
+   0,
+   1,
+   0,
+   0,
+   1,
+   0,
+   1,
+   0
+  ],
+  "traceDone": 6,
+  "practiceList": [
+   {
+    "id": "ck_mxphge80sf5ri",
+    "date": "2026-12-01",
+    "content": "完成一次练习",
+    "note": "",
+    "duration": 0,
+    "goalText": ""
+   },
+   {
+    "id": "ck_mxphge80hlu5a",
+    "date": "2026-12-04",
+    "content": "完成一次练习",
+    "note": "",
+    "duration": 0,
+    "goalText": ""
+   },
+   {
+    "id": "ck_mxphge806oo8h",
+    "date": "2026-12-08",
+    "content": "完成一次练习",
+    "note": "",
+    "duration": 0,
+    "goalText": ""
+   },
+   {
+    "id": "ck_mxphge80q0pne",
+    "date": "2026-12-10",
+    "content": "完成一次练习",
+    "note": "",
+    "duration": 0,
+    "goalText": ""
+   },
+   {
+    "id": "ck_mxphge80z3mqm",
+    "date": "2026-12-13",
+    "content": "完成一次练习",
+    "note": "",
+    "duration": 0,
+    "goalText": ""
+   }
+  ],
+  "practiceTotal": 6
+ },
+ "bd": {
+  "litCount": 2,
+  "skillTotal": 13,
+  "litPercent": 15,
+  "achLitCount": 1,
+  "achTotal": 8,
+  "streakDays": 11,
+  "skillBadges": [
+   {
+    "name": "HTML 语义化",
+    "glyph": "H",
+    "earned": true,
+    "date": "11-26",
+    "domainName": "前端开发"
+   },
+   {
+    "name": "CSS 布局",
+    "glyph": "C",
+    "earned": false,
+    "date": "",
+    "domainName": "前端开发"
+   },
+   {
+    "name": "JavaScript 核心",
+    "glyph": "J",
+    "earned": false,
+    "date": "",
+    "domainName": "前端开发"
+   },
+   {
+    "name": "Vue 3 组合式 API",
+    "glyph": "V",
+    "earned": false,
+    "date": "",
+    "domainName": "前端开发"
+   },
+   {
+    "name": "Git 协作",
+    "glyph": "G",
+    "earned": true,
+    "date": "12-04",
+    "domainName": "软技能"
+   },
+   {
+    "name": "技术英语阅读",
+    "glyph": "技",
+    "earned": false,
+    "date": "",
+    "domainName": "语言"
+   },
+   {
+    "name": "家常烹饪",
+    "glyph": "家",
+    "earned": false,
+    "date": "",
+    "domainName": "生活"
+   },
+   {
+    "name": "规律跑步",
+    "glyph": "规",
+    "earned": false,
+    "date": "",
+    "domainName": "运动"
+   },
+   {
+    "name": "素描基础",
+    "glyph": "素",
+    "earned": false,
+    "date": "",
+    "domainName": "艺术"
+   },
+   {
+    "name": "正手高远球",
+    "glyph": "正",
+    "earned": false,
+    "date": "",
+    "domainName": "运动"
+   },
+   {
+    "name": "搓球",
+    "glyph": "搓",
+    "earned": false,
+    "date": "",
+    "domainName": "运动"
+   },
+   {
+    "name": "发球上旋",
+    "glyph": "发",
+    "earned": false,
+    "date": "",
+    "domainName": "运动"
+   },
+   {
+    "name": "老火例汤",
+    "glyph": "老",
+    "earned": false,
+    "date": "",
+    "domainName": "生活"
+   }
+  ],
+  "ach": [
+   {
+    "name": "初次点亮",
+    "tier": "青铜",
+    "categoryName": "起步",
+    "glyph": "初",
+    "earned": true,
+    "dateLabel": "12-16 获得",
+    "desc": "完成第一个技能"
+   },
+   {
+    "name": "小有成就",
+    "tier": "白银",
+    "categoryName": "点亮",
+    "glyph": "小",
+    "earned": false,
+    "dateLabel": "",
+    "desc": "完成 5 个技能"
+   },
+   {
+    "name": "技能达人",
+    "tier": "黄金",
+    "categoryName": "点亮",
+    "glyph": "技",
+    "earned": false,
+    "dateLabel": "",
+    "desc": "完成 10 个技能"
+   },
+   {
+    "name": "全面开花",
+    "tier": "黄金",
+    "categoryName": "点亮",
+    "glyph": "全",
+    "earned": false,
+    "dateLabel": "",
+    "desc": "点亮 3 个不同领域"
+   },
+   {
+    "name": "七日不辍",
+    "tier": "白银",
+    "categoryName": "坚持",
+    "glyph": "七",
+    "earned": false,
+    "dateLabel": "",
+    "desc": "连续打卡 7 天"
+   },
+   {
+    "name": "持之以恒",
+    "tier": "黄金",
+    "categoryName": "坚持",
+    "glyph": "持",
+    "earned": false,
+    "dateLabel": "",
+    "desc": "累计打卡 50 次"
+   },
+   {
+    "name": "目标大师",
+    "tier": "钻石",
+    "categoryName": "精进",
+    "glyph": "目",
+    "earned": false,
+    "dateLabel": "",
+    "desc": "完成 30 个子目标"
+   },
+   {
+    "name": "谋定后动",
+    "tier": "青铜",
+    "categoryName": "精进",
+    "glyph": "谋",
+    "earned": false,
+    "dateLabel": "",
+    "desc": "制定 3 个学习计划"
+   }
+  ]
+ },
+ "pf": {
+  "profile": {
+   "name": "学习者",
+   "title": "持续精进，每天进步一点点"
+  },
+  "stats": {
+   "totalSkills": 13,
+   "doneSkills": 2,
+   "activeSkills": 11,
+   "totalGoals": 31,
+   "doneGoals": 11,
+   "completionRate": 15,
+   "streak": 6,
+   "totalCheckins": 13,
+   "totalPlans": 2,
+   "exp": 275,
+   "levelIndex": 1,
+   "level": {
+    "min": 100,
+    "name": "见习者",
+    "icon": "🌿"
+   },
+   "nextLevel": {
+    "min": 300,
+    "name": "实践者",
+    "icon": "🌳"
+   },
+   "levelProgress": 88,
+   "domainLitCount": 2,
+   "activeWeeks": 3,
+   "exportCount": 0
+  },
+  "levelText": "见习者 · 二级",
+  "head": {
+   "lit": 2,
+   "total": 13,
+   "days": 11,
+   "text": "2 / 13 项已点亮",
+   "subText": "累计练习 11 天"
+  },
+  "version": "1.0",
+  "dist": {
+   "list": [
+    {
+     "group": "dev",
+     "name": "编程开发",
+     "color": "#52697A",
+     "count": 4,
+     "lit": 1,
+     "practice": 1,
+     "litPercent": 25,
+     "empty": false
+    },
+    {
+     "group": "design",
+     "name": "设计",
+     "color": "#9C6249",
+     "count": 0,
+     "lit": 0,
+     "practice": 0,
+     "litPercent": 0,
+     "empty": true
+    },
+    {
+     "group": "language",
+     "name": "语言",
+     "color": "#5E7357",
+     "count": 1,
+     "lit": 0,
+     "practice": 1,
+     "litPercent": 0,
+     "empty": false
+    },
+    {
+     "group": "softskill",
+     "name": "软技能",
+     "color": "#8A743D",
+     "count": 1,
+     "lit": 1,
+     "practice": 0,
+     "litPercent": 100,
+     "empty": false
+    },
+    {
+     "group": "life",
+     "name": "生活",
+     "color": "#A0522D",
+     "count": 2,
+     "lit": 0,
+     "practice": 2,
+     "litPercent": 0,
+     "empty": false
+    },
+    {
+     "group": "sports",
+     "name": "运动",
+     "color": "#3F6E6B",
+     "count": 4,
+     "lit": 0,
+     "practice": 9,
+     "litPercent": 0,
+     "empty": false
+    },
+    {
+     "group": "art",
+     "name": "艺术",
+     "color": "#8A5A6B",
+     "count": 1,
+     "lit": 0,
+     "practice": 0,
+     "litPercent": 0,
+     "empty": false
+    },
+    {
+     "group": "other",
+     "name": "其他",
+     "color": "#7B7669",
+     "count": 0,
+     "lit": 0,
+     "practice": 0,
+     "litPercent": 0,
+     "empty": true
+    }
+   ],
+   "total": 13,
+   "lit": 2,
+   "practice": 13,
+   "touchedGroups": 6
+  },
+  "themes": [
+   {
+    "id": "ink",
+    "name": "朱砂",
+    "note": "印谱感",
+    "accent": "#9E3D2F"
+   },
+   {
+    "id": "indigo",
+    "name": "靛青",
+    "note": "档案感",
+    "accent": "#2F5A7A"
+   }
+  ],
+  "themeId": "ink",
+  "mirrorOn": true
+ },
+ "pl": {
+  "todayLabel": "12 月 16 日",
+  "weekCount": 2,
+  "today": [
+   {
+    "id": "pl_mxphge805auzh",
+    "skillId": "sk_css",
+    "title": "完成 Grid 布局子目标",
+    "date": "2026-12-16",
+    "done": false,
+    "skillName": "CSS 布局",
+    "skillIcon": "🎨",
+    "skillColor": "#52697A",
+    "isToday": true,
+    "dateLabel": "今天"
+   }
+  ],
+  "up": [
+   {
+    "id": "pl_mxphge80cgn2y",
+    "skillId": "sk_js",
+    "title": "学习 JavaScript 作用域",
+    "date": "2026-12-17",
+    "done": false,
+    "skillName": "JavaScript 核心",
+    "skillIcon": "🟨",
+    "skillColor": "#52697A",
+    "isToday": false,
+    "dateLabel": "明天"
+   }
+  ],
+  "done": []
+ },
+ "tl": {
+  "total": 4,
+  "tabs": [
+   {
+    "id": "all",
+    "name": "全部",
+    "count": 4
+   },
+   {
+    "id": "complete",
+    "name": "点亮",
+    "count": 2
+   },
+   {
+    "id": "checkin",
+    "name": "打卡",
+    "count": 1
+   },
+   {
+    "id": "goal",
+    "name": "完成",
+    "count": 1
+   },
+   {
+    "id": "plan",
+    "name": "计划",
+    "count": 0
+   }
+  ],
+  "groups": [
+   {
+    "date": "2026-12-15",
+    "label": "昨天",
+    "items": [
+     {
+      "id": "ev_mxphge80w3tgw",
+      "text": "打卡：精读 MDN 文档",
+      "time": "08:00",
+      "type": "checkin",
+      "label": "打卡",
+      "colorName": "moss",
+      "context": "语言 · 技术英语阅读"
+     }
+    ]
+   },
+   {
+    "date": "2026-12-13",
+    "label": "12月13日",
+    "items": [
+     {
+      "id": "ev_mxphge8056r24",
+      "text": "完成子目标：掌握 Flexbox",
+      "time": "21:15",
+      "type": "goal",
+      "label": "完成",
+      "colorName": "goal",
+      "context": "前端开发 · CSS 布局"
+     }
+    ]
+   },
+   {
+    "date": "2026-12-04",
+    "label": "12月4日",
+    "items": [
+     {
+      "id": "ev_mxphge80th351",
+      "text": "点亮徽章「Git 协作」",
+      "time": "09:30",
+      "type": "complete",
+      "label": "点亮",
+      "colorName": "accent",
+      "context": ""
+     }
+    ]
+   },
+   {
+    "date": "2026-11-26",
+    "label": "11月26日",
+    "items": [
+     {
+      "id": "ev_mxphge808vqju",
+      "text": "点亮徽章「HTML 语义化」",
+      "time": "20:10",
+      "type": "complete",
+      "label": "点亮",
+      "colorName": "accent",
+      "context": ""
+     }
+    ]
+   }
+  ]
+ }
+};
+var M = '../../../apps/miniprogram/assets/';
+var MOTIF = { '正手高远球':'badminton','技术英语阅读':'book','老火例汤':'pot','CSS 布局':'brace','发球上旋':'tennis','搓球':'pingpong' };
+function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+function chip(kind,label){ return '<span class="state-chip state-'+kind+'">'+esc(label)+'</span>'; }
+function tabbar(active){
+  var items=[['atlas','图谱'],['plan','计划'],['badges','徽章'],['timeline','时间线'],['profile','我的']];
+  return '<div class="tabbar">'+items.map(function(it){
+    var on = it[0]===active;
+    return '<div class="tab'+(on?' on':'')+'"><img src="'+M+'tabbar/'+it[0]+(on?'-active':'')+'.png" alt=""><span>'+it[1]+'</span></div>';
+  }).join('')+'<div class="home-ind"></div></div>';
+}
+function nav(title,back){
+  return '<div class="nav">'+(back?'<span class="back"><svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7"/></svg></span>':'')+'<span class="title">'+title+'</span><span class="more">···</span></div>';
+}
+var HTML = '';
+
+/* 01 图谱 */
+(function(){
+  var d = DATA.idx, f = d.focus;
+  var trace = f.trace.map(function(on){ return '<div class="trace-cell"><div class="trace-dot'+(on?' on':'')+'"></div></div>'; }).join('');
+  var annos = f.annotations.map(function(a){ return '<div class="anno"><span class="anno-label">'+esc(a.label)+'</span><span class="anno-text">'+esc(a.text)+'</span></div>'; }).join('');
+  var chips = '<div class="chip on">全部</div>'+d.domains.map(function(x){ return '<div class="chip">'+esc(x.name)+'</div>'; }).join('');
+  var segs = d.statusTabs.map(function(t,i){ return '<div class="seg-tab'+(i===0?' on':'')+'">'+esc(t.name)+'<span class="seg-count">'+t.count+'</span></div>'; }).join('');
+  var rows = d.rows.slice(0,3).map(function(r){
+    return '<div class="row"><div class="row-figure view-status-'+r.kind+'"><img class="row-motif" src="'+M+'motifs/'+r.motifSrc.split('/').pop()+'" alt=""></div><div class="row-body"><div class="row-head"><span class="row-name">'+esc(r.name)+'</span>'+chip(r.kind,r.label)+'</div><span class="row-meta">'+esc(r.rowMeta)+'</span><span class="row-guard guard-'+r.kind+'">'+esc(r.guardText)+'</span></div><span class="row-arrow">›</span></div>';
+  }).join('');
+  HTML += '<div class="screen" id="h5-01">'+nav('图谱')+
+    '<div class="page">'+
+    '<div class="head-line"><div class="head-main"><span class="head-num">'+d.head.lit+'</span><span class="head-of">/ '+d.head.total+'</span><span class="head-cap">项已点亮</span></div><span class="head-sub">'+esc(d.head.subText)+'</span></div>'+
+    '<div class="notice"><div class="notice-main"><span class="notice-kicker">'+esc(d.notice.kicker)+'</span><span class="notice-text">'+esc(d.notice.text)+'</span></div><span class="notice-arrow">›</span></div>'+
+    '<div class="plate"><div class="sheet-head"><span class="sheet-kicker">标本</span><span class="sheet-tag">'+esc(f.domainName)+' · '+esc(f.levelGoal)+'</span></div>'+
+      '<div class="specimen"><div class="figure"><img src="'+M+'motifs/badminton.png" alt=""></div><div class="anno-col">'+annos+'</div></div>'+
+      '<div class="plate-title-row"><span class="plate-name">'+esc(f.name)+'</span>'+chip(f.state.kind,f.state.label)+'</div>'+
+      '<span class="plate-goal">'+esc(f.goal)+'</span><span class="lead-text">'+esc(f.leadText)+'</span>'+
+      '<div class="trace-block"><div class="trace-left"><div class="trace-grid">'+trace+'</div><span class="trace-cap">近 7 周 · 一日一格</span></div><div class="trace-side"><span class="trace-side-num">'+f.traceDone+'</span><span class="trace-side-cap">天点亮</span></div></div>'+
+      '<div class="plate-actions"><div class="plate-btn">打开 '+esc(f.name)+'</div><div class="plate-btn ghost">+ 新技能</div></div>'+
+    '</div>'+
+    '<div class="chip-row">'+chips+'</div>'+
+    '<div class="seg-bar">'+segs+'</div>'+
+    '<div class="index-head"><span class="index-title">目录<span class="index-count">'+d.filteredCount+' 项</span></span><span class="index-actions"><span class="index-all">全部 ›</span><span class="index-add">＋ 新建</span></span></div>'+
+    rows+
+    '</div>'+tabbar('atlas')+'</div>';
+})();
+
+/* 02 技能详情 */
+(function(){
+  var d = DATA.sd, s = d.skill;
+  var trace = d.trace.map(function(on){ return '<div class="d-cell"><div class="trace-dot'+(on?' on':'')+'"></div></div>'; }).join('');
+  var params = s.annotations.map(function(a){ return '<div class="param"><span class="param-key">'+esc(a.label)+'</span><span class="param-val">'+esc(a.text)+'</span></div>'; }).join('');
+  var plist = d.practiceList.slice().reverse().map(function(p){
+    var dt = p.date.slice(5);
+    return '<div class="d-prow"><span class="d-pdate">'+dt+'</span><span class="d-pcontent">'+esc(p.content)+'</span></div>';
+  }).join('');
+  var goals = s.goals.map(function(g){
+    return '<div class="goal-item"><span class="checkbox'+(g.done?' checked':'')+'">'+(g.done?'✓':'')+'</span><span class="goal-item-text'+(g.done?' done':'')+'">'+esc(g.text)+'</span></div>';
+  }).join('');
+  HTML += '<div class="screen" id="h5-02">'+nav('技能详情',true)+
+    '<div class="page">'+
+    '<div class="sheet d-sheet"><div class="sheet-head"><span class="sheet-kicker">器材</span><span class="sheet-tag">'+esc(s.domainName)+' · '+esc(s.levelGoal)+'</span></div>'+
+      '<div class="d-figure"><img src="'+M+'motifs/badminton.png" alt=""></div>'+
+      '<span class="d-name">'+esc(s.name)+'</span><div class="d-tags">'+chip(s.state,s.state==='done'?'已点亮':(s.state==='locked'?'未解锁':'学习中'))+'</div>'+
+      '<div class="param-list">'+params+'</div>'+
+    '</div>'+
+    '<div class="card"><span class="card-label">目标</span><span class="goal-text">'+esc(s.goal)+'</span></div>'+
+    '<div class="card"><div class="trace-head"><span class="card-label">练习痕迹</span><span class="d-num">'+d.traceDone+' 天 / 近 7 周</span></div>'+
+      '<div class="d-trace">'+trace+'</div>'+
+      '<div class="d-more"><span>查看全部 '+(d.practiceTotal>5?d.practiceTotal+' 条练习':'练习记录')+'</span><span class="ar">›</span></div>'+
+      '<div class="d-plist">'+plist+'</div>'+
+    '</div>'+
+    '<div class="card"><div class="trace-head"><span class="card-label">子目标</span><span class="d-num">'+s.goalDone+' / '+s.goalTotal+'</span></div>'+goals+'</div>'+
+    '</div>'+
+    '<div class="action-bar"><div class="act-btn act-ghost">打卡</div><div class="act-btn act-ghost">编辑</div><div class="act-btn act-primary">点亮</div><div class="act-btn act-quiet">删除</div></div>'+
+    '</div>';
+})();
+
+/* 03 练习记录 */
+(function(){
+  var d = DATA.pr, sm = d.summary;
+  var tabs = d.tabs.map(function(t,i){ return '<div class="chip'+(i===0?' on':'')+'">'+esc(t.name)+'</div>'; }).join('');
+  var groups = d.groups.map(function(g){
+    var items = g.items.map(function(it){
+      return '<div class="pr-row"><img class="pr-motif" src="'+M+'motifs/'+(MOTIF[it.skillName]||'generic')+'.png" alt=""><div class="pr-body"><div class="pr-row-head"><span class="pr-skill">'+esc(it.skillName)+'</span></div><span class="pr-content">'+esc(it.content)+'</span></div></div>';
+    }).join('');
+    return '<div class="pr-group"><div class="pr-date"><span class="pr-date-label">'+esc(g.label)+'</span><span class="pr-date-count">'+g.count+' 条</span></div>'+items+'</div>';
+  }).join('');
+  HTML += '<div class="screen" id="h5-03">'+nav('练习记录',true)+
+    '<div class="page">'+
+    '<div class="sheet"><div class="sheet-head"><span class="sheet-kicker">练习记录</span><span class="sheet-tag">全部技能</span></div>'+
+      '<div class="pr-stat-row">'+
+        '<div class="pr-stat"><span class="pr-num">'+sm.count+'</span><span class="pr-cap">次练习</span></div>'+
+        '<div class="pr-stat"><span class="pr-num">'+sm.days+'</span><span class="pr-cap">天有练习</span></div>'+
+        '<div class="pr-stat"><span class="pr-num" style="font-size:30px;padding-top:9px;">'+esc(sm.minutesLabel)+'</span><span class="pr-cap" style="margin-top:12px;">时长</span></div>'+
+      '</div>'+
+      '<span class="pr-last">最近一次 '+esc(sm.lastDate)+'</span>'+
+    '</div>'+
+    '<div class="chip-row">'+tabs+'</div>'+
+    '<div class="pr-log">'+groups+'</div>'+
+    '</div>'+
+    '<div class="pr-add-bar"><div class="pr-add-btn">＋ 记一笔练习</div></div>'+
+    '</div>';
+})();
+
+/* 04 徽章印谱 */
+(function(){
+  var d = DATA.bd;
+  var seals = d.skillBadges.map(function(b){
+    var meta = b.earned ? (b.date ? b.date+' 落印' : '已落印') : b.domainName;
+    return '<div class="seal-item'+(b.earned?'':' seal-locked')+'"><div class="seal-mark'+(b.earned?' on':'')+'">'+(b.earned?'<span class="seal-glyph">'+esc(b.glyph)+'</span>':'')+'</div><span class="seal-name">'+esc(b.name)+'</span><span class="seal-meta">'+esc(meta)+'</span></div>';
+  }).join('');
+  HTML += '<div class="screen" id="h5-04">'+nav('徽章',true)+
+    '<div class="page">'+
+    '<div class="sheet"><div class="sheet-head"><span class="sheet-kicker">印谱</span><span class="sheet-tag">'+d.litCount+' / '+d.skillTotal+' 枚</span></div>'+
+      '<div class="seal-row"><div class="seal-stat"><div class="seal-figure"><span class="seal-num">'+d.litPercent+'</span><span class="seal-unit">%</span></div><span class="seal-cap">技能已点亮</span></div>'+
+        '<div class="seal-side"><span class="seal-side-l">成就</span><span class="seal-side-v">'+d.achLitCount+' / '+d.achTotal+'</span><span class="seal-side-l">累计打卡天数</span><span class="seal-side-v">'+d.streakDays+' 天</span></div></div>'+
+    '</div>'+
+    '<div class="seg-bar"><div class="seg-tab on">技能印</div><div class="seg-tab">成就印</div></div>'+
+    '<div class="section-note">'+d.litCount+' 枚已落印，'+(d.skillTotal-d.litCount)+' 枚还空着</div>'+
+    '<div class="seal-grid">'+seals+'</div>'+
+    '</div>'+tabbar('badges')+'</div>';
+})();
+
+/* 05 我的 */
+(function(){
+  var d = DATA.pf, st = d.stats;
+  var dist = d.dist.list.map(function(x){
+    var num = x.count ? x.lit+'/'+x.count : '—';
+    return '<div class="dist-row"><span class="dist-name'+(x.empty?' empty':'')+'">'+esc(x.name)+'</span><div class="dist-bar"><div class="dist-fill" style="width:'+x.litPercent+'%;background:'+x.color+'"></div></div><span class="dist-num">'+num+'</span></div>';
+  }).join('');
+  var themes = d.themes.map(function(t,i){
+    return '<div class="theme-cell'+(t.id===d.themeId?' on':'')+'"><div class="theme-swatch" style="background:'+t.accent+'"></div><span class="theme-name">'+esc(t.name)+'</span><span class="theme-note">'+esc(t.note)+'</span></div>';
+  }).join('');
+  HTML += '<div class="screen" id="h5-05">'+nav('我的')+
+    '<div class="page">'+
+    '<div class="colophon"><div class="sheet-head"><span class="sheet-kicker">版权页</span><span class="sheet-tag">v'+esc(d.version)+'</span></div>'+
+      '<div class="sign-row"><div class="avatar">'+esc(d.profile.name[0])+'</div><div class="sign-info"><span class="sign-name">'+esc(d.profile.name)+'</span><span class="sign-title">'+esc(d.profile.title)+'</span></div><span class="sign-edit">改</span></div>'+
+      '<div class="impressum">'+
+        '<div class="imp-row"><span class="imp-key">等级</span><span class="imp-val-row"><span class="imp-val">'+esc(d.levelText)+'</span><span class="imp-more">怎么升</span></span></div>'+
+        '<div class="imp-row"><span class="imp-key">累计经验</span><span class="imp-val">'+st.exp+'</span></div>'+
+        '<div class="imp-row"><span class="imp-key">下一级差</span><span class="imp-val">'+(st.nextLevel.min-st.exp)+'</span></div>'+
+      '</div><div class="exp-track"><div class="exp-fill" style="width:'+st.levelProgress+'%"></div></div>'+
+    '</div>'+
+    '<div class="pf-block"><div class="head-stat"><div class="hs-main"><span class="hs-num">'+d.head.lit+'</span><span class="hs-of">/ '+d.head.total+'</span><span class="hs-cap">项已点亮</span></div><span class="hs-sub">'+esc(d.head.subText)+'</span></div></div>'+
+    '<div class="pf-block"><span class="pf-block-title">其他</span><div class="table">'+
+      '<div class="t-row"><span class="t-key">完成子目标</span><span class="t-val">'+st.doneGoals+' / '+st.totalGoals+'</span></div>'+
+      '<div class="t-row"><span class="t-key">活跃周数</span><span class="t-val">'+st.activeWeeks+' 周</span></div>'+
+      '<div class="t-row"><span class="t-key">点亮领域</span><span class="t-val">'+st.domainLitCount+'</span></div>'+
+      '<div class="t-row"><span class="t-key">学习计划</span><span class="t-val">'+st.totalPlans+'</span></div>'+
+    '</div></div>'+
+    '<div class="pf-block"><span class="pf-block-title">分组分布</span><div class="dist-list">'+dist+'</div><span class="dist-note">'+d.dist.touchedGroups+' 个分组有技能，'+d.dist.practice+' 次练习分布在 '+d.dist.list.length+' 类里</span></div>'+
+    '<div class="pf-block"><span class="pf-block-title">外观</span><div class="theme-row">'+themes+'</div><span class="data-note">只换强调色，纸与墨不动。选中色会同步到底部导航。</span></div>'+
+    '<div class="pf-block"><span class="pf-block-title">去别处看</span><div class="table">'+
+      '<div class="t-row"><span class="t-key">徽章印谱</span><span class="t-arrow">›</span></div>'+
+      '<div class="t-row"><span class="t-key">练习记录</span><span class="t-arrow">›</span></div>'+
+      '<div class="t-row"><span class="t-key">成长流水</span><span class="t-arrow">›</span></div>'+
+    '</div></div>'+
+    '</div>'+tabbar('profile')+'</div>';
+})();
+
+/* 06 计划 */
+(function(){
+  var d = DATA.pl;
+  function line(p){
+    return '<div class="line"><span class="line-check"></span><div class="line-body"><span class="line-title">'+esc(p.title)+'</span><div class="line-meta-row"><span class="line-dot" style="background:'+p.skillColor+'"></span><span class="line-meta">'+esc(p.skillName)+' · '+esc(p.dateLabel)+'</span></div></div><span class="line-del">改</span><span class="line-del">顺延</span><span class="line-del">删</span></div>';
+  }
+  HTML += '<div class="screen" id="h5-06">'+nav('计划')+
+    '<div class="page">'+
+    '<div class="sheet p-sheet"><div class="sheet-head"><span class="sheet-kicker">台账</span><span class="sheet-tag">'+esc(d.todayLabel)+'</span></div>'+
+      '<div class="ledger-row"><div class="ledger-stat"><span class="ledger-num">'+d.today.length+'</span><span class="ledger-cap">待办</span></div><div class="ledger-stat"><span class="ledger-num">'+d.done.length+'</span><span class="ledger-cap">已完成</span></div><div class="ledger-stat"><span class="ledger-num">'+d.weekCount+'</span><span class="ledger-cap">本周计划</span></div></div>'+
+    '</div>'+
+    '<div class="group"><div class="group-head"><span class="group-title">待办</span><span class="group-count">'+d.today.length+'</span><span class="group-add">＋ 加一条</span></div>'+d.today.map(line).join('')+'</div>'+
+    '<div class="group"><div class="group-head"><span class="group-title">后面</span><span class="group-count">'+d.up.length+'</span></div>'+d.up.map(line).join('')+'</div>'+
+    '</div>'+tabbar('plan')+'</div>';
+})();
+
+/* 07 时间线 */
+(function(){
+  var d = DATA.tl;
+  var chips = d.tabs.map(function(t,i){ return '<div class="chip'+(i===0?' on':'')+'">'+esc(t.name)+'<span class="chip-count">'+t.count+'</span></div>'; }).join('');
+  var groups = d.groups.map(function(g){
+    var items = g.items.map(function(ev){
+      return '<div class="log-item"><div class="log-mark mark-'+ev.colorName+'"><span class="log-mark-txt">'+esc(ev.label)+'</span></div><div class="log-body"><span class="log-text">'+esc(ev.text)+'</span>'+(ev.context?'<span class="log-context">'+esc(ev.context)+'</span>':'')+'</div><span class="log-time">'+esc(ev.time)+'</span></div>';
+    }).join('');
+    return '<div class="log-group"><div class="log-date"><span class="log-date-main">'+esc(g.label)+'</span><span class="log-date-count">'+g.items.length+' 条</span></div><div class="log-items">'+items+'</div></div>';
+  }).join('');
+  HTML += '<div class="screen" id="h5-07">'+nav('时间线')+
+    '<div class="page">'+
+    '<div class="sheet tl-sheet"><div class="sheet-head"><span class="sheet-kicker">流水</span><span class="sheet-tag">'+d.total+' 条记录</span></div>'+
+      '<span class="sheet-note">建技能、打卡、完成子目标、点亮、排计划、重开、删除，都记在这里。最近的排最前。</span></div>'+
+    '<div class="chip-row">'+chips+'</div>'+
+    '<div class="log">'+groups+'</div>'+
+    '</div>'+tabbar('timeline')+'</div>';
+})();
+
+HTML = HTML.replace(/<div class="screen" id="(h5-\d+)">([\s\S]*?)<\/div>\s*$/, function(){return arguments[0];});
+document.body.innerHTML = HTML;
+[].forEach.call(document.querySelectorAll('.screen'), function(sc){ var c=document.createElement('div'); c.className='canvas'; while(sc.firstChild) c.appendChild(sc.firstChild); sc.appendChild(c); });
+(function(){
+  var h = (location.hash || '#h5-01').slice(1);
+  var el = document.getElementById(h) || document.getElementById('h5-01');
+  el.classList.add('on');
+})();
+</script>
+</body>
+</html>
