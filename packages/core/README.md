@@ -15,13 +15,15 @@
 
 ## 后续拆分方向
 
-做网页版 / 手机端时，把上表 5 个纯函数文件提到 `packages/core/`，数据层按端各自实现 `StorageAdapter`：
+**已拍板（2026-12-16）：三端数据各自本地存，不接后端。** 做网页版 / 手机端时，把上表 5 个纯函数文件提到 `packages/core/`，数据层按端各自实现 `StorageAdapter`（只共享逻辑，不共享数据；跨端靠导出/导入 JSON）：
 
 ```
 packages/core/           # 纯逻辑：rules / atlas-view / concepts / templates / theme
 apps/miniprogram/        # wx 适配：store.js 用 wx.setStorageSync + 文件镜像
-apps/web/                # 浏览器适配：store.js 用 localStorage / IndexedDB
-apps/mobile/             # 视方案：复用 web 或原生桥
+apps/web/                # 浏览器适配：store.js 用 localStorage / IndexedDB（不接后端）
+apps/mobile/             # 视方案：复用 web（PWA）或原生本地存储
 ```
+
+**边界**：`packages/core` 不含任何网络请求、账号或同步逻辑——存储适配器只做本机读写；导出 JSON 是唯一的跨端通道。
 
 **拆分时注意**：`apps/miniprogram/scripts/check.js` 与 19 套单测的 require 路径大量指向 `../utils/*`，提包时要同步改路径并保持 `npm run verify` 全绿。
