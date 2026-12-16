@@ -1,0 +1,14 @@
+{
+  "name": "skill-atlas",
+  "version": "0.1.0",
+  "private": true,
+  "description": "技能图谱 · 多端 Monorepo（小程序 / 网页版 / 手机端）",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "verify:miniprogram": "npm --workspace apps/miniprogram run verify",
+    "verify": "npm run verify:miniprogram"
+  }
+}

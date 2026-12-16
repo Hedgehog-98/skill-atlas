@@ -1,0 +1,200 @@
+<view class="{{themeClass}} page">
+
+  <!-- 版权页：像一本书最后一页，署名+印数+版本 -->
+  <view class="colophon">
+    <view class="sheet-head">
+      <text class="sheet-kicker">版权页</text>
+      <text class="sheet-tag">v{{version}}</text>
+    </view>
+
+    <view class="sign-row">
+      <view class="avatar">{{profile.name ? profile.name[0] : '学'}}</view>
+      <view class="sign-info">
+        <text class="sign-name">{{profile.name}}</text>
+        <text class="sign-title">{{profile.title}}</text>
+      </view>
+      <view class="sign-edit" bindtap="openEdit" hover-class="pressed" hover-stay-time="80">改</view>
+    </view>
+
+    <view class="impressum">
+      <view class="imp-row">
+        <text class="imp-key">等级</text>
+        <view class="imp-val-row">
+          <text class="imp-val">{{levelText}}</text>
+          <text class="imp-more" bindtap="toggleLevels" hover-class="pressed" hover-stay-time="80">{{showLevels ? '收起' : '怎么升'}}</text>
+        </view>
+      </view>
+      <view class="imp-row">
+        <text class="imp-key">累计经验</text>
+        <text class="imp-val">{{stats.exp}}</text>
+      </view>
+      <view class="imp-row">
+        <text class="imp-key">下一级差</text>
+        <text class="imp-val">{{nextLevel ? (nextLevel.min - stats.exp) : '已达最高'}}</text>
+      </view>
+    </view>
+    <view class="exp-track"><view class="exp-fill" style="width:{{stats.levelProgress}}%"></view></view>
+
+    <!-- 等级说明：不展开时只占一行，展开才铺开六行。默认收起，避免又变成"一堆数字" -->
+    <view class="level-help" wx:if="{{showLevels}}">
+      <view class="lv-row" wx:for="{{levelRows}}" wx:key="key">
+        <!-- 六级用「一…六级 + 名称」说，不放 emoji：🌱🌿🌳 谁大谁小全靠猜 -->
+        <text class="lv-name lv-{{item.state}}">{{item.ordinal}} {{item.name}}</text>
+        <text class="lv-range">{{item.range}}</text>
+        <text class="lv-state lv-{{item.state}}">{{item.stateText}}</text>
+      </view>
+      <view class="lv-rule">
+        <text class="lv-rule-title">经验怎么来</text>
+        <view class="lv-rule-row" wx:for="{{expRules}}" wx:key="key">
+          <text class="lv-rule-text">{{item.text}}</text>
+          <text class="lv-rule-val">{{item.val}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 主指标：只讲一件事——点亮了几项、练了几天。其余数字退到下面。 -->
+  <view class="block" wx:if="{{head && head.total > 0}}">
+    <view class="head-stat">
+      <view class="hs-main">
+        <text class="hs-num">{{head.lit}}</text>
+        <text class="hs-of">/ {{head.total}}</text>
+        <text class="hs-cap">项已点亮</text>
+      </view>
+      <text class="hs-sub">{{head.subText}}</text>
+    </view>
+  </view>
+
+  <!-- 统计：只留推不出来的数。技能总数/已点亮/累计打卡都进了上面的主指标，
+       连续天数故意不显示——断签归零是负资产，49 格痕迹已经更诚实地表达了同一件事。 -->
+  <view class="block">
+    <text class="block-title">其他</text>
+    <view class="table">
+      <view class="t-row"><text class="t-key">完成子目标</text><text class="t-val">{{stats.doneGoals}} / {{stats.totalGoals}}</text></view>
+      <view class="t-row"><text class="t-key">活跃周数</text><text class="t-val">{{stats.activeWeeks}} 周</text></view>
+      <view class="t-row"><text class="t-key">点亮领域</text><text class="t-val">{{stats.domainLitCount}}</text></view>
+      <view class="t-row"><text class="t-key">学习计划</text><text class="t-val">{{stats.totalPlans}}</text></view>
+    </view>
+  </view>
+
+  <!-- 领域能力分布：8 个聚合领域摊开。空的那块也留着——
+       它本身就是信息：那一类我还没开始。不画饼图，用横条，
+       因为要比较的是"投入在哪"，不是"占比多精确"。 -->
+  <view class="block" wx:if="{{domainDist && domainDist.total > 0}}">
+    <text class="block-title">分组分布</text>
+    <view class="dist-list">
+      <view class="dist-row" wx:for="{{domainDist.list}}" wx:key="group">
+        <text class="dist-name {{item.empty ? 'dist-name-empty' : ''}}">{{item.name}}</text>
+        <view class="dist-bar">
+          <view class="dist-fill" style="width:{{item.litPercent}}%; background:{{item.color}}"></view>
+        </view>
+        <text class="dist-num">{{item.count ? item.lit + '/' + item.count : '—'}}</text>
+      </view>
+    </view>
+    <!-- 说的是分组（8 类），不是领域（9 类）；领域是技能属性，分组是展示聚合 -->
+    <text class="dist-note">{{domainDist.touchedGroups}} 个分组有技能，{{domainDist.practice}} 次练习分布在 {{domainDist.list.length}} 类里</text>
+  </view>
+
+  <view class="block">
+    <text class="block-title">外观</text>
+    <view class="theme-row">
+      <view class="theme-cell {{themeId === item.id ? 'theme-cell-on' : ''}}"
+            wx:for="{{themes}}" wx:key="id" data-id="{{item.id}}" bindtap="onThemeTap" hover-class="pressed" hover-stay-time="80">
+        <view class="theme-swatch" style="background:{{item.accent}}"></view>
+        <text class="theme-name">{{item.name}}</text>
+        <text class="theme-note">{{item.note}}</text>
+      </view>
+    </view>
+    <text class="data-note">只换强调色，纸与墨不动。选中色会同步到底部导航。</text>
+  </view>
+
+  <view class="block">
+    <text class="block-title">去别处看</text>
+    <view class="table">
+      <view class="t-row t-link" bindtap="goBadges" hover-class="pressed-soft" hover-stay-time="80"><text class="t-key">徽章印谱</text><text class="t-arrow">›</text></view>
+      <view class="t-row t-link" bindtap="goPractice" hover-class="pressed-soft" hover-stay-time="80"><text class="t-key">练习记录</text><text class="t-arrow">›</text></view>
+      <view class="t-row t-link" bindtap="goTimeline" hover-class="pressed-soft" hover-stay-time="80"><text class="t-key">成长流水</text><text class="t-arrow">›</text></view>
+    </view>
+  </view>
+
+  <view class="block">
+    <text class="block-title">数据</text>
+    <view class="table">
+      <view class="t-row t-link" bindtap="onExport" hover-class="pressed-soft" hover-stay-time="80"><text class="t-key">导出备份</text><text class="t-arrow">›</text></view>
+      <view class="t-row t-link" bindtap="openImport" hover-class="pressed-soft" hover-stay-time="80"><text class="t-key">导入备份</text><text class="t-arrow">›</text></view>
+      <view class="t-row t-link" bindtap="onReset" hover-class="pressed-soft" hover-stay-time="80"><text class="t-key">恢复示例</text><text class="t-arrow">›</text></view>
+      <view class="t-row t-link" bindtap="onClear" hover-class="pressed-soft" hover-stay-time="80"><text class="t-key t-danger">清空全部</text><text class="t-arrow">›</text></view>
+    </view>
+    <text class="data-note" wx:if="{{mirrorOn}}">已开启本机兜底：微信「清理缓存」不会丢数据。</text>
+    <text class="data-note" wx:if="{{stats.exportCount > 0}}">已导出备份 {{stats.exportCount}} 次。导出不会自动上传，备份只在你复制到的地方。</text>
+    <!-- 容量预警只在接近上限时出现：平时不占位置，也没有"已用 3%"这种噪音 -->
+    <text class="data-warn {{storage.over ? 'data-warn-over' : ''}}" wx:if="{{storage}}">{{storage.text}}</text>
+    <text class="data-note">删掉小程序、换手机、卸载微信仍会丢。换设备前请先导出备份。</text>
+  </view>
+
+  <view class="colophon-foot">
+    <text>数据只存在这台手机上，不上传任何服务器。</text>
+  </view>
+
+  <!-- 这一页原来漏了底部留白：最后一行「数据只存在这台手机上」正好压在
+       tabBar 底下，滚到底也看不全。七个页面里只有这里漏，属于遗漏而非设计。 -->
+  <view class="bottom-space"></view>
+</view>
+
+<!-- 编辑署名 -->
+<view class="{{themeClass}} mask" wx:if="{{showEdit}}" bindtap="closeEdit">
+  <view class="sheet-panel" catchtap="noop">
+    <view class="sheet-grip"></view>
+    <text class="sheet-title">编辑署名</text>
+    <text class="sheet-sub">这一页写给自己的，不对外</text>
+
+    <view class="field">
+      <text class="field-label">昵称</text>
+      <view class="field-box {{nameFocus ? 'focused' : ''}}">
+        <input class="field-input" value="{{editName}}" bindinput="onEditName"
+               bindfocus="onNameFocus" bindblur="onNameBlur"
+               maxlength="12" placeholder="你的昵称" placeholder-class="field-ph" cursor-spacing="24" />
+        <text class="field-count">{{editName.length}}/12</text>
+      </view>
+    </view>
+
+    <view class="field">
+      <text class="field-label">一句话</text>
+      <view class="field-box {{titleFocus ? 'focused' : ''}}">
+        <input class="field-input" value="{{editTitle}}" bindinput="onEditTitle"
+               bindfocus="onTitleFocus" bindblur="onTitleBlur"
+               maxlength="40" placeholder="写给自己的一句话" placeholder-class="field-ph" cursor-spacing="24" />
+        <text class="field-count">{{editTitle.length}}/40</text>
+      </view>
+    </view>
+
+    <view class="sheet-actions">
+      <view class="sheet-btn ghost" bindtap="closeEdit" hover-class="pressed" hover-stay-time="80">取消</view>
+      <view class="sheet-btn {{editName ? 'solid' : 'disabled'}}" bindtap="saveProfile" hover-class="pressed" hover-stay-time="80">保存</view>
+    </view>
+  </view>
+</view>
+
+<!-- 导入备份 -->
+<view class="{{themeClass}} mask" wx:if="{{showImport}}" bindtap="closeImport">
+  <view class="sheet-panel" catchtap="noop">
+    <view class="sheet-grip"></view>
+    <text class="sheet-title">导入备份</text>
+    <text class="sheet-sub">粘贴之前导出的整段内容，会覆盖当前数据</text>
+
+    <view class="field">
+      <text class="field-label">备份内容</text>
+      <view class="field-box field-area-box {{importFocus ? 'focused' : ''}}">
+        <textarea class="field-area" placeholder="粘贴 JSON 内容" placeholder-class="field-ph"
+                  value="{{importText}}" bindinput="onImportInput"
+                  bindfocus="onImportFocus" bindblur="onImportBlur"
+                  maxlength="-1" cursor-spacing="24" />
+      </view>
+    </view>
+
+    <view class="sheet-actions">
+      <view class="sheet-btn ghost" bindtap="closeImport" hover-class="pressed" hover-stay-time="80">取消</view>
+      <view class="sheet-btn {{importText ? 'solid' : 'disabled'}}" bindtap="confirmImport" hover-class="pressed" hover-stay-time="80">导入并覆盖</view>
+    </view>
+  </view>
+</view>

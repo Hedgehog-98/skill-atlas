@@ -1,0 +1,157 @@
+/* 器材说明书：一个器具 + 参数列表。骨架见 app.wxss .sheet */
+.sheet { padding-bottom: 8rpx; }
+.sheet::before { background: var(--accent); }
+.sheet-figure { display: flex; justify-content: center; padding: 10rpx 0 4rpx; }
+.sheet-motif { width: 320rpx; height: 320rpx; }
+.sheet-name { display: block; font-size: 44rpx; font-weight: 800; color: #26241F; margin-top: 6rpx; }
+.sheet-tags { margin-top: 12rpx; }
+
+.param-list { margin-top: 20rpx; border-top: 1rpx solid #EAE5D9; }
+.param { display: flex; align-items: flex-start; padding: 16rpx 0; border-bottom: 1rpx dashed #EAE5D9; }
+.param:last-child { border-bottom: none; }
+.param-key { width: 140rpx; flex-shrink: 0; font-size: 22rpx; color: var(--accent); font-weight: 700; }
+.param-val { flex: 1; font-size: 27rpx; color: #3D3A33; line-height: 1.5; }
+
+.card { background: #FCFAF5; border: 2rpx solid #DCD5C4; border-radius: 12rpx; padding: 28rpx; margin-top: 20rpx; }
+.card-label { font-size: 26rpx; font-weight: 700; color: #26241F; display: block; margin-bottom: 18rpx; }
+.goal-text { font-size: 26rpx; color: #5F594D; line-height: 1.6; display: block; }
+
+.prereq-list { display: flex; flex-wrap: wrap; }
+.prereq-chip { font-size: 24rpx; background: #F4F1E9; color: var(--accent); padding: 10rpx 20rpx; border-radius: 12rpx; margin-right: 14rpx; }
+.prereq-hint { display: block; font-size: 22rpx; color: #8A743D; margin-top: 16rpx; }
+
+.goal-item { display: flex; align-items: center; padding: 20rpx 0; border-top: 2rpx solid #EAE5D9; }
+.checkbox {
+  width: 40rpx; height: 40rpx; border: 3rpx solid #B5AC98; border-radius: 6rpx; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center; color: #FCFAF5; font-size: 26rpx;
+}
+.checkbox.checked { background: var(--accent); border-color: var(--accent); }
+.goal-item-text { font-size: 28rpx; margin-left: 20rpx; color: #26241F; }
+.goal-item-text.done { text-decoration: line-through; color: #6B6558; }
+/* 空子目标：一行说清后果，一行给出口。不带删除/新增以外的动作。 */
+.empty-goal { display: flex; align-items: center; justify-content: space-between; padding: 20rpx 0; }
+.empty-goal-text { flex: 1; min-width: 0; font-size: 24rpx; color: #5F594D; line-height: 1.5; }
+.empty-goal-act { flex-shrink: 0; margin-left: 16rpx; font-size: 24rpx; font-weight: 700; color: var(--accent-deep); }
+
+.mini-event { display: flex; align-items: center; padding: 14rpx 0; }
+.mini-event-text { font-size: 24rpx; color: #5F594D; flex: 1; }
+.mini-event-date { font-size: 20rpx; color: #6B6558; }
+
+/* 底部留白必须真的盖过操作栏。实测操作栏高 99px（≈190rpx：按钮 48rpx 上下内边 +
+   安全区），原来只留 160rpx（≈83px），滚到底时最后一条记录还被压掉半行——
+   截图里「点亮徽章「发球上旋」」正好横在打卡按钮上边缘。210rpx 留出 11px 余量。 */
+.bottom-space { height: 210rpx; }
+.action-bar {
+  position: fixed; bottom: 0; left: 0; right: 0; display: flex; align-items: stretch; gap: 12rpx;
+  padding: 18rpx 24rpx calc(18rpx + env(safe-area-inset-bottom));
+  background: #FCFAF5; border-top: 1rpx solid #E6E0D2; z-index: 10;
+}
+.act-btn { flex: 1; text-align: center; padding: 24rpx 0; border-radius: 8rpx; font-size: 27rpx; font-weight: 700; }
+.act-ghost { background: #F4F1E9; color: #3D3A33; border: 1rpx solid #E2DCCB; }
+.act-primary { background: var(--accent); color: #FCFAF5; flex: 1.4; }
+/* 删除：不给底色，只给文字。它是低频且不可逆的操作，
+   不该和「打卡」占同样的视觉面积——原来四个按钮等宽等色，最危险的那个最显眼也不对。 */
+.act-quiet { flex: 0 0 auto; padding: 24rpx 8rpx; font-size: 24rpx; font-weight: 400; color: #8C8474; }
+
+/* 深度强化：为什么学 + 点亮依据 */
+.why-learn { margin-top: 18rpx; padding: 18rpx 20rpx; background: #F4F1E9; border-left: 6rpx solid var(--accent); border-radius: 10rpx; }
+.why-label { display: block; font-size: 22rpx; color: var(--accent); font-weight: 700; margin-bottom: 8rpx; }
+.why-text { display: block; font-size: 26rpx; color: #5F594D; line-height: 1.6; }
+.evidence-entry { display: inline-flex; align-items: center; margin-top: 18rpx; padding: 12rpx 20rpx; background: var(--accent-tint); color: var(--accent-deep); border-radius: 8rpx; font-size: 24rpx; font-weight: 700; }
+.evidence-entry-arrow { margin-left: 10rpx; color: var(--accent); }
+
+/* 练习痕迹 */
+.trace-head { display: flex; justify-content: space-between; align-items: baseline; }
+.trace-head .card-label { margin-bottom: 0; }
+.trace-num { font-size: 22rpx; color: #5F594D; }
+/* 练习痕迹：占满整行、7 列。格子无间隙，相邻格边框叠成一道线，
+   连成一整块日历砖——断档才看得出来"整整两周是空的"。
+   宽度用固定 rpx 而非 14.2857%：7 份百分比累加不足 100%，
+   rpx→px 取整后第 7 格会被挤到下一行（实测 6 列 × 8 行）。 */
+/* 卡片内宽实测 642rpx（页 750 − 页边距 48 − 卡片内距 56 − 边框 4），
+   7 × 91 = 637rpx 正好铺满且不会换行。 */
+.trace-grid { display: flex; flex-wrap: wrap; margin-top: 16rpx; width: 637rpx; }
+.trace-cell { width: 91rpx; height: 56rpx; display: flex; box-sizing: border-box; }
+.trace-dot { flex: 1; background: #F0EBDE; border: 1rpx solid #E4DED0; box-sizing: border-box; }
+.trace-dot.on { background: var(--accent); border-color: var(--accent-deep); }
+
+/* 练习记录全屏入口：最近 5 条只是摘要，完整历史另开一页 */
+.trace-more {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-top: 16rpx; padding: 14rpx 0 4rpx; border-top: 1rpx dashed #EAE5D9;
+  font-size: 23rpx; color: var(--accent-deep); font-weight: 700;
+}
+.trace-more-arrow { font-size: 30rpx; color: var(--accent); margin-left: 10rpx; }
+
+/* 练习记录：痕迹下方的最近 5 条，日期在左、内容在右 */
+.practice-list { margin-top: 20rpx; border-top: 1rpx solid #EAE5D9; padding-top: 8rpx; }
+.practice-row { display: flex; padding: 12rpx 0; border-bottom: 1rpx dashed #EAE5D9; }
+.practice-row:last-child { border-bottom: none; }
+.practice-date { font-size: 21rpx; color: #6B6558; width: 110rpx; flex-shrink: 0; padding-top: 2rpx; }
+.practice-body { flex: 1; min-width: 0; }
+.practice-content { display: block; font-size: 25rpx; color: #26241F; line-height: 1.4; }
+.practice-extra { display: block; font-size: 21rpx; color: var(--accent-deep); margin-top: 4rpx; }
+.practice-note { display: block; font-size: 22rpx; color: #5F594D; line-height: 1.45; margin-top: 6rpx; }
+
+/* ── 点亮确认 + 倾印 ───────────────────────────────────────────
+   这一屏是整个产品唯一允许"慢一点"的地方：确认相把依据摊开让人核对，
+   落印相只留一枚印和日期。动效克制——纸不会发光，印是砸下去的。 */
+.light-panel { padding-bottom: 20rpx; }
+
+.light-name { display: block; font-size: 40rpx; font-weight: 800; color: #26241F; margin-top: 18rpx; line-height: 1.25; }
+.light-goal { display: block; font-size: 24rpx; color: #5F594D; line-height: 1.55; margin-top: 10rpx; }
+
+.light-block { margin-top: 26rpx; padding-top: 16rpx; border-top: 1rpx solid #EAE5D9; }
+.light-key { display: block; font-size: 21rpx; letter-spacing: 4rpx; color: #6B6558; margin-bottom: 12rpx; }
+
+.light-goals { }
+.light-goal-row { display: flex; align-items: flex-start; padding: 7rpx 0; }
+.light-tick { width: 30rpx; flex-shrink: 0; font-size: 24rpx; color: #B5AC98; font-weight: 700; }
+.light-tick.on { color: var(--accent); }
+.light-goal-text { flex: 1; font-size: 25rpx; color: #26241F; line-height: 1.5; }
+.light-goal-text.done { color: #6B6558; text-decoration: line-through; }
+.light-empty { display: block; font-size: 23rpx; color: #8A743D; line-height: 1.5; }
+
+.light-proof { display: flex; align-items: baseline; }
+.light-proof-num { font-size: 52rpx; font-weight: 800; color: var(--accent); line-height: 1; letter-spacing: -1rpx; }
+.light-proof-cap { font-size: 24rpx; color: #3D3A33; margin-left: 12rpx; }
+.light-proof-last { display: block; font-size: 21rpx; color: #6B6558; margin-top: 8rpx; }
+.light-proof-warn { display: block; font-size: 22rpx; color: #8A743D; line-height: 1.55; margin-top: 10rpx; }
+
+.light-foot { display: block; font-size: 21rpx; color: #6B6558; line-height: 1.55; margin-top: 22rpx; }
+
+/* 落印相：印从上方砸下，轻微过冲后定住——不做弹跳，弹跳像游戏 */
+.seal-stage { display: flex; flex-direction: column; align-items: center; padding: 46rpx 0 30rpx; }
+.seal-stamp {
+  width: 200rpx; height: 200rpx; border-radius: 10rpx;
+  background: var(--accent);
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: inset 0 0 0 6rpx #FCFAF5, inset 0 0 0 9rpx rgba(0, 0, 0, 0.2);
+  animation: stampDown 320ms cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+@keyframes stampDown {
+  from { transform: scale(1.55) rotate(-7deg); opacity: 0; }
+  to   { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+.seal-stamp-glyph { font-size: 92rpx; font-weight: 700; color: #FCFAF5; letter-spacing: -2rpx; line-height: 1; }
+.seal-stamp-name { font-size: 34rpx; font-weight: 800; color: #26241F; margin-top: 30rpx; text-align: center; }
+.seal-stamp-date { font-size: 23rpx; color: var(--accent-deep); margin-top: 10rpx; letter-spacing: 2rpx; }
+.seal-stamp-note { font-size: 21rpx; color: #6B6558; margin-top: 34rpx; }
+
+/* 点亮依据面板 */
+.ev-headline { display: block; font-size: 22rpx; color: var(--accent-deep); font-weight: 700; margin-top: 12rpx; letter-spacing: 2rpx; }
+.ev-history {
+  display: block; font-size: 22rpx; color: #7A6733; line-height: 1.55;
+  margin-top: 12rpx; padding: 12rpx 16rpx; background: #F6F1DF;
+  border-left: 4rpx solid #8A743D; border-radius: 6rpx;
+}
+.ev-list { margin-top: 26rpx; border-top: 1rpx solid #DCD5C4; }
+.ev-row { display: flex; align-items: flex-start; padding: 16rpx 0; border-bottom: 1rpx solid #EAE5D9; }
+.ev-key { width: 150rpx; flex-shrink: 0; font-size: 23rpx; color: #6B6558; }
+.ev-val { flex: 1; font-size: 27rpx; color: #26241F; line-height: 1.5; }
+.ev-goals { padding: 16rpx 0 4rpx; }
+.ev-goal { display: flex; align-items: flex-start; padding: 8rpx 0 8rpx 150rpx; }
+.ev-tick { font-size: 26rpx; color: var(--accent); margin-right: 12rpx; font-weight: 700; }
+.ev-goal-text { flex: 1; font-size: 27rpx; color: #26241F; line-height: 1.5; }
+.ev-goal-empty { display: block; padding: 8rpx 0 8rpx 150rpx; font-size: 25rpx; color: #6B6558; line-height: 1.5; }
+.ev-goals > .ev-key { margin-bottom: 8rpx; }

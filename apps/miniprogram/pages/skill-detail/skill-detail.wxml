@@ -1,0 +1,273 @@
+<view class="{{themeClass}} page" wx:if="{{skill}}">
+
+  <!-- 器材说明书：器具在上，三行参数在下 -->
+  <view class="sheet">
+    <view class="sheet-head">
+      <text class="sheet-kicker">器材</text>
+      <text class="sheet-tag">{{skill.domainName}} · {{skill.levelGoal}}</text>
+    </view>
+
+    <view class="sheet-figure">
+      <image class="sheet-motif" src="{{skill.motifSrc}}" mode="aspectFit" />
+    </view>
+
+    <text class="sheet-name">{{skill.name}}</text>
+    <view class="sheet-tags">
+      <text class="state-chip state-{{skill.viewStatus === 'done' ? 'done' : (skill.viewStatus === 'locked' ? 'locked' : 'active')}}">
+        {{skill.isDone ? '已点亮' : (skill.isLocked ? '未解锁' : '学习中')}}
+      </text>
+    </view>
+
+    <!-- 参数：把子目标当成器材上的三个可调项 -->
+    <view class="param-list">
+      <view class="param" wx:for="{{annotations}}" wx:key="key">
+        <text class="param-key">{{item.label}}</text>
+        <text class="param-val">{{item.text}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 学习目标 + 为什么学 -->
+  <view class="card">
+    <text class="card-label">目标</text>
+    <text class="goal-text">{{skill.goal || '还没有写目标'}}</text>
+    <view class="why-learn" wx:if="{{skill.whyLearn}}">
+      <text class="why-label">为什么学</text>
+      <text class="why-text">{{skill.whyLearn}}</text>
+    </view>
+    <view class="evidence-entry" wx:if="{{skill.isDone}}" bindtap="onViewEvidence" hover-class="pressed" hover-stay-time="80">
+      <text>查看点亮依据</text><text class="evidence-entry-arrow">›</text>
+    </view>
+  </view>
+
+  <!-- 练习痕迹：这一项自己的 49 格 -->
+  <view class="card">
+    <view class="trace-head">
+      <text class="card-label">练习痕迹</text>
+      <text class="trace-num">{{traceDone}} 天 / 近 7 周</text>
+    </view>
+    <view class="trace-grid">
+      <view class="trace-cell" wx:for="{{trace}}" wx:for-item="cell" wx:key="date">
+        <view class="trace-dot {{cell.on ? 'on' : ''}}"></view>
+      </view>
+    </view>
+    <!-- 最近 5 条只是摘要，完整历史进全屏页看——这里不放"展开更多"，
+         一屏塞十几行会把子目标和点亮依据挤出视野。 -->
+    <view class="trace-more" bindtap="goPractice" hover-class="pressed" hover-stay-time="80">
+      <text>{{practiceTotal > 5 ? '查看全部 ' + practiceTotal + ' 条练习' : '查看练习记录'}}</text>
+      <text class="trace-more-arrow">›</text>
+    </view>
+    <!-- 痕迹可回看：最近 5 条练习的内容/时长/心得 -->
+    <view class="practice-list" wx:if="{{practiceList.length > 0}}">
+      <view class="practice-row" wx:for="{{practiceList}}" wx:key="id">
+        <text class="practice-date">{{item.date}}</text>
+        <view class="practice-body">
+          <text class="practice-content">{{item.content}}</text>
+          <text class="practice-extra" wx:if="{{item.duration || item.goalText}}">{{item.duration ? item.duration + ' 分钟' : ''}}{{item.duration && item.goalText ? ' · ' : ''}}{{item.goalText}}</text>
+          <text class="practice-note" wx:if="{{item.note}}">{{item.note}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 子目标清单（可勾选） -->
+  <view class="card">
+    <view class="trace-head">
+      <text class="card-label">子目标</text>
+      <text class="trace-num">{{skill.goalDone}} / {{skill.goalTotal}}</text>
+    </view>
+    <view class="goal-item" wx:for="{{skill.goals}}" wx:key="id" data-gid="{{item.id}}" bindtap="onToggleGoal" hover-class="pressed-soft" hover-stay-time="80">
+      <view class="checkbox {{item.done ? 'checked' : ''}}">
+        <text wx:if="{{item.done}}">✓</text>
+      </view>
+      <text class="goal-item-text {{item.done ? 'done' : ''}}">{{item.text}}</text>
+    </view>
+    <!-- 空列表不能只是陈述事实，要给下一个动作，否则用户卡在这里 -->
+    <view class="empty-goal" wx:if="{{skill.goals.length === 0}}" bindtap="onEdit" hover-class="pressed" hover-stay-time="80">
+      <text class="empty-goal-text">还没有子目标，点亮后依据会是空的。</text>
+      <text class="empty-goal-act">去补几条 ›</text>
+    </view>
+  </view>
+
+  <!-- 前置技能 -->
+  <view class="card" wx:if="{{skill.prereqNames.length > 0}}">
+    <text class="card-label">前置</text>
+    <view class="prereq-list">
+      <text class="prereq-chip" wx:for="{{skill.prereqNames}}" wx:key="index">{{item}}</text>
+    </view>
+    <text class="prereq-hint" wx:if="{{skill.isLocked}}">完成以上技能后即可解锁</text>
+  </view>
+
+  <!-- 最近动态 -->
+  <view class="card" wx:if="{{relatedEvents.length > 0}}">
+    <text class="card-label">最近</text>
+    <view class="mini-event" wx:for="{{relatedEvents}}" wx:key="id">
+      <text class="mini-event-text">{{item.text}}</text>
+      <text class="mini-event-date">{{item.date}}</text>
+    </view>
+  </view>
+
+  <view class="bottom-space"></view>
+</view>
+
+<!-- 底部操作栏。
+     原来四个按钮等宽等色，「删除」和「打卡」长一个样，已点亮时更是四个都
+     没有主次——用户不知道这里该点哪个。改成：一个主操作（点亮/重开）+
+     两个次操作 + 「删除」退成纯文字，不再和次操作抢位置。 -->
+<view class="{{themeClass}} action-bar" wx:if="{{skill}}">
+  <view class="act-btn act-ghost" bindtap="onCheckin" hover-class="pressed" hover-stay-time="80">打卡</view>
+  <view class="act-btn act-ghost" bindtap="onEdit" hover-class="pressed" hover-stay-time="80">编辑</view>
+  <view class="act-btn act-primary" wx:if="{{!skill.isDone && !skill.isLocked}}" bindtap="onComplete" hover-class="pressed" hover-stay-time="80">点亮</view>
+  <view class="act-btn act-primary" wx:if="{{skill.isDone}}" bindtap="onReopen" hover-class="pressed" hover-stay-time="80">重新开启</view>
+  <view class="act-btn act-quiet" bindtap="onDelete" hover-class="pressed" hover-stay-time="80">删除</view>
+</view>
+
+<!-- 打卡记录：底部滑出，键盘弹起不遮输入框 -->
+<view class="{{themeClass}} mask" wx:if="{{showNoteModal}}" bindtap="closeNote">
+  <view class="sheet-panel" catchtap="noop">
+    <view class="sheet-grip"></view>
+    <text class="sheet-title">记录这次练习</text>
+    <text class="sheet-sub">{{skill.name}}　·　记录一次练习 +5 经验</text>
+
+    <view class="field">
+      <text class="field-label">练了什么</text>
+      <view class="field-box {{noteFocus ? 'focused' : ''}}">
+        <input class="field-input" placeholder="一句话说清这次练了什么" placeholder-class="field-ph"
+               value="{{practiceContent}}" bindinput="onPracticeContent"
+               maxlength="80" confirm-type="done" cursor-spacing="24" />
+      </view>
+    </view>
+
+    <view class="field">
+      <text class="field-label">时长（分钟，可不填）</text>
+      <view class="field-box">
+        <input class="field-input" type="number" placeholder="例如 30" placeholder-class="field-ph"
+               value="{{practiceDuration}}" bindinput="onPracticeDuration" cursor-spacing="24" />
+      </view>
+    </view>
+
+    <view class="field">
+      <text class="field-label">关联子目标</text>
+      <picker mode="selector" range="{{practiceGoals}}" range-key="text" bindchange="onPracticeGoal">
+        <view class="field-box field-pick">
+          <text class="field-pick-val">{{practiceGoalLabel}}</text>
+          <text class="field-pick-arrow">›</text>
+        </view>
+      </picker>
+    </view>
+
+    <view class="field">
+      <text class="field-label">心得（可不填）</text>
+      <view class="field-box {{noteFocus ? 'focused' : ''}}">
+        <input class="field-input" placeholder="这次有什么体会" placeholder-class="field-ph"
+               value="{{noteValue}}" bindinput="onNoteInput"
+               bindfocus="onNoteFocus" bindblur="onNoteBlur"
+               maxlength="120" confirm-type="done" cursor-spacing="24" />
+        <text class="field-count">{{noteValue.length}}/120</text>
+      </view>
+    </view>
+
+    <view class="sheet-actions">
+      <view class="sheet-btn ghost" bindtap="closeNote" hover-class="pressed" hover-stay-time="80">取消</view>
+      <view class="sheet-btn solid" bindtap="confirmCheckin" hover-class="pressed" hover-stay-time="80">打卡</view>
+    </view>
+  </view>
+</view>
+
+<!-- 点亮：产品最重要的一个视觉时刻。
+     确认相 = 把「凭什么点亮」摊开核对；落印相 = 章落纸上，停留 2.2 秒。
+     不用系统 modal，因为 modal 塞不下掌握标准 + 子目标清单 + 练习证据，
+     也做不了落印动效——那会让「点亮」和「点个完成」看不出区别。 -->
+<view class="{{themeClass}} mask" wx:if="{{showLight}}" bindtap="closeLight">
+  <view class="sheet-panel light-panel" catchtap="noop">
+
+    <!-- 确认相 -->
+    <block wx:if="{{lightPhase === 'confirm'}}">
+      <view class="sheet-grip"></view>
+      <text class="sheet-kicker">点亮确认</text>
+      <text class="light-name">{{lightSummary.name}}</text>
+      <text class="light-goal" wx:if="{{lightSummary.goal}}">{{lightSummary.goal}}</text>
+
+      <view class="light-block">
+        <text class="light-key">掌握标准</text>
+        <view class="light-goals">
+          <view class="light-goal-row" wx:for="{{lightSummary.goals}}" wx:key="id">
+            <text class="light-tick {{item.done ? 'on' : ''}}">{{item.done ? '✓' : '○'}}</text>
+            <text class="light-goal-text {{item.done ? 'done' : ''}}">{{item.text || '（未填写）'}}</text>
+          </view>
+          <text class="light-empty" wx:if="{{lightSummary.goalTotal === 0}}">这项技能没有子目标，点亮后依据里没有可核对的条目</text>
+        </view>
+      </view>
+
+      <view class="light-block">
+        <text class="light-key">练习证据</text>
+        <view class="light-proof">
+          <text class="light-proof-num">{{lightSummary.practiceCount}}</text>
+          <text class="light-proof-cap">次练习 · {{lightSummary.practiceDays}} 天</text>
+        </view>
+        <text class="light-proof-last" wx:if="{{lightSummary.lastPractice}}">最后一次 {{lightSummary.lastPractice}}</text>
+        <text class="light-proof-warn" wx:if="{{!lightSummary.hasEvidence}}">还没有练习记录，子目标也没勾。点亮后这枚印背后没有任何可追溯的东西。</text>
+      </view>
+
+      <text class="light-foot">点亮后，这一刻的子目标与前置会被固化成快照，事后不会被改写。</text>
+
+      <view class="sheet-actions">
+        <view class="sheet-btn ghost" bindtap="closeLight" hover-class="pressed" hover-stay-time="80">再练练</view>
+        <view class="sheet-btn solid" bindtap="confirmLight" hover-class="pressed" hover-stay-time="80">{{lightSummary.hasEvidence ? '确认点亮' : '仍然点亮'}}</view>
+      </view>
+    </block>
+
+    <!-- 落印相：章落纸上 -->
+    <block wx:else>
+      <view class="seal-stage">
+        <view class="seal-stamp">
+          <text class="seal-stamp-glyph">{{lightSealGlyph}}</text>
+        </view>
+        <text class="seal-stamp-name">{{lightSummary.name}}</text>
+        <text class="seal-stamp-date">{{lightDate}} 落印</text>
+        <text class="seal-stamp-note">已收藏进印谱 · 点任意处继续</text>
+      </view>
+    </block>
+
+  </view>
+</view>
+
+<!-- 点亮依据：把固化下来的快照重新摊开，可逐条核对 -->
+<view class="{{themeClass}} mask" wx:if="{{showEvidence}}" bindtap="closeEvidence">
+  <view class="sheet-panel" catchtap="noop">
+    <view class="sheet-grip"></view>
+      <text class="sheet-title">点亮依据</text>
+      <text class="sheet-sub">点亮那一刻的子目标与前置快照，事后不会被改写</text>
+      <text class="ev-headline" wx:if="{{evidence.headline}}">{{evidence.headline}}</text>
+      <!-- 重开后查到的是历史印章：先说明它是历史，否则用户会以为技能又被点亮了 -->
+      <text class="ev-history" wx:if="{{evidence.isHistory}}">这项技能当前在重新学习中，下面是上一次落印时留下的依据。</text>
+
+    <view class="ev-list">
+      <view class="ev-row">
+        <text class="ev-key">点亮时间</text>
+        <text class="ev-val">{{evidence.litAt}}</text>
+      </view>
+      <view class="ev-row" wx:if="{{evidence.whyLearn}}">
+        <text class="ev-key">为什么学</text>
+        <text class="ev-val">{{evidence.whyLearn}}</text>
+      </view>
+      <view class="ev-row" wx:if="{{evidence.prereqText}}">
+        <text class="ev-key">前置技能</text>
+        <text class="ev-val">{{evidence.prereqText}}</text>
+      </view>
+      <view class="ev-goals">
+        <text class="ev-key">点亮时子目标</text>
+        <view class="ev-goal" wx:for="{{evidence.goals}}" wx:key="id">
+          <text class="ev-tick">{{item.done ? '✓' : '○'}}</text>
+          <text class="ev-goal-text">{{item.text || '（未填写）'}}</text>
+        </view>
+        <!-- 空列表要说话：否则"点亮依据"里空一块，看着像渲染失败 -->
+        <text class="ev-goal-empty" wx:if="{{evidence.goals.length === 0}}">这次点亮没有子目标可核对</text>
+      </view>
+    </view>
+
+    <view class="sheet-actions">
+      <view class="sheet-btn solid" bindtap="closeEvidence" hover-class="pressed" hover-stay-time="80">知道了</view>
+    </view>
+  </view>
+</view>

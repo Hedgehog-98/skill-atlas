@@ -1,0 +1,135 @@
+.form-card { background: #FCFAF5; border: 2rpx solid #DCD5C4; border-radius: 12rpx; padding: 8rpx 28rpx 28rpx; }
+
+/* 字段标题行：左边标签，右边字数或"选填" */
+.field { margin-top: 30rpx; }
+.field-first { margin-top: 22rpx; }
+.field-label-row { display: flex; align-items: baseline; justify-content: space-between; }
+.field-label { display: block; font-size: 24rpx; color: #5F594D; font-weight: 700; margin-bottom: 12rpx; }
+.field-label-row .field-label { margin-bottom: 12rpx; }
+.field-req { font-size: 21rpx; color: var(--accent); }
+.field-opt { font-size: 21rpx; color: #7C7260; }
+.field-note { display: block; font-size: 22rpx; color: #7C7260; line-height: 1.55; margin: -4rpx 0 14rpx; }
+
+/* 起步骨架：2×2 卡片。刻意不做成下拉——四个选项一眼能比较，
+   下拉里只能看到当前那一个。 */
+/* 推荐依据：(浅底 + 朱砂字) 一行，说明为什么推荐——
+   "推荐"两个字没有信息量，说清依据用户才能判断该不该信。 */
+/* 推荐依据：一条小字，不是一条横幅。
+   原来给了通栏浅朱砂底 + 负 margin，紧贴上一句说明、又顶到卡片下面，
+   看起来像"系统告警"而不是"一句解释"。改成左侧一道短竖线 + 普通行高，
+   宽度跟着文字走（inline），不要铺满整行。 */
+.tpl-why {
+  display: inline-block; font-size: 21rpx; color: var(--accent-deep);
+  border-left: 4rpx solid var(--accent-line);
+  padding: 2rpx 0 2rpx 12rpx; margin: 10rpx 0 14rpx; line-height: 1.45;
+}
+.tpl-grid { display: flex; flex-wrap: wrap; justify-content: space-between; }
+.tpl-cell {
+  width: 48.5%; box-sizing: border-box;
+  padding: 16rpx 16rpx 14rpx; margin-bottom: 12rpx;
+  background: #F7F4EC; border: 2rpx solid #E2DCCB; border-radius: 8rpx;
+}
+.tpl-head { display: flex; align-items: center; justify-content: space-between; }
+.tpl-name { font-size: 26rpx; font-weight: 700; color: #26241F; }
+.tpl-badge {
+  font-size: 19rpx; font-weight: 700; color: var(--accent-deep);
+  background: var(--accent-tint); border: 1rpx solid var(--accent-line);
+  border-radius: 4rpx; padding: 0 8rpx;
+}
+/* 适用说明固定两行高：四个卡片的说明长短不一（"球类、乐器…"一行，"跑步、健身…"两行），
+   不定高的话同一行的两张卡片底边会错开，下面的「N 条子目标」也参差不齐。 */
+.tpl-hint { display: block; font-size: 20rpx; color: #6B6558; line-height: 1.5; margin-top: 6rpx; min-height: 60rpx; }
+.tpl-count { display: block; font-size: 19rpx; color: #7C7260; margin-top: 8rpx; }
+.tpl-selected { border-color: var(--accent); background: var(--accent-tint); }
+.tpl-selected .tpl-name { color: var(--accent-deep); }
+.tpl-selected .tpl-count { color: var(--accent-deep); }
+
+/* 选中态：朱砂描边，朱砂勾 */
+/* .icon-grid / .icon-cell / .icon-selected 已随 emoji 选择器一起删除：
+   器具选择器（.motif-*）承担了同一职责，且用的是真图形。 */
+
+.level-row { display: flex; }
+.level-chip {
+  flex: 1; text-align: center; height: 80rpx; line-height: 80rpx;
+  margin-right: 12rpx; border-radius: 8rpx;
+  background: #F7F4EC; border: 2rpx solid #E2DCCB;
+  font-size: 26rpx; color: #5F594D;
+}
+.level-chip:last-child { margin-right: 0; }
+.level-selected { background: var(--accent); color: #FCFAF5; border-color: var(--accent); font-weight: 700; }
+
+/* 子目标：编号 + 输入 + 删除，三者同一行中线对齐 */
+.goal-input-row { display: flex; align-items: center; margin-bottom: 12rpx; }
+.goal-num {
+  width: 40rpx; height: 40rpx; flex-shrink: 0; border-radius: 6rpx;
+  background: var(--accent-tint); color: var(--accent-deep);
+  font-size: 22rpx; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+}
+.goal-box {
+  flex: 1; min-width: 0; margin: 0 12rpx;
+  background: #F7F4EC; border: 2rpx solid #E2DCCB; border-radius: 8rpx;
+  padding: 0 18rpx; height: 80rpx; display: flex; align-items: center;
+}
+.goal-input { flex: 1; min-width: 0; height: 76rpx; font-size: 26rpx; background: transparent; color: #26241F; }
+.goal-remove {
+  width: 48rpx; height: 48rpx; flex-shrink: 0; border-radius: 6rpx;
+  background: var(--accent-tint); color: var(--accent-deep); font-size: 32rpx; line-height: 1;
+  display: flex; align-items: center; justify-content: center;
+}
+.add-goal {
+  text-align: center; height: 80rpx; line-height: 80rpx;
+  border: 2rpx dashed var(--accent-line); border-radius: 8rpx;
+  color: var(--accent-deep); font-size: 25rpx; margin-top: 4rpx;
+}
+
+.prereq-section { margin-top: 30rpx; padding-top: 24rpx; border-top: 1rpx solid #DCD5C4; }
+.prereq-grid { display: flex; flex-wrap: wrap; }
+.prereq-cell {
+  display: flex; align-items: center;
+  padding: 0 18rpx; height: 68rpx; margin: 0 12rpx 12rpx 0;
+  background: #F7F4EC; border: 2rpx solid #E2DCCB; border-radius: 8rpx;
+  font-size: 25rpx;
+}
+/* 前置候选：领域色小方块 + 名字。原来是 emoji，和领域色无关，多一层要解释的信息 */
+.prereq-dot { width: 14rpx; height: 14rpx; border-radius: 3rpx; flex-shrink: 0; }
+.prereq-name { margin-left: 8rpx; color: #5F594D; max-width: 200rpx; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.prereq-tick { margin-left: 10rpx; color: var(--accent); font-weight: 700; font-size: 24rpx; }
+.prereq-selected { border-color: var(--accent); background: var(--accent-tint); }
+.prereq-selected .prereq-name { color: var(--accent-deep); font-weight: 700; }
+
+/* 器具横排 */
+.motif-hint { font-size: 21rpx; color: var(--accent); }
+/* 横滑条：留出半格做「还能往右滑」的提示，不要正好切一半图 */
+.motif-bar { white-space: nowrap; margin-bottom: 4rpx; padding-right: 40rpx; }
+.motif-cell {
+  display: inline-flex; flex-direction: column; align-items: center;
+  width: 116rpx; padding: 10rpx 0 8rpx; margin-right: 10rpx;
+  background: #F7F4EC; border: 2rpx solid #E2DCCB; border-radius: 8rpx;
+}
+.motif-selected { border-color: var(--accent); background: var(--accent-tint); }
+.motif-thumb { width: 64rpx; height: 64rpx; }
+.motif-name { font-size: 19rpx; color: #6B6558; margin-top: 4rpx; }
+.motif-selected .motif-name { color: var(--accent-deep); font-weight: 700; }
+
+/* 保存条 = 92rpx 按钮 + 上下 18rpx 内边距 + 安全区，留 200rpx 才能把最后一个字段滚出来 */
+.bottom-space { height: 200rpx; }
+
+/* 底部保存条：纸色 + 一条细线分隔，不悬浮成块。
+   z-index 不是可选项：input / textarea 在部分基础库上是原生组件，
+   滚动时会被画到保存条之上（表现为「输入框里的字压在保存按钮上」）。
+   加一层显式层级把它压到内容之上，同时仍低于遮罩的 100。 */
+.save-bar {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 20;
+  padding: 18rpx 24rpx calc(18rpx + env(safe-area-inset-bottom));
+  background: #F4F1E9; border-top: 1rpx solid #DCD5C4;
+}
+.save-btn {
+  background: var(--accent); color: #FCFAF5; text-align: center;
+  height: 92rpx; line-height: 92rpx; border-radius: 10rpx;
+  font-size: 30rpx; font-weight: 700;
+}
+/* 禁用态：原来是 accent-line 底 + #7C7260 字，两个灰调差得太近（对上约 2.2:1），
+   名字没填时按钮看着像「加载中」而不是「还差个名字」。
+   改成浅灰底 + 深灰字（5.5:1），并把不可点的语义交给「没有朱砂」表达。 */
+.save-disabled { background: #E9E4D8; color: #6B6558; }

@@ -1,0 +1,97 @@
+/* 版权页：署名 + 版本，像一本书的最后一页。骨架见 app.wxss .colophon */
+.colophon { padding-bottom: 26rpx; }
+.colophon::before { background: var(--accent); }
+
+.sign-row { display: flex; align-items: center; margin-top: 22rpx; }
+.avatar {
+  width: 100rpx; height: 100rpx; border-radius: 8rpx; flex-shrink: 0;
+  background: var(--accent-tint); border: 2rpx solid var(--accent);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 46rpx; font-weight: 800; color: var(--accent-deep);
+}
+.sign-info { flex: 1; min-width: 0; margin-left: 24rpx; }
+.sign-name { display: block; font-size: 38rpx; font-weight: 800; color: #26241F; }
+.sign-title { display: block; font-size: 24rpx; color: #5F594D; margin-top: 8rpx; line-height: 1.45; }
+.sign-edit { font-size: 22rpx; color: var(--accent-deep); padding: 10rpx 20rpx; border: 2rpx solid var(--accent-line); border-radius: 8rpx; flex-shrink: 0; }
+
+.impressum { margin-top: 24rpx; border-top: 1rpx solid #DCD5C4; padding-top: 6rpx; }
+.imp-row { display: flex; justify-content: space-between; align-items: baseline; padding: 12rpx 0; }
+.imp-key { font-size: 24rpx; color: #5F594D; }
+.imp-val { font-size: 26rpx; color: #26241F; font-weight: 700; }
+.imp-val-row { display: flex; align-items: baseline; }
+/* 「怎么升」是个次动作：小、浅、有下划线，不跟数字抢注意力 */
+.imp-more { font-size: 21rpx; color: var(--accent-deep); margin-left: 14rpx; text-decoration: underline; }
+.exp-track { height: 8rpx; background: #EAE5D9; border-radius: 999rpx; margin-top: 14rpx; overflow: hidden; }
+.exp-fill { height: 100%; background: var(--accent); border-radius: 999rpx; }
+
+/* ── 等级说明：展开才出现的六行 + 经验规则 ───────────────── */
+.level-help { margin-top: 18rpx; border-top: 1rpx dashed #DCD5C4; padding-top: 14rpx; }
+.lv-row { display: flex; align-items: baseline; padding: 9rpx 0; }
+.lv-name { font-size: 24rpx; color: #3D3A33; width: 200rpx; flex-shrink: 0; }
+.lv-range { flex: 1; font-size: 21rpx; color: #6B6558; }
+.lv-state { font-size: 21rpx; flex-shrink: 0; margin-left: 12rpx; color: #6B6558; }
+.lv-name.lv-now { color: var(--accent-deep); font-weight: 700; }
+.lv-state.lv-now { color: var(--accent-deep); font-weight: 700; }
+.lv-name.lv-past, .lv-state.lv-past { color: #857C6C; }
+.lv-rule { margin-top: 14rpx; padding-top: 12rpx; border-top: 1rpx solid #EAE5D9; }
+.lv-rule-title { display: block; font-size: 21rpx; color: #6B6558; margin-bottom: 6rpx; }
+.lv-rule-row { display: flex; justify-content: space-between; padding: 5rpx 0; }
+.lv-rule-text { font-size: 22rpx; color: #3D3A33; }
+.lv-rule-val { font-size: 22rpx; color: var(--accent-deep); font-weight: 700; }
+
+/* ── 主题选择：两块并列，色块是唯一靠颜色说话的地方 ───────── */
+.theme-row { display: flex; gap: 16rpx; margin-top: 4rpx; }
+.theme-cell {
+  flex: 1; display: flex; flex-direction: column; align-items: flex-start;
+  padding: 20rpx 20rpx 18rpx; background: #FCFAF5;
+  border: 2rpx solid #DCD5C4; border-radius: 10rpx;
+}
+.theme-cell-on { border-color: var(--accent); background: #F7F4EC; }
+.theme-swatch { width: 40rpx; height: 40rpx; border-radius: 6rpx; margin-bottom: 12rpx; }
+.theme-name { font-size: 26rpx; font-weight: 700; color: #26241F; }
+.theme-note { font-size: 21rpx; color: #6B6558; margin-top: 4rpx; }
+.theme-cell-on .theme-name { color: var(--accent-deep); }
+
+/* 表格块：横线分隔，无卡片 */
+.block { margin-top: 32rpx; }
+.block-title { display: block; font-size: 26rpx; letter-spacing: 6rpx; color: #6B6558; margin: 0 4rpx 6rpx; }
+.table { border-top: 1rpx solid #DCD5C4; }
+.t-row { display: flex; align-items: center; justify-content: space-between; padding: 20rpx 4rpx; border-bottom: 1rpx solid #EAE5D9; }
+.t-key { font-size: 27rpx; color: #26241F; }
+.t-val { font-size: 27rpx; font-weight: 700; color: #26241F; }
+.t-link .t-key { color: #26241F; }
+.t-arrow { font-size: 32rpx; color: #B5AC98; }
+.t-danger { color: var(--accent); }
+
+/* 主指标：一个数字讲完「我在变强」 */
+.head-stat { background: #F7F4EC; border: 2rpx solid #DCD5C4; border-radius: 10rpx; padding: 24rpx 26rpx; }
+.hs-main { display: flex; align-items: baseline; }
+.hs-num { font-size: 58rpx; font-weight: 800; color: var(--accent); line-height: 1; }
+.hs-of { font-size: 28rpx; color: #5F594D; margin-left: 8rpx; }
+.hs-cap { font-size: 24rpx; color: #3D3A33; margin-left: 12rpx; }
+.hs-sub { display: block; font-size: 22rpx; color: #5F594D; margin-top: 10rpx; }
+
+/* 领域分布：横条不用百分比堆叠，用"该领域点亮占比"。
+   条长表达的是"这一类里我点亮了几成"，不是"这一类占我总投入的几成"——
+   后者会让技能多的领域天然赢，而用户真正想知道的是"哪一类还没拿下来"。 */
+.dist-list { margin-top: 6rpx; }
+.dist-row { display: flex; align-items: center; padding: 10rpx 4rpx; }
+.dist-name { width: 150rpx; flex-shrink: 0; font-size: 23rpx; color: #26241F; }
+.dist-name-empty { color: #A69E8E; }
+.dist-bar { flex: 1; height: 10rpx; background: #EFEADC; border-radius: 999rpx; overflow: hidden; margin: 0 16rpx; }
+/* 宽度由内联 style 给，颜色取领域色。0% 时看不见条，是对的：那一类还没点亮 */
+.dist-fill { height: 100%; border-radius: 999rpx; }
+.dist-num { width: 76rpx; flex-shrink: 0; text-align: right; font-size: 21rpx; color: #5F594D; }
+.dist-note { display: block; font-size: 21rpx; color: #6B6558; line-height: 1.55; margin: 12rpx 4rpx 0; }
+
+/* 数据丢失场景的明说：不打空头支票，也不瞒 */
+.data-note { display: block; font-size: 21rpx; color: #5F594D; line-height: 1.6; margin: 12rpx 4rpx 0; }
+/* 容量预警：芥黄（提醒），超限转朱砂（警告）。两档都只在真的接近上限时出现 */
+.data-warn {
+  display: block; font-size: 21rpx; line-height: 1.6; margin: 12rpx 4rpx 0;
+  padding: 12rpx 16rpx; color: #7A6733; background: #F6F1DF;
+  border-left: 4rpx solid #8A743D; border-radius: 6rpx;
+}
+.data-warn-over { color: #8E2F22; background: #F7E4DE; border-left-color: #9E3D2F; }
+
+.colophon-foot { margin-top: 40rpx; padding: 0 4rpx; font-size: 22rpx; color: #5F594D; line-height: 1.6; }

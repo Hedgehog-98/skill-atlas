@@ -1,0 +1,154 @@
+/* 图谱页：标本区 + 目录。公共骨架见 app.wxss（.page/.sheet/.chip/.seg-*） */
+
+/* ── 主指标：一屏只留一个数字 ─────────────────────────────
+   原来整行是 30rpx/800 的「2 / 13 项已点亮」，字号偏大、颜色全墨，
+   和下面的标本卡片抢同一层视觉重量。设计稿把它拆成 25px 数字 + 小字，
+   数字用强调色：全页只有这一个数字值得被先看到。 */
+.head-line { display: flex; align-items: flex-end; justify-content: space-between; padding: 0 2rpx 18rpx; }
+.head-main-wrap { display: flex; align-items: baseline; }
+.head-num { font-size: 50rpx; font-weight: 700; color: var(--accent); line-height: 1.05; letter-spacing: -1rpx; }
+.head-of { font-size: 26rpx; color: #5F594D; margin-left: 8rpx; }
+.head-cap { font-size: 26rpx; color: #3D3A33; margin-left: 10rpx; }
+.head-sub { font-size: 22rpx; color: #6B6558; padding-bottom: 6rpx; }
+
+/* ── 提示行：接上次 / 下一步。一个动作，不铺一排按钮 ─────────
+   改成设计稿的两行式：左侧一道朱砂竖线标「这是给你的提示」，
+   上面一行小字说明是哪一类（接上次 / 下一步），下面一行才是话。
+   原来的 kicker 带边框盒子，和正文挤在同一行，读起来是一个长句。 */
+.notice {
+  display: flex; align-items: center;
+  padding: 22rpx 24rpx 22rpx 22rpx; margin-bottom: 20rpx;
+  background: #FCFAF5; border: 2rpx solid #DCD5C4;
+  border-left: 6rpx solid var(--accent); border-radius: 8rpx;
+}
+.notice-main { flex: 1; min-width: 0; }
+.notice-kicker {
+  display: block; font-size: 20rpx; font-weight: 700; letter-spacing: 4rpx;
+  color: var(--accent-deep); margin-bottom: 6rpx;
+}
+.notice-text { display: block; font-size: 26rpx; color: #3D3A33; line-height: 1.5; }
+.notice-arrow { flex-shrink: 0; font-size: 30rpx; color: #B5AC98; margin-left: 16rpx; }
+.notice.next { border-left-color: #52697A; }
+.notice.next .notice-kicker { color: #3E5666; }
+
+/* ── 标本区：一屏只有一个器具 ───────────────────────────── */
+.plate {
+  position: relative;
+  background: #FCFAF5;
+  border: 2rpx solid #DCD5C4;
+  border-radius: 12rpx;
+  padding: 26rpx 26rpx 24rpx;
+}
+.plate::before {
+  content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 8rpx;
+  background: var(--accent); border-radius: 12rpx 0 0 12rpx;
+}
+
+/* 器具在左，注解在右，中间不留引线（窄屏下引线必然挤） */
+.specimen { display: flex; align-items: center; margin-top: 6rpx; }
+.figure {
+  width: 172rpx; height: 190rpx; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+.motif { width: 172rpx; height: 184rpx; }
+.anno-col { flex: 1; min-width: 0; padding-left: 26rpx; border-left: 1rpx solid #EAE5D9; }
+.anno { padding: 7rpx 0; }
+.anno:not(:last-child) { border-bottom: 1rpx dashed #EAE5D9; }
+.anno-label { display: block; font-size: 22rpx; color: var(--accent); font-weight: 700; }
+.anno-text { display: block; font-size: 26rpx; color: #3D3A33; line-height: 1.5; margin-top: 4rpx; }
+
+.plate-title-row { display: flex; align-items: center; justify-content: space-between; margin-top: 16rpx; }
+.plate-name { font-size: 38rpx; font-weight: 800; color: #26241F; flex: 1; min-width: 0; }
+.plate-goal { display: block; font-size: 26rpx; color: #5F594D; line-height: 1.55; margin-top: 8rpx; }
+.lead-text { display: block; font-size: 24rpx; color: #5F594D; line-height: 1.6; margin-top: 8rpx; }
+
+/* 49 格痕迹：左 7 列 × 7 行，右侧放计数，避免整行铺满显得空。
+   格子改成紧贴成片（格间距靠 1rpx 的内描边分隔），这是设计稿的做法：
+   散点版看起来像撒了一地芝麻，读不出"哪一段是空的"；成片后断档是一整块留白。
+
+   宽度必须用固定 rpx，不能用 14.2857%：7 × 14.2857% = 99.9999%，
+   在 rpx→px 取整后会超出容器 0.1px，第 7 格被挤到下一行——
+   实测渲染出来是 6 列 × 8 行，剩下的两格单独掉在末尾。
+   固定 40rpx × 7 = 280rpx 是精确值，不受取整影响。 */
+.trace-block { display: flex; align-items: flex-end; margin-top: 18rpx; }
+.trace-left { flex-shrink: 0; }
+.trace-grid { display: flex; flex-wrap: wrap; width: 280rpx; flex-shrink: 0; }
+.trace-cell { width: 40rpx; height: 38rpx; display: flex; box-sizing: border-box; }
+/* 格子之间不留缝：相邻格的 1rpx 边框叠在一起，正好是一道分隔线。
+   这样 49 格连成一整块"日历砖"，断档区就是一大片连续留白——
+   加了 padding 之后每格变成独立小卡片，断档只剩 49 个小点，看不出"连续空了两周"。 */
+.trace-dot { flex: 1; background: #F0EBDE; border: 1rpx solid #E4DED0; box-sizing: border-box; }
+.trace-dot.on { background: var(--accent); border-color: var(--accent-deep); }
+.trace-cap { display: block; font-size: 20rpx; color: #6B6558; margin-top: 10rpx; letter-spacing: 1rpx; }
+.trace-side { flex: 1; padding-left: 24rpx; display: flex; flex-direction: column; align-items: flex-end; }
+.trace-side-num { font-size: 52rpx; font-weight: 700; color: var(--accent); line-height: 1; letter-spacing: -1rpx; }
+.trace-side-cap { font-size: 22rpx; color: #6B6558; margin-top: 6rpx; }
+
+.plate-actions { display: flex; margin-top: 20rpx; }
+.plate-btn {
+  flex: 1; text-align: center; padding: 22rpx 16rpx; border-radius: 8rpx;
+  background: var(--accent); color: #FCFAF5; font-size: 28rpx; font-weight: 700;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.plate-btn.ghost { background: #FCFAF5; color: var(--accent-deep); border: 2rpx solid var(--accent-line); margin-left: 16rpx; }
+
+/* 空态 */
+.empty-plate { display: flex; flex-direction: column; align-items: center; padding: 60rpx 30rpx 40rpx; }
+.empty-motif { width: 200rpx; height: 200rpx; opacity: 0.5; }
+.empty-plate .empty-desc { margin: 10rpx 0 26rpx; }
+/* .empty-seed 已提到 app.wxss：目录页和时间线页也要用，
+   留在页面作用域里别的页面拿不到。 */
+
+/* ── 筛选 ─────────────────────────────────────────────── */
+.chip-row { margin-top: 26rpx; }
+.seg-bar { margin-top: 20rpx; }
+
+/* ── 目录 ─────────────────────────────────────────────── */
+.index-head { display: flex; justify-content: space-between; align-items: center; margin: 32rpx 4rpx 16rpx; }
+.index-title { font-size: 26rpx; letter-spacing: 6rpx; color: #6B6558; }
+.index-count { font-size: 24rpx; color: #6B6558; letter-spacing: 0; margin-left: 8rpx; }
+.index-actions { display: flex; align-items: center; }
+.index-all { font-size: 24rpx; color: var(--accent-deep); font-weight: 700; padding: 10rpx 16rpx; margin-right: 12rpx; }
+.index-add { font-size: 26rpx; color: var(--accent-deep); font-weight: 700; padding: 10rpx 20rpx; border: 2rpx solid var(--accent-line); border-radius: 8rpx; }
+
+.row {
+  display: flex; align-items: center;
+  background: #FCFAF5; border: 2rpx solid #DCD5C4; border-radius: 10rpx;
+  padding: 20rpx 20rpx; margin-bottom: 14rpx;
+}
+.row-figure {
+  width: 96rpx; height: 96rpx; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+.view-status-locked .row-motif { opacity: 0.4; }
+.row-motif { width: 88rpx; height: 88rpx; }
+.row-body { flex: 1; margin-left: 20rpx; min-width: 0; }
+.row-head { display: flex; align-items: center; justify-content: space-between; }
+/* chip 与箭头之间原来只剩 4px，视觉上像贴在一起。
+   chip 统一 min-width 后右边缘虽对齐了，但和箭头需要一个明确的呼吸间距。 */
+.row-head .state-chip { margin-left: 16rpx; }
+.row-name { font-size: 30rpx; font-weight: 700; color: #26241F; flex: 1; min-width: 0; }
+/* 元信息：领域 · 等级 · 练过几次。原来这里是 14 个小方点（strip），
+   在 12rpx 尺寸下既读不出"哪几天练了"，又和上方 49 格痕迹重复一套语言。
+   设计稿改成一句话，回答用户真会问的三个问题。 */
+.row-meta { display: block; font-size: 22rpx; color: #6B6558; margin-top: 8rpx; line-height: 1.4; }
+.row-guard { display: block; font-size: 22rpx; margin-top: 6rpx; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.guard-done { color: var(--accent-deep); }
+.guard-active { color: #4A5D3A; }
+.guard-locked { color: #5F594D; }
+.row-arrow { font-size: 34rpx; color: #B5AC98; margin-left: 4rpx; flex-shrink: 0; }
+
+.bottom-space { height: 140rpx; }
+
+/* ── 首次引导 ─────────────────────────────────────────────────
+   三步，一屏一步。不用插图：这一屏要说清的是规则，不是情绪。
+   圆点用现成的纸色/朱砂，不引新色。 */
+.onboard-panel { padding-bottom: 20rpx; }
+.onboard-dots { display: flex; gap: 10rpx; margin-bottom: 24rpx; }
+.onboard-dot { width: 32rpx; height: 6rpx; border-radius: 999rpx; background: #DCD5C4; }
+.onboard-dot.on { background: var(--accent); }
+
+.onboard-kicker { display: block; font-size: 21rpx; letter-spacing: 6rpx; color: var(--accent); font-weight: 700; }
+.onboard-title { display: block; font-size: 38rpx; font-weight: 800; color: #26241F; line-height: 1.3; margin-top: 14rpx; }
+.onboard-text { display: block; font-size: 26rpx; color: #3D3A33; line-height: 1.68; margin-top: 20rpx; }
+.onboard-note { display: block; font-size: 22rpx; color: #6B6558; line-height: 1.6; margin-top: 18rpx; padding-top: 16rpx; border-top: 1rpx solid #EAE5D9; }

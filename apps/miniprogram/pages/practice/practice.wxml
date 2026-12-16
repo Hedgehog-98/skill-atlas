@@ -1,0 +1,142 @@
+<view class="{{themeClass}} page">
+
+  <!-- 页头：只讲"练了多少"，不摆一堆数字。
+       汇总从当前视图的记录算，切换技能会跟着变；筛选只影响列表不影响汇总。 -->
+  <view class="sheet">
+    <view class="sheet-head">
+      <text class="sheet-kicker">练习记录</text>
+      <text class="sheet-tag">{{skillName}}</text>
+    </view>
+    <view class="pr-stat-row">
+      <view class="pr-stat">
+        <text class="pr-num">{{summary.count}}</text>
+        <text class="pr-cap">次练习</text>
+      </view>
+      <view class="pr-stat">
+        <text class="pr-num">{{summary.days}}</text>
+        <text class="pr-cap">天有练习</text>
+      </view>
+      <view class="pr-stat">
+        <text class="pr-num">{{summary.minutes}}</text>
+        <text class="pr-cap">{{summary.minutesLabel}}</text>
+      </view>
+    </view>
+    <text class="pr-last" wx:if="{{summary.lastDate}}">最近一次 {{summary.lastDate}}</text>
+  </view>
+
+  <!-- 技能切换：横向滚动，全部 + 每个技能 -->
+  <scroll-view class="chip-row" scroll-x>
+    <view class="chip {{skillId === item.id ? 'chip-active' : ''}}"
+          wx:for="{{skillTabs}}" wx:key="id" data-id="{{item.id}}"
+          bindtap="onSkillTap" hover-class="pressed" hover-stay-time="80">{{item.name}}</view>
+  </scroll-view>
+
+  <!-- 记录列表：按日期分组，新在上 -->
+  <view class="pr-log" wx:if="{{groups.length > 0}}">
+    <view class="pr-group" wx:for="{{groups}}" wx:key="date">
+      <view class="pr-date">
+        <text class="pr-date-label">{{item.label}}</text>
+        <text class="pr-date-count">{{item.count}} 条{{item.minutes ? ' · ' + item.minutes + ' 分钟' : ''}}</text>
+      </view>
+      <view class="pr-row" wx:for="{{item.items}}" wx:for-item="rec" wx:key="id">
+        <image class="pr-motif" src="{{rec.motifSrc}}" mode="aspectFit" />
+        <view class="pr-body">
+          <view class="pr-row-head">
+            <text class="pr-skill" data-id="{{rec.skillId}}" bindtap="goDetail" hover-class="pressed-soft" hover-stay-time="80">{{rec.skillName}}</text>
+            <text class="pr-duration" wx:if="{{rec.duration}}">{{rec.duration}} 分</text>
+          </view>
+          <text class="pr-content">{{rec.content || '完成一次练习'}}</text>
+          <text class="pr-goal" wx:if="{{rec.goalText}}">子目标 · {{rec.goalText}}</text>
+          <text class="pr-goal pr-goal-orphan" wx:elif="{{rec.orphanGoal}}">原子目标已删除</text>
+          <text class="pr-note" wx:if="{{rec.note}}">{{rec.note}}</text>
+        </view>
+      </view>
+    </view>
+    <!-- 长列表分页：记录多了不全量渲染，按 30 条一页追加 -->
+    <view class="pr-more" wx:if="{{hasMore}}" bindtap="loadMore" hover-class="pressed" hover-stay-time="80">
+      <text>再看 {{pageSize}} 条</text>
+      <text class="pr-more-meta">已看 {{visibleCount < totalCount ? visibleCount : totalCount}} / {{totalCount}}</text>
+    </view>
+  </view>
+
+  <!-- 空态分两种：没记录 vs 筛掉了 -->
+  <view class="empty-card" wx:elif="{{totalCount === 0 && summary.count > 0}}">
+    <text class="empty-title">这个筛选下没有记录</text>
+    <text class="empty-desc">换回「全部」看看</text>
+  </view>
+  <view class="empty-card" wx:else>
+    <text class="empty-title" wx:if="{{skillId === 'all'}}">还没有练习记录</text>
+    <text class="empty-title" wx:else>「{{skillName}}」还没有练习记录</text>
+    <text class="empty-desc">每次练完记一笔，这里会按日期攒起来。中断不清零。</text>
+  </view>
+
+  <view class="bottom-space"></view>
+</view>
+
+<!-- 固定新增入口：满屏记录时也能随手记一笔 -->
+<view class="pr-add-bar">
+  <view class="pr-add-btn" bindtap="openAdd" hover-class="pressed" hover-stay-time="80">＋ 记一笔练习</view>
+</view>
+
+<!-- 新增练习弹层：和详情页打卡弹层同一套 store.checkin，字段一致 -->
+<view class="{{themeClass}} mask" wx:if="{{showAdd}}" bindtap="closeAdd">
+  <view class="sheet-panel" catchtap="noop">
+    <view class="sheet-grip"></view>
+    <text class="sheet-title">记一笔练习</text>
+    <text class="sheet-sub">练了什么留下来，痕迹才会长出来 · +5 经验</text>
+
+    <view class="field" wx:if="{{skillId === 'all'}}">
+      <text class="field-label">技能</text>
+      <picker mode="selector" range="{{formSkillNames}}" value="{{formSkillIndex}}" bindchange="onFormSkillChange">
+        <view class="field-box field-pick">
+          <text class="field-pick-val">{{formSkillNames[formSkillIndex]}}</text>
+          <text class="field-pick-arrow">▾</text>
+        </view>
+      </picker>
+    </view>
+
+    <view class="field">
+      <text class="field-label">练了什么</text>
+      <view class="field-box {{contentFocus ? 'focused' : ''}}">
+        <input class="field-input" placeholder="一句话说清这次练了什么" placeholder-class="field-ph"
+               value="{{formContent}}" bindinput="onFormContent"
+               bindfocus="onContentFocus" bindblur="onContentBlur"
+               maxlength="80" confirm-type="done" cursor-spacing="24" />
+      </view>
+    </view>
+
+    <view class="field">
+      <text class="field-label">时长（分钟，可不填）</text>
+      <view class="field-box {{formFocus ? 'focused' : ''}}">
+        <input class="field-input" type="number" placeholder="例如 30" placeholder-class="field-ph"
+               value="{{formDuration}}" bindinput="onFormDuration"
+               bindfocus="onFormFocus" bindblur="onFormBlur" cursor-spacing="24" />
+      </view>
+    </view>
+
+    <view class="field" wx:if="{{formGoals.length > 0}}">
+      <text class="field-label">关联子目标</text>
+      <picker mode="selector" range="{{formGoals}}" range-key="text" bindchange="onFormGoal">
+        <view class="field-box field-pick">
+          <text class="field-pick-val">{{formGoalLabel}}</text>
+          <text class="field-pick-arrow">›</text>
+        </view>
+      </picker>
+    </view>
+
+    <view class="field">
+      <text class="field-label">心得（可不填）</text>
+      <view class="field-box {{noteFocus ? 'focused' : ''}}">
+        <input class="field-input" placeholder="这次有什么体会" placeholder-class="field-ph"
+               value="{{formNote}}" bindinput="onFormNote"
+               bindfocus="onNoteFocus" bindblur="onNoteBlur"
+               maxlength="120" confirm-type="done" cursor-spacing="24" />
+      </view>
+    </view>
+
+    <view class="sheet-actions">
+      <view class="sheet-btn ghost" bindtap="closeAdd" hover-class="pressed" hover-stay-time="80">取消</view>
+      <view class="sheet-btn solid" bindtap="confirmAdd" hover-class="pressed" hover-stay-time="80">记下来</view>
+    </view>
+  </view>
+</view>

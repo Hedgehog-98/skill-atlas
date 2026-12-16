@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>方向三 · 时令 — 技能图谱 v2</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#FFFFFF;font-family:"PingFang SC","Noto Sans SC",-apple-system,sans-serif;
+       -webkit-font-smoothing:antialiased;padding:0;color:#17181A}
+  .board{max-width:1560px;margin:0 auto;padding:54px 58px 0;position:relative}
+
+  .bhead{display:flex;align-items:flex-end;gap:42px;border-bottom:1px solid #E6E4DE;padding-bottom:20px}
+  .bhead h1{font-size:46px;font-weight:800;letter-spacing:-.02em;line-height:.94}
+  .kicker{font-size:10.5px;letter-spacing:.34em;color:#9A968E;font-weight:700;margin-bottom:14px}
+  .bhead .desc{font-size:13px;line-height:1.95;color:#5E5B55;max-width:440px}
+  .bhead .meta{margin-left:auto;text-align:right;font-size:11.5px;line-height:2;color:#9A968E}
+  .bhead .meta b{color:#17181A;font-weight:700}
+  .seal{display:inline-flex;align-items:center;gap:7px;font-size:10px;letter-spacing:.18em;font-weight:700;
+        color:#2F4A6B;border:1px solid #B9C9D8;padding:5px 10px;border-radius:2px;margin-top:14px}
+
+  .stage{position:relative;margin-top:44px;height:1815px}
+  .unit{position:absolute;transform-origin:top left}
+  .cap{position:absolute;top:-32px;left:0;white-space:nowrap}
+  .cap b{font-size:11.5px;font-weight:700;margin-right:8px}
+  .cap em{font-style:normal;font-size:10px;color:#9A968E;letter-spacing:.14em}
+
+  .dev{position:relative;width:393px;height:852px;border-radius:44px;overflow:hidden;background:#FAF9F6;
+       box-shadow:0 0 0 10px #14151A,0 0 0 11.4px #2C2E36,0 24px 48px -14px rgba(20,21,26,.34)}
+  .island{position:absolute;top:12px;left:50%;transform:translateX(-50%);width:124px;height:36px;
+          background:#000;border-radius:999px;z-index:40}
+  .sbar{position:absolute;top:0;left:0;right:0;height:54px;display:flex;align-items:center;
+        justify-content:space-between;padding:0 30px 0 32px;font:600 15px/1 -apple-system,sans-serif;
+        z-index:30;pointer-events:none;color:#17181A}
+  .sright{display:flex;align-items:center;gap:6px;opacity:.9}
+  .sbar svg{display:block}
+  .pane{position:absolute;top:54px;left:0;right:0;bottom:88px;overflow-y:auto;overflow-x:hidden;
+        padding:0 0 22px;scrollbar-width:none}
+  .pane::-webkit-scrollbar{display:none}
+  .hbar{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:134px;height:4.5px;
+        border-radius:999px;background:rgba(20,21,26,.24);z-index:20}
+  .tabbar{position:absolute;bottom:0;left:0;right:0;height:88px;display:flex;z-index:25;padding-bottom:26px;
+          background:#FFFFFF;border-top:1px solid #EDEBE5}
+  .tb{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+      cursor:pointer;color:#7E7A70;font-size:9.5px;letter-spacing:.1em;padding-top:8px;transition:color .16s;user-select:none}
+  .tb.on{color:#2F4A6B;font-weight:600}
+  .tb svg{stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+  .tb.on::after{content:'';position:absolute;bottom:24px;width:16px;height:1.6px;background:#2F4A6B;border-radius:1px;display:none}
+
+  /* 排版语汇：无衬线 + 卡片流 + 色带 */
+  .ph{padding:0 18px}
+  .ptop{padding:16px 18px 0}
+  .kicker2{font-size:9.5px;letter-spacing:.26em;color:#9A968E;font-weight:700}
+  .kicker2 b{color:#2F4A6B}
+  .title{font-size:23px;font-weight:800;letter-spacing:-.015em;line-height:1.4;margin-top:8px}
+  .sub{font-size:11.5px;color:#8A867E;line-height:1.8;margin-top:6px}
+
+  .cols{display:flex;gap:9px;padding:14px 18px 0}
+  .col{flex:1;display:flex;flex-direction:column;gap:9px;min-width:0}
+
+  .tc{background:#FFFFFF;border:1px solid #EDEBE5;border-radius:12px;overflow:hidden;
+      transition:border-color .16s,transform .16s;cursor:pointer}
+  .tc:hover{border-color:#C6D2DD;transform:translateY(-1px)}
+  .strip{display:flex;gap:1.5px;padding:7px 7px 6px;background:#F6F5F1}
+  .strip i{flex:1;height:16px;border-radius:1.5px;background:#E4E1D9;display:block;transition:background .15s}
+  .strip i.f{background:#2F4A6B}
+  .strip i.s{background:#8FB4A6}
+  .strip i.w{background:#D9A96E}
+  .tcb{padding:9px 10px 11px}
+  .tn2{font-size:13px;font-weight:600;line-height:1.35}
+  .tm2{font-size:9.5px;color:#7E7A70;margin-top:4px;letter-spacing:.03em}
+  .tm2 .d{display:inline-block;width:5px;height:5px;border-radius:50%;margin-right:4px;vertical-align:1px}
+  .tprog{display:flex;align-items:center;gap:6px;margin-top:8px}
+  .tprog .bar{flex:1;height:2.5px;background:#EDEBE5;border-radius:2px;overflow:hidden}
+  .tprog .bar i{display:block;height:100%;background:#2F4A6B;border-radius:2px}
+  .tprog .v{font-size:9px;color:#7E7A70;font-variant-numeric:tabular-nums}
+
+  /* 底部节气色带 */
+  .band{position:absolute;bottom:88px;left:0;right:0;height:48px;display:flex;align-items:flex-end;z-index:22;
+        background:linear-gradient(rgba(250,249,246,0),#FAF9F6 46%);pointer-events:none}
+  .band .wrap{display:flex;align-items:flex-end;width:100%;height:34px}
+  .band i{flex:1;height:11px;display:block;position:relative}
+  .band i.cur{flex:2.4;height:28px}
+  .band i.cur::after{content:'大雪';position:absolute;left:50%;bottom:4px;transform:translateX(-50%);
+                     font-size:8px;letter-spacing:.16em;color:#FFFFFF;font-weight:700;white-space:nowrap;font-style:normal}
+
+  /* 计划 */
+  .day{display:flex;gap:11px;align-items:flex-start;padding:13px 0;border-bottom:1px solid #F0EEE8}
+  .day:last-child{border-bottom:none}
+  .chk{width:18px;height:18px;border:1.4px solid #C8C4BA;border-radius:4px;flex:none;margin-top:2px;
+       cursor:pointer;transition:.15s;position:relative}
+  .chk:hover{border-color:#2F4A6B}
+  .chk.on{border-color:#2F4A6B;background:#2F4A6B}
+  .chk.on::after{content:'';position:absolute;left:4.4px;top:1.6px;width:6px;height:10px;
+                 border-right:1.6px solid #fff;border-bottom:1.6px solid #fff;transform:rotate(42deg)}
+  .dn2{font-size:13.5px;font-weight:600}
+  .day.done .dn2{color:#B8B4AB;text-decoration:line-through}
+  .dm{font-size:9.5px;color:#7E7A70;margin-top:4px}
+
+  .solar{background:#FFFFFF;border:1px solid #EDEBE5;border-radius:12px;padding:14px 14px 12px;margin-top:12px}
+  .solar .h{display:flex;align-items:center;justify-content:space-between}
+  .solar .h b{font-size:11.5px;font-weight:700;letter-spacing:.06em}
+  .solar .h span{font-size:9px;color:#7E7A70;letter-spacing:.1em}
+  .solar .tip{font-size:11.5px;line-height:1.85;color:#5E5B55;margin-top:9px}
+  .brew{display:flex;gap:7px;margin-top:10px}
+  .brew div{flex:1;text-align:center;padding:9px 2px;border-radius:7px;background:#F6F5F1}
+  .brew b{display:block;font-size:15px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .brew span{display:block;font-size:8.5px;color:#7E7A70;margin-top:3px;letter-spacing:.1em}
+
+  /* 徽章 */
+  .bq{display:grid;grid-template-columns:repeat(3,1fr);gap:15px 7px;margin-top:14px}
+  .bi{text-align:center;cursor:pointer}
+  .bsq{width:58px;height:58px;border-radius:14px;margin:0 auto;display:flex;align-items:center;justify-content:center;
+       position:relative;transition:.18s}
+  .bi:hover .bsq.lit{transform:translateY(-2px)}
+  .bsq.lit{background:#FFFFFF;border:1px solid #D8D4CA;box-shadow:0 2px 0 #EDEBE5}
+  .bsq.lit::after{content:'';position:absolute;left:8px;right:8px;top:0;height:3px;border-radius:0 0 3px 3px}
+  .bsq.lock{background:#F6F5F1;border:1px solid #EDEBE5}
+  .bsq svg{stroke:#17181A;fill:none;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;opacity:.9}
+  .bsq.lock svg{stroke:#D2CEC4}
+  .bn2{font-size:10.5px;margin-top:7px;font-weight:600}
+  .bd2{font-size:8.5px;color:#7E7A70;margin-top:2px}
+  .bi.lk .bn2{color:#B8B4AB;font-weight:400}
+
+  /* 时间线：按节气分组 */
+  .jie{display:flex;align-items:baseline;gap:9px;margin:20px 0 10px;padding-bottom:7px;border-bottom:1px solid #F0EEE8}
+  .jie b{font-size:13px;font-weight:800;letter-spacing:.03em}
+  .jie span{font-size:9px;color:#7E7A70;letter-spacing:.08em;font-variant-numeric:tabular-nums}
+  .jie em{margin-left:auto;font-style:normal;font-size:9px;color:#9A968E;letter-spacing:.06em}
+  .rec{display:flex;gap:10px;padding:9px 0}
+  .rec .rd{font-size:9px;color:#7E7A70;width:32px;flex:none;padding-top:2px;font-variant-numeric:tabular-nums}
+  .rec .rb{flex:1;min-width:0}
+  .rec .rt{font-size:12.5px;font-weight:600;line-height:1.45}
+  .rec .rn{font-size:11px;color:#8A867E;line-height:1.7;margin-top:3px}
+  .rec .rtag{display:inline-block;font-size:8.5px;color:#2F4A6B;background:#EEF3F8;padding:2px 6px;border-radius:3px;margin-top:5px;letter-spacing:.06em}
+
+  /* 我的 */
+  .kv{display:flex;justify-content:space-between;font-size:11.5px;padding:9px 0;border-bottom:1px solid #F4F2EC}
+  .kv:last-child{border-bottom:none}
+  .kv span{color:#7E7A70;font-size:10px;letter-spacing:.1em}
+  .kv b{font-weight:600;font-variant-numeric:tabular-nums}
+  .dist2{margin-top:10px}
+  .d2{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+  .d2 .n{font-size:10.5px;width:40px;color:#5E5B55;flex:none}
+  .d2 .t{flex:1;height:7px;background:#F4F2EC;border-radius:4px;overflow:hidden}
+  .d2 .t i{display:block;height:100%;border-radius:4px}
+  .d2 .p{font-size:9px;color:#7E7A70;width:20px;text-align:right;font-variant-numeric:tabular-nums}
+
+  .foot{margin-top:44px;display:flex;gap:52px;border-top:1px solid #E6E4DE;padding:20px 0 76px}
+  .foot div{max-width:370px}
+  .foot h3{font-size:10px;letter-spacing:.26em;color:#9A968E;font-weight:700;margin-bottom:9px}
+  .foot p{font-size:12px;line-height:1.95;color:#5E5B55}
+
+  /* 板面底：24 节气通栏 */
+  .plate{position:absolute;left:0;right:0;bottom:0;height:38px;display:flex}
+  .plate i{flex:1;display:block;position:relative}
+  .plate i span{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);
+                font-size:7.5px;letter-spacing:.14em;color:rgba(255,255,255,.8);white-space:nowrap;display:none}
+  .plate i.on{flex:2.6}
+  .plate i.on span{display:block;color:#fff;font-weight:700}
+</style>
+</head>
+<body>
+<div class="board">
+
+  <div class="bhead">
+    <div>
+      <div class="kicker">方 向 三</div>
+      <h1>时令</h1>
+    </div>
+    <div class="desc">
+      冬至煲汤，立秋打球，大雪之后手容易僵。
+      这个 App 的导航不是 tab，是一条二十四节气色带——
+      滑到哪一节，就看见那一段时间在练什么、练到哪。
+    </div>
+    <div class="meta">
+      <b>技能图谱 v2</b><br>
+      12 项技能 · 9 个方向<br>
+      393 × 852 · 五屏皆可点
+    </div>
+    <div><span class="seal">当 前 · 大 雪 · 靛 青 #2F4A6B</span></div>
+  </div>
+
+  <div class="stage">
+
+    <div class="unit" style="left:8px;top:112px;transform:scale(1.04)" data-home="atlas">
+      <div class="cap"><b>图谱</b><em>双 列 卡 片 流 · 顶 部 是 练 习 痕 迹</em></div>
+      <div class="dev">
+        <div class="sbar"><span>9:41</span><div class="sright">
+          <svg width="17" height="12" viewBox="0 0 17 12" fill="currentColor"><rect y="8" width="3" height="4" rx=".8"/><rect x="4.5" y="6" width="3" height="6" rx=".8"/><rect x="9" y="3" width="3" height="9" rx=".8"/><rect x="13.5" width="3" height="12" rx=".8"/></svg>
+          <svg width="16" height="12" viewBox="0 0 16 12" fill="none"><circle cx="8" cy="10" r="1" fill="currentColor"/><path d="M3 7.4a7 7 0 0110 0" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M1 4.4a11 11 0 0114 0" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" opacity=".6"/></svg>
+          <svg width="25" height="12" viewBox="0 0 25 12"><rect x=".6" y=".6" width="21" height="10.8" rx="2.6" stroke="currentColor" stroke-width="1.1" fill="none" opacity=".55"/><rect x="2.4" y="2.4" width="15" height="7.2" rx="1.2" fill="currentColor"/><path d="M23 4.2v3.6a2 2 0 000-3.6z" fill="currentColor" opacity=".55"/></svg>
+        </div></div>
+        <div class="island"></div>
+        <div class="pane"></div>
+        <div class="band"><div class="wrap" id="band-atlas"></div></div>
+        <div class="tabbar"></div>
+        <div class="hbar"></div>
+      </div>
+    </div>
+
+    <div class="unit" style="left:556px;top:0" data-home="plan">
+      <div class="cap"><b>计划</b><em>今 天 该 练 什 么</em></div>
+      <div class="dev">
+        <div class="sbar"><span>9:41</span><div class="sright">
+          <svg width="17" height="12" viewBox="0 0 17 12" fill="currentColor"><rect y="8" width="3" height="4" rx=".8"/><rect x="4.5" y="6" width="3" height="6" rx=".8"/><rect x="9" y="3" width="3" height="9" rx=".8"/><rect x="13.5" width="3" height="12" rx=".8"/></svg>
+          <svg width="16" height="12" viewBox="0 0 16 12" fill="none"><circle cx="8" cy="10" r="1" fill="currentColor"/><path d="M3 7.4a7 7 0 0110 0" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M1 4.4a11 11 0 0114 0" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" opacity=".6"/></svg>
+          <svg width="25" height="12" viewBox="0 0 25 12"><rect x=".6" y=".6" width="21" height="10.8" rx="2.6" stroke="currentColor" stroke-width="1.1" fill="none" opacity=".55"/><rect x="2.4" y="2.4" width="15" height="7.2" rx="1.2" fill="currentColor"/><path d="M23 4.2v3.6a2 2 0 000-3.6z" fill="currentColor" opacity=".55"/></svg>
+        </div></div>
+        <div class="island"></div>
+        <div class="pane"></div>
+        <div class="band"><div class="wrap" id="band-plan"></div></div>
+        <div class="tabbar"></div>
+        <div class="hbar"></div>
+      </div>
+    </div>
+
+    <div class="unit" style="left:1104px;top:56px" data-home="timeline">
+      <div class="cap"><b>时间线</b><em>按 节 气 分 段</em></div>
+      <div class="dev">
+        <div class="sbar"><span>9:41</span><div class="sright">
+          <svg width="17" height="12" viewBox="0 0 17 12" fill="currentColor"><rect y="8" width="3" height="4" rx=".8"/><rect x="4.5" y="6" width="3" height="6" rx=".8"/><rect x="9" y="3" width="3" height="9" rx=".8"/><rect x="13.5" width="3" height="12" rx=".8"/></svg>
+          <svg width="16" height="12" viewBox="0 0 16 12" fill="none"><circle cx="8" cy="10" r="1" fill="currentColor"/><path d="M3 7.4a7 7 0 0110 0" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M1 4.4a11 11 0 0114 0" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" opacity=".6"/></svg>
+          <svg width="25" height="12" viewBox="0 0 25 12"><rect x=".6" y=".6" width="21" height="10.8" rx="2.6" stroke="currentColor" stroke-width="1.1" fill="none" opacity=".55"/><rect x="2.4" y="2.4" width="15" height="7.2" rx="1.2" fill="currentColor"/><path d="M23 4.2v3.6a2 2 0 000-3.6z" fill="currentColor" opacity=".55"/></svg>
+        </div></div>
+        <div class="island"></div>
+        <div class="pane"></div>
+        <div class="band"><div class="wrap" id="band-timeline"></div></div>
+        <div class="tabbar"></div>
+        <div class="hbar"></div>
+      </div>
+    </div>
+
+    <div class="unit" style="left:556px;top:908px" data-home="badges">
+      <div class="cap"><b>徽章</b><em>一 枚 一 个 印 章 面</em></div>
+      <div class="dev">
+        <div class="sbar"><span>9:41</span><div class="sright">
+          <svg width="17" height="12" viewBox="0 0 17 12" fill="currentColor"><rect y="8" width="3" height="4" rx=".8"/><rect x="4.5" y="6" width="3" height="6" rx=".8"/><rect x="9" y="3" width="3" height="9" rx=".8"/><rect x="13.5" width="3" height="12" rx=".8"/></svg>
+          <svg width="16" height="12" viewBox="0 0 16 12" fill="none"><circle cx="8" cy="10" r="1" fill="currentColor"/><path d="M3 7.4a7 7 0 0110 0" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M1 4.4a11 11 0 0114 0" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" opacity=".6"/></svg>
+          <svg width="25" height="12" viewBox="0 0 25 12"><rect x=".6" y=".6" width="21" height="10.8" rx="2.6" stroke="currentColor" stroke-width="1.1" fill="none" opacity=".55"/><rect x="2.4" y="2.4" width="15" height="7.2" rx="1.2" fill="currentColor"/><path d="M23 4.2v3.6a2 2 0 000-3.6z" fill="currentColor" opacity=".55"/></svg>
+        </div></div>
+        <div class="island"></div>
+        <div class="pane"></div>
+        <div class="band"><div class="wrap" id="band-badges"></div></div>
+        <div class="tabbar"></div>
+        <div class="hbar"></div>
+      </div>
+    </div>
+
+    <div class="unit" style="left:1104px;top:908px" data-home="profile">
+      <div class="cap"><b>我的</b><em>一 年 的 重 量</em></div>
+      <div class="dev">
+        <div class="sbar"><span>9:41</span><div class="sright">
+          <svg width="17" height="12" viewBox="0 0 17 12" fill="currentColor"><rect y="8" width="3" height="4" rx=".8"/><rect x="4.5" y="6" width="3" height="6" rx=".8"/><rect x="9" y="3" width="3" height="9" rx=".8"/><rect x="13.5" width="3" height="12" rx=".8"/></svg>
+          <svg width="16" height="12" viewBox="0 0 16 12" fill="none"><circle cx="8" cy="10" r="1" fill="currentColor"/><path d="M3 7.4a7 7 0 0110 0" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M1 4.4a11 11 0 0114 0" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" opacity=".6"/></svg>
+          <svg width="25" height="12" viewBox="0 0 25 12"><rect x=".6" y=".6" width="21" height="10.8" rx="2.6" stroke="currentColor" stroke-width="1.1" fill="none" opacity=".55"/><rect x="2.4" y="2.4" width="15" height="7.2" rx="1.2" fill="currentColor"/><path d="M23 4.2v3.6a2 2 0 000-3.6z" fill="currentColor" opacity=".55"/></svg>
+        </div></div>
+        <div class="island"></div>
+        <div class="pane"></div>
+        <div class="band"><div class="wrap" id="band-profile"></div></div>
+        <div class="tabbar"></div>
+        <div class="hbar"></div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="foot">
+    <div>
+      <h3>借 的 是 什 么</h3>
+      <p>小红书式双列瀑布流的卡片节奏（错落封面、两行标题、底部元信息，强调色只给关键动作）；《中国传统色》的「节气色谱」——把二十四节气做成 24 条色条，当前那一节加宽升高、成为全页强调色，「节气 = 导航」。</p>
+    </div>
+    <div>
+      <h3>胆 量 花 在 哪</h3>
+      <p>底部那条 24 节气色带常驻每一屏，替代了传统 tab 的装饰条。卡片顶部不是图片，是 49 格练习痕迹——像种子日历，看得出哪几周空了。时间线按「大雪 / 小雪 / 立冬」分段，不按月份。</p>
+    </div>
+    <div>
+      <h3>form 来 自 内 容 的 哪 里</h3>
+      <p>中国人的厨房和球馆节奏跟着节气走：冬至煲汤、大暑不宜久练。这个 App 记录的是「一年里在什么时候练什么」，所以时间轴用地气，不用公历。</p>
+    </div>
+  </div>
+
+  <div class="plate" id="plate"></div>
+</div>
+
+<div id="bank" style="display:none">
+
+  <div data-screen="atlas">
+    <div class="ptop">
+      <div class="kicker2">大 雪 · 第 二 周 · <b>练 了 4 次</b></div>
+      <div class="title">汤要久一点，<br>球场要早一点</div>
+      <div class="sub">天冷了，热身多三分钟，收操少一半。</div>
+    </div>
+    <div class="cols">
+      <div class="col">
+        <div class="tc">
+          <div class="strip"><i class="f"></i><i></i><i class="f"></i><i></i><i></i><i class="f"></i><i></i><i class="f"></i><i></i><i></i><i></i><i class="f"></i><i></i><i></i></div>
+          <div class="tcb"><div class="tn2">老火汤</div>
+            <div class="tm2"><i class="d" style="background:#D9A96E"></i>生活 · 煲汤</div>
+            <div class="tprog"><div class="bar"><i style="width:67%"></i></div><div class="v">2/3</div></div>
+          </div>
+        </div>
+        <div class="tc">
+          <div class="strip"><i class="f"></i><i></i><i></i><i class="f"></i><i class="f"></i><i></i><i></i><i></i><i class="f"></i><i></i><i></i><i class="f"></i><i></i><i></i></div>
+          <div class="tcb"><div class="tn2">刀工 · 切丝</div>
+            <div class="tm2"><i class="d" style="background:#D9A96E"></i>生活 · 做饭</div>
+            <div class="tprog"><div class="bar"><i style="width:100%"></i></div><div class="v">3/3</div></div>
+          </div>
+        </div>
+        <div class="tc">
+          <div class="strip"><i></i><i class="s"></i><i></i><i></i><i class="s"></i><i></i><i></i><i></i><i></i><i class="s"></i><i></i><i></i><i></i><i></i></div>
+          <div class="tcb"><div class="tn2">搓球</div>
+            <div class="tm2"><i class="d" style="background:#3E6B8C"></i>运动 · 乒乓球</div>
+            <div class="tprog"><div class="bar"><i style="width:50%"></i></div><div class="v">1/2</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="tc">
+          <div class="strip"><i class="f"></i><i></i><i class="f"></i><i></i><i></i><i class="f"></i><i></i><i></i><i class="f"></i><i></i><i class="f"></i><i></i><i></i><i class="f"></i></div>
+          <div class="tcb"><div class="tn2">正手高远球</div>
+            <div class="tm2"><i class="d" style="background:#3E6B8C"></i>运动 · 羽毛球</div>
+            <div class="tprog"><div class="bar"><i style="width:100%"></i></div><div class="v">3/3</div></div>
+          </div>
+        </div>
+        <div class="tc">
+          <div class="strip"><i></i><i></i><i class="s"></i><i></i><i></i><i></i><i></i><i class="s"></i><i></i><i></i><i></i><i></i><i></i><i class="s"></i></div>
+          <div class="tcb"><div class="tn2">反手挑球</div>
+            <div class="tm2"><i class="d" style="background:#3E6B8C"></i>运动 · 羽毛球</div>
+            <div class="tprog"><div class="bar"><i style="width:50%"></i></div><div class="v">1/2</div></div>
+          </div>
+        </div>
+        <div class="tc">
+          <div class="strip"><i></i><i></i><i></i><i class="w"></i><i></i><i></i><i></i><i></i><i></i><i class="w"></i><i></i><i></i><i></i><i></i></div>
+          <div class="tcb"><div class="tn2">清汤吊汤</div>
+            <div class="tm2"><i class="d" style="background:#D9A96E"></i>生活 · 煲汤</div>
+            <div class="tprog"><div class="bar"><i style="width:33%"></i></div><div class="v">1/3</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="ph" style="margin-top:16px">
+      <div class="kicker2">大 雪 宜</div>
+      <div style="font-size:11.5px;line-height:1.9;color:#5E5B55;margin-top:7px">
+        煲汤、练手上功夫、早场打球（馆里人少）。<br>
+        不宜：久坐不动后直接上场，手会僵。
+      </div>
+    </div>
+  </div>
+
+  <div data-screen="plan">
+    <div class="ptop">
+      <div class="kicker2">十 二 月 十 四 · 大 雪 第 八 天</div>
+      <div class="title">今天三件</div>
+      <div class="sub">做完一件就不算白过。</div>
+    </div>
+    <div class="ph" style="margin-top:10px">
+      <div style="background:#fff;border:1px solid #EDEBE5;border-radius:12px;padding:4px 14px">
+        <div class="day"><div class="chk"></div><div><div class="dn2">正手高远球 · 30 个</div><div class="dm">19:30 · 天河体育中心 · 50 分钟</div></div></div>
+        <div class="day"><div class="chk"></div><div><div class="dn2">切一盘土豆丝</div><div class="dm">晚饭前 · 家里厨房 · 20 分钟</div></div></div>
+        <div class="day"><div class="chk"></div><div><div class="dn2">写三个球的问题</div><div class="dm">睡前 · 10 分钟</div></div></div>
+      </div>
+
+      <div class="solar">
+        <div class="h"><b>大雪 · 汤方</b><span>距 冬 至 7 天</span></div>
+        <div class="tip">萝卜牛腩。冷水下料，水开撇净沫，转小火两个半小时。盐关火前放。</div>
+        <div class="brew">
+          <div><b>2.5</b><span>小 时</span></div>
+          <div><b>90</b><span>℃ 不 沸</span></div>
+          <div><b>0</b><span>中 途 加 水</span></div>
+        </div>
+      </div>
+
+      <div class="solar">
+        <div class="h"><b>本周</b><span>4 / 3 次</span></div>
+        <div style="display:flex;gap:5px;margin-top:11px">
+          <div style="flex:1;height:34px;border-radius:7px;background:#2F4A6B"></div>
+          <div style="flex:1;height:34px;border-radius:7px;background:#F4F2EC"></div>
+          <div style="flex:1;height:34px;border-radius:7px;background:#2F4A6B"></div>
+          <div style="flex:1;height:34px;border-radius:7px;background:#F4F2EC"></div>
+          <div style="flex:1;height:34px;border-radius:7px;background:#8FB4A6"></div>
+          <div style="flex:1;height:34px;border-radius:7px;background:#F4F2EC"></div>
+          <div style="flex:1;height:34px;border-radius:7px;background:#F4F2EC"></div>
+        </div>
+        <div style="display:flex;gap:5px;margin-top:6px">
+          <span style="flex:1;text-align:center;font-size:8.5px;color:#7E7A70">一</span>
+          <span style="flex:1;text-align:center;font-size:8.5px;color:#7E7A70">二</span>
+          <span style="flex:1;text-align:center;font-size:8.5px;color:#7E7A70">三</span>
+          <span style="flex:1;text-align:center;font-size:8.5px;color:#7E7A70">四</span>
+          <span style="flex:1;text-align:center;font-size:8.5px;color:#7E7A70">五</span>
+          <span style="flex:1;text-align:center;font-size:8.5px;color:#7E7A70">六</span>
+          <span style="flex:1;text-align:center;font-size:8.5px;color:#7E7A70">日</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div data-screen="badges">
+    <div class="ptop">
+      <div class="kicker2">四 枚 点 亮 · 八 枚 待 印</div>
+      <div class="title">每一枚都盖在<br>它该在的位置上</div>
+    </div>
+    <div class="ph">
+      <div class="bq">
+        <div class="bi"><div class="bsq lit" style="border-top:3px solid #3E6B8C"><svg width="23" height="23" viewBox="0 0 24 24"><path d="M4 18L12 5l8 13"/><path d="M8 18h8"/></svg></div><div class="bn2">高远球</div><div class="bd2">12.11</div></div>
+        <div class="bi"><div class="bsq lit" style="border-top:3px solid #C0803F"><svg width="23" height="23" viewBox="0 0 24 24"><path d="M5 13h14a7 7 0 01-14 0z"/><path d="M12 3v3"/></svg></div><div class="bn2">老火汤</div><div class="bd2">12.02</div></div>
+        <div class="bi"><div class="bsq lit" style="border-top:3px solid #6E8B6A"><svg width="23" height="23" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="1"/><path d="M4 11h16"/></svg></div><div class="bn2">搓球</div><div class="bd2">11.28</div></div>
+        <div class="bi"><div class="bsq lit" style="border-top:3px solid #C0803F"><svg width="23" height="23" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4v16M4 12h16"/></svg></div><div class="bn2">刀工</div><div class="bd2">11.20</div></div>
+        <div class="bi lk"><div class="bsq lock"><svg width="23" height="23" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="1"/><path d="M8 8l8 8M16 8l-8 8"/></svg></div><div class="bn2">发球</div><div class="bd2">差 1 项</div></div>
+        <div class="bi lk"><div class="bsq lock"><svg width="23" height="23" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M8 14c1.4-2 2.6-2 4 0s2.6 2 4 0"/></svg></div><div class="bn2">切丝</div><div class="bd2">差 1 项</div></div>
+        <div class="bi lk"><div class="bsq lock"><svg width="23" height="23" viewBox="0 0 24 24"><path d="M6 19V8l6-3 6 3v11"/></svg></div><div class="bn2">吊汤</div><div class="bd2">未开始</div></div>
+        <div class="bi lk"><div class="bsq lock"><svg width="23" height="23" viewBox="0 0 24 24"><path d="M4 17l5-5 4 3 7-8"/></svg></div><div class="bn2">步法</div><div class="bd2">差 2 项</div></div>
+        <div class="bi lk"><div class="bsq lock"><svg width="23" height="23" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 8v4l3 2"/></svg></div><div class="bn2">React</div><div class="bd2">差 1 项</div></div>
+      </div>
+
+      <div style="background:#fff;border:1px solid #EDEBE5;border-radius:12px;padding:14px;margin-top:18px">
+        <div style="display:flex;align-items:center;gap:11px">
+          <div class="bsq lit" style="width:42px;height:42px;border-top:3px solid #C0803F"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M5 13h14a7 7 0 01-14 0z"/><path d="M12 3v3"/></svg></div>
+          <div><div style="font-size:13px;font-weight:700">老火汤</div><div class="bd2" style="margin-top:3px">2026.12.02 21:40 · 大雪前五天</div></div>
+        </div>
+        <div style="font-size:11px;line-height:1.95;color:#5E5B55;margin-top:11px;padding-top:11px;border-top:1px solid #F4F2EC">
+          依据 · 三项子目标全部完成<br>
+          冷水下料　小火 2.5h 不沸　盐最后放<br>
+          <span style="color:#7E7A70">为什么学：想让爸妈冬天有口热的。</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div data-screen="timeline">
+    <div class="ptop">
+      <div class="kicker2">按 节 气 分 段</div>
+      <div class="title">雪落下来的时候<br>你在练什么</div>
+    </div>
+    <div class="ph">
+      <div class="jie"><b>大雪</b><span>12.07 – 12.21</span><em>练 4 次</em></div>
+      <div class="rec"><div class="rd">12/11</div><div class="rb"><div class="rt">点亮「正手高远球」</div><div class="rn">第三十个球，击球点第一次稳定在右肩前上方。</div><div class="rtag">羽毛球 · 进阶</div></div></div>
+      <div class="rec"><div class="rd">12/09</div><div class="rb"><div class="rt">40 分钟 · 米字步法</div><div class="rn">并步还是会交叉。先放慢，宁可慢一步。</div><div class="rtag">羽毛球</div></div></div>
+      <div class="rec"><div class="rd">12/07</div><div class="rb"><div class="rt">大雪 · 第一次煲萝卜牛腩</div><div class="rn">小火两个半小时，汤面只冒小泡。盐关火前放。</div><div class="rtag">煲汤</div></div></div>
+
+      <div class="jie"><b>小雪</b><span>11.22 – 12.06</span><em>练 6 次</em></div>
+      <div class="rec"><div class="rd">12/02</div><div class="rb"><div class="rt">点亮「老火汤」</div><div class="rn">冷水下料、小火不沸、盐最后放，三项一次过。</div><div class="rtag">煲汤 · 进阶</div></div></div>
+      <div class="rec"><div class="rd">11/28</div><div class="rb"><div class="rt">点亮「搓球」</div><div class="rn">拍面立到 70°，触球中下部，手腕没甩。</div><div class="rtag">乒乓球</div></div></div>
+
+      <div class="jie"><b>立冬</b><span>11.07 – 11.21</span><em>练 5 次</em></div>
+      <div class="rec"><div class="rd">11/20</div><div class="rb"><div class="rt">点亮「刀工 · 切丝」</div><div class="rn">土豆丝切到 2mm，粗细均匀。刀不粘，切前擦了水。</div><div class="rtag">做饭 · 进阶</div></div></div>
+    </div>
+  </div>
+
+  <div data-screen="profile">
+    <div class="ptop">
+      <div class="kicker2">菜 甫 · 广 州 · 第 287 天</div>
+      <div class="title">一年下来，<br>手上多了六样东西</div>
+      <div class="sub">从立春的第一盘土豆丝，到大雪的这一锅汤。</div>
+    </div>
+    <div class="ph">
+      <div style="background:#fff;border:1px solid #EDEBE5;border-radius:12px;padding:12px 14px;margin-top:12px">
+        <div class="kv"><span>练 习</span><b>187 次 · 96 小时</b></div>
+        <div class="kv"><span>技 能</span><b>12 项 · 点亮 4</b></div>
+        <div class="kv"><span>最 长 连 续</span><b>21 天</b></div>
+        <div class="kv"><span>最 密 的 节 气</span><b>处暑 · 11 次</b></div>
+      </div>
+
+      <div style="background:#fff;border:1px solid #EDEBE5;border-radius:12px;padding:13px 14px;margin-top:12px">
+        <div class="kicker2">九 个 方 向</div>
+        <div class="dist2" style="margin-top:12px">
+          <div class="d2"><div class="n">运动</div><div class="t"><i style="width:88%;background:#3E6B8C"></i></div><div class="p">31</div></div>
+          <div class="d2"><div class="n">生活</div><div class="t"><i style="width:76%;background:#C0803F"></i></div><div class="p">27</div></div>
+          <div class="d2"><div class="n">前端</div><div class="t"><i style="width:62%;background:#5C7A78"></i></div><div class="p">22</div></div>
+          <div class="d2"><div class="n">语言</div><div class="t"><i style="width:31%;background:#6E8B6A"></i></div><div class="p">11</div></div>
+          <div class="d2" style="margin-bottom:0"><div class="n">软技能</div><div class="t"><i style="width:25%;background:#B8A94E"></i></div><div class="p">9</div></div>
+        </div>
+      </div>
+
+      <div style="background:#fff;border:1px solid #EDEBE5;border-radius:12px;padding:12px 14px;margin-top:12px">
+        <div class="kv"><span>导 出 备 份</span><b style="color:#2F4A6B">JSON ›</b></div>
+        <div class="kv"><span>恢 复 示 例</span><b style="color:#6E8B6A">重置 ›</b></div>
+        <div class="kv"><span>清 空</span><b style="color:#7E7A70">不可撤回</b></div>
+      </div>
+      <div class="sub" style="font-size:10px;margin-top:12px;color:#7E7A70">只在这台手机上。版本 2.0 · schema v2</div>
+    </div>
+  </div>
+</div>
+
+<script>
+var TABS=[
+ {id:'atlas',label:'图谱',icon:'<rect x="3" y="3" width="7.5" height="7.5" rx="1.6"/><rect x="13.5" y="3" width="7.5" height="11" rx="1.6"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.6"/><rect x="13.5" y="17" width="7.5" height="4" rx="1.6"/>'},
+ {id:'plan',label:'计划',icon:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'},
+ {id:'badges',label:'徽章',icon:'<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 12l2.2 2.2L15.5 10"/>'},
+ {id:'timeline',label:'时间线',icon:'<path d="M4 20V4"/><circle cx="4" cy="8" r="1.8"/><circle cx="4" cy="16" r="1.8"/><path d="M9 8h11M9 16h7"/>'},
+ {id:'profile',label:'我的',icon:'<circle cx="12" cy="8.4" r="4"/><path d="M4.5 21c0-4.2 3.4-6.6 7.5-6.6s7.5 2.4 7.5 6.6"/>'}
+];
+
+/* 24 节气色（中国传统色近似值） */
+var SOLAR = [
+ ['立春','#8FA9A0'],['雨水','#A9B49B'],['惊蛰','#9DAE83'],['春分','#B5A96E'],
+ ['清明','#C0A98C'],['谷雨','#7E9470'],['立夏','#6E8E76'],['小满','#5E8493'],
+ ['芒种','#8E9BA8'],['夏至','#6E93A8'],['小暑','#C09070'],['大暑','#A9614E'],
+ ['立秋','#B09358'],['处暑','#A9825E'],['白露','#9AAEB0'],['秋分','#86927F'],
+ ['寒露','#9A6E52'],['霜降','#6E6A63'],['立冬','#55595C'],['小雪','#7C8791'],
+ ['大雪','#2F4A6B'],['冬至','#3A3F4A'],['小寒','#8B96A0'],['大寒','#5C7A78']
+];
+var CUR = 20; // 大雪
+
+function renderBands(){
+  var html = SOLAR.map(function(s,i){
+    return '<i class="'+(i===CUR?'cur':'')+'" style="background:'+s[1]+'"></i>';
+  }).join('');
+  ['atlas','plan','timeline','badges','profile'].forEach(function(id){
+    var el = document.getElementById('band-'+id);
+    if(el) el.innerHTML = html;
+  });
+  // 板面底通栏
+  var plate = document.getElementById('plate');
+  plate.innerHTML = SOLAR.map(function(s,i){
+    return '<i class="'+(i===CUR?'on':'')+'" style="background:'+s[1]+'"><span>'+s[0]+'</span></i>';
+  }).join('');
+}
+
+function mount(unit){
+  var pane=unit.querySelector('.pane'), bar=unit.querySelector('.tabbar'), home=unit.dataset.home;
+  bar.innerHTML=TABS.map(function(t){return '<div class="tb" data-go="'+t.id+'"><svg width="20" height="20" viewBox="0 0 24 24">'+t.icon+'</svg><span>'+t.label+'</span></div>';}).join('');
+  function show(id){
+    var src=document.querySelector('#bank [data-screen="'+id+'"]'); if(!src) return;
+    pane.innerHTML=src.innerHTML; pane.scrollTop=0;
+    bar.querySelectorAll('.tb').forEach(function(b){b.classList.toggle('on',b.dataset.go===id);});
+    pane.querySelectorAll('.day').forEach(function(d){
+      var c=d.querySelector('.chk'); if(!c) return;
+      c.addEventListener('click',function(e){e.stopPropagation();
+        var on=c.classList.toggle('on'); d.classList.toggle('done',on);});
+    });
+  }
+  bar.querySelectorAll('.tb').forEach(function(b){b.addEventListener('click',function(){show(b.dataset.go);});});
+  show(home);
+}
+
+renderBands();
+document.querySelectorAll('.unit').forEach(mount);
+</script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+/* 流水头。骨架见 app.wxss .sheet */
+.sheet::before { background: #52697A; }
+.chip-row { margin-top: 20rpx; }
+
+/* 流水：日期在左，条目用横线分隔，不用卡片 */
+.log { margin-top: 30rpx; }
+.log-group { margin-bottom: 34rpx; }
+.log-date { display: flex; align-items: baseline; margin-bottom: 4rpx; }
+.log-date-main { font-size: 26rpx; font-weight: 700; color: #26241F; }
+.log-date-count { font-size: 22rpx; color: #6B6558; margin-left: 10rpx; }
+.log-items { border-top: 1rpx solid #DCD5C4; }
+.log-item { display: flex; align-items: center; padding: 20rpx 0; border-bottom: 1rpx solid #EAE5D9; }
+.log-mark {
+  flex-shrink: 0; text-align: center;
+  min-width: 84rpx; box-sizing: border-box;
+  border: 2rpx solid #DCD5C4; border-radius: 6rpx; padding: 6rpx 12rpx;
+}
+.log-mark-txt { font-size: 20rpx; font-weight: 700; }
+/* 事件语义色：只有「点亮」跟主题走，其余是固定的语义辅助色 */
+.mark-accent { border-color: var(--accent-line); }
+.mark-accent .log-mark-txt { color: var(--accent-deep); }
+.mark-moss { border-color: #AFBE9D; }
+.mark-moss .log-mark-txt { color: #4A5D3A; }
+/* 完成子目标：苔绿深一级，与「打卡」同族但可区分 */
+.mark-goal { border-color: #4A5D3A; }
+.mark-goal .log-mark-txt { color: #4A5D3A; font-weight: 700; }
+.mark-slate { border-color: #A9BAC6; }
+.mark-slate .log-mark-txt { color: #3E5666; }
+.mark-ochre { border-color: #C0AF86; }
+.mark-ochre .log-mark-txt { color: #6E5C2E; }
+.mark-muted { border-color: #DCD5C4; }
+.mark-muted .log-mark-txt { color: #5F594D; }
+.log-text { display: block; font-size: 26rpx; color: #26241F; line-height: 1.45; }
+/* 上下文行：领域 · 技能名。比正文小一号、浅一档，不抢主线 */
+.log-context { display: block; font-size: 21rpx; color: #6B6558; margin-top: 5rpx; line-height: 1.4; }
+.log-body { flex: 1; min-width: 0; margin-left: 20rpx; }
+.log-time { font-size: 22rpx; color: #6B6558; flex-shrink: 0; margin-left: 12rpx; align-self: flex-start; padding-top: 2rpx; }
+
+/* 筛选 chip 上的条数：和 tab 上的计数同一套观感 */
+.chip-count { font-size: 20rpx; color: #6B6558; margin-left: 6rpx; }
+.chip-active .chip-count { color: #FCFAF5; opacity: 0.8; }

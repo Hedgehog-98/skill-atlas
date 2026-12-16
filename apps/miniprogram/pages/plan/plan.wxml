@@ -1,0 +1,123 @@
+<view class="{{themeClass}} page">
+
+  <!-- 今日台账：一行一条，横线分隔，不用卡片堆叠 -->
+  <view class="sheet">
+    <view class="sheet-head">
+      <text class="sheet-kicker">台账</text>
+      <text class="sheet-tag">{{todayLabel}}</text>
+    </view>
+    <view class="ledger-row">
+      <view class="ledger-stat">
+        <text class="ledger-num">{{todayPlans.length}}</text>
+        <text class="ledger-cap">待办</text>
+      </view>
+      <view class="ledger-stat">
+        <text class="ledger-num">{{donePlans.length}}</text>
+        <text class="ledger-cap">已完成</text>
+      </view>
+      <view class="ledger-stat">
+        <text class="ledger-num">{{weekCount}}</text>
+        <text class="ledger-cap">本周计划</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 待办 -->
+  <view class="group">
+    <view class="group-head">
+      <text class="group-title">待办</text>
+      <text class="group-count">{{todayPlans.length}}</text>
+      <view class="group-add" bindtap="openAdd" hover-class="pressed" hover-stay-time="80">＋ 加一条</view>
+    </view>
+    <view class="line" wx:for="{{todayPlans}}" wx:key="id">
+      <view class="line-check" data-id="{{item.id}}" bindtap="onTogglePlan" hover-class="pressed" hover-stay-time="80"></view>
+      <view class="line-body" data-id="{{item.id}}" bindtap="onTogglePlan" hover-class="pressed-soft" hover-stay-time="80">
+        <text class="line-title">{{item.title}}</text>
+        <view class="line-meta-row"><view class="line-dot" style="background:{{item.skillColor}}"></view><text class="line-meta">{{item.skillName}} · {{item.dateLabel}}</text></view>
+      </view>
+      <!-- 顺延一天：今天做不完不必删掉重写 -->
+      <text class="line-del" data-id="{{item.id}}" catchtap="onDelayPlan" hover-class="pressed" hover-stay-time="80">顺延</text>
+      <text class="line-del" data-id="{{item.id}}" catchtap="onDeletePlan" hover-class="pressed" hover-stay-time="80">删</text>
+    </view>
+    <view class="empty-inline" wx:if="{{todayPlans.length === 0}}">今天没有待办。加一条，然后去做。</view>
+  </view>
+
+  <!-- 即将到来 -->
+  <view class="group" wx:if="{{upcomingPlans.length > 0}}">
+    <view class="group-head">
+      <text class="group-title">后面</text>
+      <text class="group-count">{{upcomingPlans.length}}</text>
+    </view>
+    <view class="line" wx:for="{{upcomingPlans}}" wx:key="id">
+      <view class="line-check" data-id="{{item.id}}" bindtap="onTogglePlan" hover-class="pressed" hover-stay-time="80"></view>
+      <view class="line-body" data-id="{{item.id}}" bindtap="onTogglePlan" hover-class="pressed-soft" hover-stay-time="80">
+        <text class="line-title">{{item.title}}</text>
+        <view class="line-meta-row"><view class="line-dot" style="background:{{item.skillColor}}"></view><text class="line-meta">{{item.skillName}} · {{item.dateLabel}}</text></view>
+      </view>
+      <text class="line-del" data-id="{{item.id}}" catchtap="onDelayPlan" hover-class="pressed" hover-stay-time="80">顺延</text>
+      <text class="line-del" data-id="{{item.id}}" catchtap="onDeletePlan" hover-class="pressed" hover-stay-time="80">删</text>
+    </view>
+  </view>
+
+  <!-- 已完成 -->
+  <view class="group" wx:if="{{donePlans.length > 0}}">
+    <view class="group-head">
+      <text class="group-title">做完了</text>
+      <text class="group-count">{{donePlans.length}}</text>
+    </view>
+    <view class="line line-done" wx:for="{{donePlans}}" wx:key="id">
+      <view class="line-check checked" data-id="{{item.id}}" bindtap="onTogglePlan" hover-class="pressed" hover-stay-time="80">✓</view>
+      <view class="line-body" data-id="{{item.id}}" bindtap="onTogglePlan" hover-class="pressed-soft" hover-stay-time="80">
+        <text class="line-title">{{item.title}}</text>
+        <view class="line-meta-row"><view class="line-dot" style="background:{{item.skillColor}}"></view><text class="line-meta">{{item.skillName}} · {{item.dateLabel}}</text></view>
+      </view>
+      <text class="line-del" data-id="{{item.id}}" catchtap="onDeletePlan" hover-class="pressed" hover-stay-time="80">删</text>
+    </view>
+  </view>
+
+  <view class="bottom-space"></view>
+</view>
+
+<view class="{{themeClass}} mask" wx:if="{{showAdd}}" bindtap="closeAdd">
+  <view class="sheet-panel" catchtap="noop">
+    <view class="sheet-grip"></view>
+    <text class="sheet-title">新增一条计划</text>
+    <text class="sheet-sub">写清楚「做什么」，比写「要努力」有用</text>
+
+    <view class="field">
+      <text class="field-label">做什么</text>
+      <view class="field-box {{titleFocus ? 'focused' : ''}}">
+        <input class="field-input" placeholder="例如：练 20 分钟搓球" placeholder-class="field-ph"
+               value="{{planTitle}}" bindinput="onPlanTitle"
+               bindfocus="onTitleFocus" bindblur="onTitleBlur"
+               maxlength="40" confirm-type="done" cursor-spacing="24" />
+        <text class="field-count">{{planTitle.length}}/40</text>
+      </view>
+    </view>
+
+    <view class="field">
+      <text class="field-label">关联技能</text>
+      <picker mode="selector" range="{{planSkillNames}}" value="{{planSkillIndex}}" bindchange="onPlanSkillChange">
+        <view class="field-box field-pick">
+          <text class="field-pick-val">{{planSkillNames[planSkillIndex]}}</text>
+          <text class="field-pick-arrow">▾</text>
+        </view>
+      </picker>
+    </view>
+
+    <view class="field">
+      <text class="field-label">哪天</text>
+      <picker mode="date" value="{{planDate}}" bindchange="onPlanDateChange">
+        <view class="field-box field-pick">
+          <text class="field-pick-val">{{planDate}}</text>
+          <text class="field-pick-arrow">▾</text>
+        </view>
+      </picker>
+    </view>
+
+    <view class="sheet-actions">
+      <view class="sheet-btn ghost" bindtap="closeAdd" hover-class="pressed" hover-stay-time="80">取消</view>
+      <view class="sheet-btn {{planTitle ? 'solid' : 'disabled'}}" bindtap="confirmAdd" hover-class="pressed" hover-stay-time="80">添加</view>
+    </view>
+  </view>
+</view>

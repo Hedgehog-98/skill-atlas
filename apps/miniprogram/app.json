@@ -1,0 +1,61 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/plan/plan",
+    "pages/badges/badges",
+    "pages/timeline/timeline",
+    "pages/profile/profile",
+    "pages/catalog/catalog",
+    "pages/practice/practice",
+    "pages/skill-form/skill-form",
+    "pages/skill-detail/skill-detail"
+  ],
+  "window": {
+    "navigationBarTitleText": "技能图谱",
+    "navigationBarBackgroundColor": "#F4F1E9",
+    "navigationBarTextStyle": "black",
+    "backgroundColor": "#F4F1E9",
+    "backgroundTextStyle": "dark"
+  },
+  "tabBar": {
+    "color": "#8C8474",
+    "selectedColor": "#9E3D2F",
+    "backgroundColor": "#FCFAF5",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "图谱",
+        "iconPath": "assets/tabbar/atlas.png",
+        "selectedIconPath": "assets/tabbar/atlas-active.png"
+      },
+      {
+        "pagePath": "pages/plan/plan",
+        "text": "计划",
+        "iconPath": "assets/tabbar/plan.png",
+        "selectedIconPath": "assets/tabbar/plan-active.png"
+      },
+      {
+        "pagePath": "pages/badges/badges",
+        "text": "徽章",
+        "iconPath": "assets/tabbar/badges.png",
+        "selectedIconPath": "assets/tabbar/badges-active.png"
+      },
+      {
+        "pagePath": "pages/timeline/timeline",
+        "text": "时间线",
+        "iconPath": "assets/tabbar/timeline.png",
+        "selectedIconPath": "assets/tabbar/timeline-active.png"
+      },
+      {
+        "pagePath": "pages/profile/profile",
+        "text": "我的",
+        "iconPath": "assets/tabbar/profile.png",
+        "selectedIconPath": "assets/tabbar/profile-active.png"
+      }
+    ]
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

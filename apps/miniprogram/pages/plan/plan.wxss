@@ -1,0 +1,42 @@
+/* 台账头：三个数字一行，没有大标题。骨架见 app.wxss .sheet */
+.sheet::before { background: #5E7357; }
+.ledger-row { display: flex; margin-top: 18rpx; }
+.ledger-stat { flex: 1; position: relative; }
+/* 竖线原来只有 44rpx 高、从 top:4rpx 起算，比数字矮一截，
+   渲染出来像悬空的一小段残影。改成 top/bottom 撑满整块内容区，
+   并把后两列统一加左内距，让线和文字之间有呼吸，读起来才是"三栏"。 */
+.ledger-stat:not(:first-child) { padding-left: 28rpx; }
+.ledger-stat:not(:last-child)::after {
+  content: ''; position: absolute; right: 0; top: 8rpx; bottom: 4rpx;
+  width: 1rpx; background: #DCD5C4;
+}
+.ledger-num { display: block; font-size: 52rpx; font-weight: 800; color: #26241F; line-height: 1.1; }
+.ledger-cap { display: block; font-size: 22rpx; color: #5F594D; margin-top: 4rpx; }
+
+/* 分组与行：横线分隔，不用卡片堆叠 */
+.group { margin-top: 32rpx; }
+.group-head { display: flex; align-items: center; margin: 0 4rpx 6rpx; }
+.group-title { font-size: 26rpx; letter-spacing: 6rpx; color: #6B6558; }
+.group-count { font-size: 24rpx; color: #6B6558; margin-left: 10rpx; }
+.group-add { margin-left: auto; font-size: 26rpx; color: #4A5D3A; font-weight: 700; padding: 8rpx 18rpx; border: 2rpx solid #AFBE9D; border-radius: 8rpx; }
+
+.line {
+  display: flex; align-items: center;
+  padding: 24rpx 4rpx; border-bottom: 1rpx solid #DCD5C4;
+}
+.line-check {
+  width: 44rpx; height: 44rpx; flex-shrink: 0;
+  border: 3rpx solid #B5AC98; border-radius: 6rpx;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 26rpx; color: #FCFAF5;
+}
+.line-check.checked { background: #5E7357; border-color: #5E7357; }
+.line-body { flex: 1; margin-left: 20rpx; min-width: 0; }
+.line-title { display: block; font-size: 29rpx; color: #26241F; line-height: 1.4; }
+.line-meta-row { display: flex; align-items: center; margin-top: 6rpx; }
+.line-dot { width: 12rpx; height: 12rpx; border-radius: 3rpx; margin-right: 10rpx; flex-shrink: 0; }
+.line-meta { display: block; font-size: 22rpx; color: #6B6558; }
+.line-del { font-size: 23rpx; color: var(--accent); padding: 16rpx 6rpx 16rpx 24rpx; flex-shrink: 0; }
+.line-done .line-title { color: #6B6558; text-decoration: line-through; }
+
+.empty-inline { font-size: 24rpx; color: #5F594D; padding: 28rpx 4rpx; border-bottom: 1rpx solid #DCD5C4; }

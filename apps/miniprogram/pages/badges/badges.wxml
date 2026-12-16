@@ -1,0 +1,112 @@
+<view class="{{themeClass}} page">
+
+  <!-- 印章册：已点亮的是朱砂印，未点亮的是空框 -->
+  <view class="sheet">
+    <view class="sheet-head">
+      <text class="sheet-kicker">印谱</text>
+      <text class="sheet-tag">{{litCount}} / {{skillTotal}} 枚</text>
+    </view>
+    <view class="seal-row">
+      <view class="seal-stat">
+        <view class="seal-figure">
+          <text class="seal-num">{{litPercent}}</text>
+          <text class="seal-unit">%</text>
+        </view>
+        <text class="seal-cap">技能已点亮</text>
+      </view>
+      <view class="seal-side">
+        <text class="seal-side-l">成就</text>
+        <text class="seal-side-v">{{achLitCount}} / {{achTotal}}</text>
+        <text class="seal-side-l">累计打卡天数</text>
+        <text class="seal-side-v">{{streakDays}} 天</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="seg-bar">
+    <view class="seg-tab {{activeTab === 'skill' ? 'seg-tab-on' : ''}}" data-tab="skill" bindtap="onTab" hover-class="pressed" hover-stay-time="80">技能印</view>
+    <view class="seg-tab {{activeTab === 'achievement' ? 'seg-tab-on' : ''}}" data-tab="achievement" bindtap="onTab" hover-class="pressed" hover-stay-time="80">成就印</view>
+  </view>
+
+  <!-- 技能印 -->
+  <view wx:if="{{activeTab === 'skill'}}">
+    <view class="section-note">{{litCount}} 枚已落印，{{skillTotal - litCount}} 枚还空着</view>
+    <view class="seal-grid">
+      <view class="seal-item {{item.earned ? '' : 'seal-locked'}}" wx:for="{{skillBadges}}" wx:key="id" data-id="{{item.id}}" bindtap="goDetail" hover-class="pressed" hover-stay-time="80">
+        <!-- 印面是「一个字」，不是 emoji：朱砂实底上的白字才像印 -->
+        <view class="seal-mark {{item.earned ? 'seal-on' : ''}}">
+          <text class="seal-glyph" wx:if="{{item.earned}}">{{item.glyph}}</text>
+        </view>
+        <text class="seal-name">{{item.name}}</text>
+        <text class="seal-meta" wx:if="{{item.earned && item.reopened}}">{{item.date ? item.date + ' 曾落印' : '曾落印'}}</text>
+        <text class="seal-meta" wx:elif="{{item.earned}}">{{item.date ? item.date + ' 落印' : '已落印'}}</text>
+        <text class="seal-meta" wx:else>{{item.domainName}}</text>
+      </view>
+    </view>
+    <view class="empty-hint" wx:if="{{skillBadges.length === 0}}">还没有技能，去图谱页建一个</view>
+  </view>
+
+  <!-- 成就印 -->
+  <view wx:else>
+    <view class="section-note">已落 {{achLitCount}} 枚，共 {{achTotal}} 枚</view>
+    <view class="seal-grid">
+      <view class="seal-item {{item.earned ? '' : 'seal-locked'}}" wx:for="{{achievements}}" wx:key="id" data-id="{{item.id}}" bindtap="openAch" hover-class="pressed" hover-stay-time="80">
+        <view class="seal-mark seal-ach {{item.earned ? 'seal-on' : ''}}">
+          <text class="seal-glyph" wx:if="{{item.earned}}">{{item.glyph}}</text>
+          <!-- 未达成：只留一枚虚线空印，不放灰掉的彩色图标 -->
+        </view>
+        <text class="seal-name">{{item.name}}</text>
+        <text class="seal-meta" wx:if="{{item.earned && item.dateLabel}}">{{item.dateLabel}}</text>
+        <text class="seal-meta" wx:else>{{item.earned ? item.tier : item.desc}}</text>
+      </view>
+    </view>
+  </view>
+
+  <view class="bottom-space"></view>
+</view>
+
+<!-- 成就印详情：获得日期 / 还差多少。未达成的也能点开，
+     否则「成就印 8」只报了个总数，差在哪儿全靠猜。 -->
+<view class="{{themeClass}} mask" wx:if="{{showAch}}" bindtap="closeAch">
+  <view class="sheet-panel" catchtap="noop">
+    <view class="sheet-grip"></view>
+
+    <view class="ach-head">
+      <view class="ach-mark {{achDetail.earned ? 'seal-on' : ''}}">
+        <text class="ach-glyph" wx:if="{{achDetail.earned}}">{{achDetail.glyph}}</text>
+      </view>
+      <view class="ach-info">
+        <text class="ach-name">{{achDetail.name}}</text>
+        <!-- 两个正交维度分开标注：稀有度是「多难得」，印类别是「哪一类成就」 -->
+        <text class="ach-tier">{{achDetail.tier}} · {{achDetail.categoryName}}类</text>
+      </view>
+    </view>
+
+    <text class="ach-desc">{{achDetail.desc}}</text>
+
+    <view class="ach-rows">
+      <view class="ach-row">
+        <text class="ach-key">状态</text>
+        <text class="ach-val">{{achDetail.earned ? '已获得' : '未获得'}}</text>
+      </view>
+      <view class="ach-row" wx:if="{{achDetail.earned && achDetail.dateLabel}}">
+        <text class="ach-key">获得时间</text>
+        <text class="ach-val">{{achDetail.dateLabel}}</text>
+      </view>
+    </view>
+
+    <!-- 未达成才有进度：已获得的说「还差 0」是噪音 -->
+    <view class="ach-progress" wx:if="{{!achDetail.earned && achDetail.target > 0}}">
+      <view class="ach-progress-head">
+        <text class="ach-key">{{achDetail.metricText}}</text>
+        <text class="ach-progress-num">{{achDetail.current}} / {{achDetail.target}}</text>
+      </view>
+      <view class="ach-track"><view class="ach-fill" style="width:{{achDetail.progress}}%"></view></view>
+      <text class="ach-remain">还差 {{achDetail.remain}}</text>
+    </view>
+
+    <view class="sheet-actions">
+      <view class="sheet-btn solid" bindtap="closeAch" hover-class="pressed" hover-stay-time="80">知道了</view>
+    </view>
+  </view>
+</view>

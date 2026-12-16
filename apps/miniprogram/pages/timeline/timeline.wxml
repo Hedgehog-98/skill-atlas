@@ -1,0 +1,49 @@
+<view class="{{themeClass}} page">
+
+  <view class="sheet">
+    <view class="sheet-head">
+      <text class="sheet-kicker">流水</text>
+      <text class="sheet-tag">{{totalEvents}} 条记录</text>
+    </view>
+    <text class="sheet-note">建技能、打卡、完成子目标、点亮、排计划、重开、删除，都记在这里。最近的排最前。</text>
+  </view>
+
+  <!-- 筛选条带条数：四个 chip 里可能三个都是空的，不带计数就点进去才发现 -->
+  <scroll-view class="chip-row" scroll-x>
+    <view class="chip {{filterType === item.id ? 'chip-active' : ''}}" wx:for="{{filterTabs}}" wx:key="id" data-id="{{item.id}}" bindtap="onFilter" hover-class="pressed" hover-stay-time="80">{{item.name}}<text class="chip-count">{{item.count}}</text></view>
+  </scroll-view>
+
+  <view class="log" wx:if="{{groups.length > 0}}">
+    <view class="log-group" wx:for="{{groups}}" wx:key="date">
+      <view class="log-date">
+        <text class="log-date-main">{{item.label}}</text>
+        <text class="log-date-count">{{item.items.length}} 条</text>
+      </view>
+      <view class="log-items">
+        <view class="log-item" wx:for="{{item.items}}" wx:for-item="ev" wx:key="id">
+          <view class="log-mark mark-{{ev.colorName}}">
+            <text class="log-mark-txt">{{ev.label}}</text>
+          </view>
+          <!-- 一条流水只说「打卡：精读 MDN 文档」，三个月后回看不知道是哪项技能。
+               补一行「语言 · 技术英语阅读」：领域 + 技能名，都是从数据里来的。 -->
+          <view class="log-body">
+            <text class="log-text">{{ev.text}}</text>
+            <text class="log-context" wx:if="{{ev.context}}">{{ev.context}}</text>
+          </view>
+          <text class="log-time">{{ev.time}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="empty-card" wx:else>
+    <text class="empty-title">还没有记录</text>
+    <!-- 空态要说清「下一步做什么」，不是只放一句话感慨。
+         这里按当前是否已有技能分两种情况：有技能就去练，没技能就先建。 -->
+    <text class="empty-desc" wx:if="{{totalSkills > 0}}">去练一次，或者完成一条子目标——记录会自己长出来</text>
+    <text class="empty-desc" wx:else>先在图谱页建第一项技能，之后每一次练习都会落到这里</text>
+    <view class="empty-seed" wx:if="{{totalSkills === 0}}" bindtap="goAtlas" hover-class="pressed" hover-stay-time="80">去图谱页</view>
+  </view>
+
+  <view class="bottom-space"></view>
+</view>

@@ -1,0 +1,201 @@
+page {
+  min-height: 100%;
+  background: #F4F1E9;
+  color: #26241F;
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "PingFang SC", sans-serif;
+}
+
+/* ── 主题变量：只换强调色家族，纸与墨共用 ───────────────────
+   实测 WXSS 支持 var()（模拟器取到 rgb(158,61,47)），故强调色全部走变量。
+   中性色（纸/底/墨/线）不参与切换，保证两套主题的版式与对比度基线完全一致。
+   朱砂 #9E3D2F 对纸 6.37:1 ｜ 靛青 #2F5A7A 对纸 7.03:1 —— 两套均过 WCAG AA。
+   变量定义在 .page / .mask / .action-bar 上，因为它们各自是每页的最外层容器：
+   8 个页面 + 5 处弹窗 + 详情页固定操作栏自动继承，不需要每个节点重复声明。
+   注意 .action-bar 是 position:fixed 的独立根节点（不在 .page 内），漏了它
+   「点亮」按钮会变成透明白字——这是实测发现并修掉的一处真实缺陷。 */
+.page, .mask, .action-bar { --accent: #9E3D2F; --accent-deep: #7A2C22; --accent-tint: #F0DFD9; --accent-line: #C9A99E; }
+.theme-indigo.page, .theme-indigo.mask, .theme-indigo.action-bar,
+.theme-indigo .page, .theme-indigo .mask {
+  --accent: #2F5A7A; --accent-deep: #22455E; --accent-tint: #DCE7EE; --accent-line: #A8BECD;
+}
+
+view, text { box-sizing: border-box; }
+
+button { border-radius: 16rpx; }
+
+/* ── 设计令牌（改色只改这里；WXSS 不支持变量继承，故以注释固化，值需与下表一致）
+   纸 Paper      #FCFAF5   卡片/纸面
+   底 Ground     #F4F1E9   页面底色
+   内嵌 Inset    #F7F4EC   输入框、chip 未选
+   墨 Ink        #26241F   主文字
+   墨-2 Ink2     #3D3A33   次主文字
+   墨-3 Ink3     #5F594D   正文灰
+   墨-4 Ink4     #6B6558   标签/说明（对纸 5.55:1）
+   线 Line       #DCD5C4   主分隔线
+   线-浅         #EAE5D9   次分隔线
+   强调 Accent   var(--accent)      朱砂 #9E3D2F ｜ 靛青 #2F5A7A（随主题切）
+   强调-深       var(--accent-deep)  深一级，用于文字
+   强调-底       var(--accent-tint)  浅底，用于 chip 选中底
+   强调-线       var(--accent-line)  描边
+   苔绿 Moss     #5E7357   "完成/进行中"辅助色
+   石板蓝 Slate  #52697A   信息类辅助色
+   芥黄 Ochre    #8A743D   成就辅助色
+   字号刻度：22 / 24 / 26 / 27 / 28 / 30 / 32 / 38 / 44 / 52 rpx
+   ─────────────────────────────────────────────────────────── */
+
+/* ── 版式骨架（各页共用，页面只写差异）────────────────── */
+.page { padding: 24rpx 24rpx 0; }
+
+/* 纸面区块：左侧 8rpx 竖条由各页指定颜色，代表这一页的语义 */
+.sheet,
+.colophon {
+  position: relative;
+  background: #FCFAF5;
+  border: 2rpx solid #DCD5C4;
+  border-radius: 12rpx;
+  padding: 24rpx 26rpx 22rpx;
+}
+.sheet-head { display: flex; align-items: baseline; justify-content: space-between; }
+.sheet-kicker { font-size: 22rpx; letter-spacing: 6rpx; color: #6B6558; }
+.sheet-tag { font-size: 22rpx; color: #6B6558; }
+.sheet-note { display: block; font-size: 24rpx; color: #5F594D; margin-top: 12rpx; line-height: 1.55; }
+
+/* 分段标题：小字 + 宽字距，替代大标题 */
+.section-note { font-size: 24rpx; color: #6B6558; margin: 26rpx 4rpx 18rpx; }
+
+/* 空态 */
+.empty-card { display: flex; flex-direction: column; align-items: center; padding: 90rpx 40rpx; }
+.empty-title { font-size: 30rpx; font-weight: 700; color: #26241F; }
+.empty-desc { font-size: 24rpx; color: #5F594D; margin-top: 12rpx; line-height: 1.6; text-align: center; }
+.empty-hint { font-size: 24rpx; color: #6B6558; text-align: center; padding: 50rpx 0; }
+/* 空态出口：图谱页和时间线页都用，必须放全局。
+   放页面 wxss 里另一页引用时样式是空的——WXSS 是页面作用域，不是全局注入。 */
+.empty-seed { margin-top: 22rpx; font-size: 24rpx; color: var(--accent-deep); text-decoration: underline; }
+
+/* 底部留白：tabBar 会吃约 100rpx，留 130rpx 保证最后一行能滚出来 */
+.bottom-space { height: 130rpx; }
+
+/* ── 按下反馈 ──────────────────────────────────────────────
+   WXML 里的 view 不是 button，默认没有任何点击态。全站 68 个可点元素
+   原本点下去纹丝不动，用户会以为没点上，于是连点——这是最廉价的可用性缺陷。
+   两档就够用：控件（按钮/chip）整体压暗，行与卡片只换底色，避免整块闪。 */
+.pressed { opacity: 0.7; transition: opacity 90ms ease; }
+.pressed-soft { background: #F2EEE3 !important; transition: background 90ms ease; }
+
+/* 筛选条：横滑 chip，选中转朱砂实底 */
+.chip-row { white-space: nowrap; }
+.chip {
+  display: inline-block; padding: 14rpx 24rpx; margin-right: 14rpx;
+  background: #FCFAF5; border-radius: 8rpx; font-size: 26rpx; color: #5F594D;
+  border: 2rpx solid #DCD5C4;
+}
+.chip-active { background: var(--accent); color: #FCFAF5; border-color: var(--accent); }
+
+/* 分段切换：等分格子，选中为纸色内的浅朱砂块 */
+.seg-bar { display: flex; background: #FCFAF5; border: 2rpx solid #DCD5C4; border-radius: 10rpx; padding: 6rpx; }
+.seg-tab { flex: 1; text-align: center; padding: 14rpx 0; font-size: 26rpx; color: #5F594D; border-radius: 6rpx; }
+.seg-tab-on { background: var(--accent-tint); color: var(--accent-deep); font-weight: 700; }
+.seg-count { font-size: 22rpx; color: #6B6558; margin-left: 4rpx; }
+
+.card {
+  background: #FCFAF5;
+  border: 2rpx solid #DCD5C4;
+  border-radius: 16rpx;
+  padding: 32rpx;
+}
+
+/* 状态标识：文字 + CSS 画的小方块，两页共用（故放在全局）。
+   原来用 emoji（🔒）加几何字符（▶ ✓）混排：emoji 是彩色位图、字符是字体渲染，
+   一行里三种观感，且 emoji 会随系统换字形。现在统一成「一个 CSS 方块 + 三个字」，
+   方块形状与填充区分状态，颜色只做辅助——不靠颜色也能分辨。 */
+.state-chip {
+  display: inline-flex; align-items: center; justify-content: center;
+  flex-shrink: 0; min-width: 112rpx;
+  font-size: 22rpx; padding: 5rpx 12rpx 5rpx 8rpx; border-radius: 6rpx; font-weight: 700;
+  border: 1rpx solid transparent; line-height: 1.4;
+}
+.state-chip::before {
+  content: ''; width: 10rpx; height: 10rpx; border-radius: 2rpx;
+  margin-right: 8rpx; flex-shrink: 0;
+}
+/* 已点亮：实心 = 已经填满 */
+.state-done { background: var(--accent-tint); color: var(--accent-deep); border-color: var(--accent-line); }
+.state-done::before { background: var(--accent-deep); }
+/* 学习中：半空心 = 正在进行 */
+.state-active { background: #E6ECD9; color: #4A5D3A; border-color: #AFBE9D; }
+.state-active::before { background: #4A5D3A; border: 2rpx solid #4A5D3A; box-sizing: border-box; opacity: 0.55; }
+/* 未解锁：纯描边 = 还是空的 */
+.state-locked { background: #EAE5D9; color: #4A463D; border-color: #DCD5C4; }
+.state-locked::before { background: transparent; border: 2rpx solid #7C7260; box-sizing: border-box; }
+
+/* ── 弹窗系统（全局统一，各页不再各写一套）─────────────────
+   手机上的输入类弹窗从底部滑出：拇指够得着，键盘弹起不遮输入框。 */
+.mask {
+  position: fixed; inset: 0; z-index: 100;
+  background: rgba(38, 36, 31, 0.46);
+  display: flex; align-items: flex-end;
+  animation: maskIn 160ms ease-out;
+}
+@keyframes maskIn { from { opacity: 0; } to { opacity: 1; } }
+
+.sheet-panel {
+  width: 100%;
+  background: #FCFAF5;
+  border-top: 2rpx solid #DCD5C4;
+  border-radius: 20rpx 20rpx 0 0;
+  padding: 18rpx 28rpx calc(32rpx + env(safe-area-inset-bottom));
+  animation: sheetUp 220ms cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+@keyframes sheetUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+
+/* 顶部把手：明确"可以下拉关上" */
+.sheet-grip { width: 72rpx; height: 6rpx; border-radius: 999rpx; background: #DCD5C4; margin: 0 auto 20rpx; }
+.sheet-title { display: block; font-size: 32rpx; font-weight: 800; color: #26241F; }
+.sheet-sub { display: block; font-size: 23rpx; color: #6B6558; margin-top: 8rpx; line-height: 1.5; }
+
+/* ── 输入框：纸底 + 内嵌边，聚焦时朱砂描边 ─────────────── */
+.field { margin-top: 26rpx; }
+.field-label { display: block; font-size: 23rpx; color: #6B6558; margin-bottom: 10rpx; }
+.field-box {
+  display: flex; align-items: center;
+  background: #F7F4EC;
+  border: 2rpx solid #E2DCCB;
+  border-radius: 10rpx;
+  padding: 0 20rpx;
+  transition: border-color 140ms ease, background 140ms ease;
+}
+.field-box.focused { border-color: var(--accent); background: #FCFAF5; }
+.field-input {
+  flex: 1; min-width: 0;
+  height: 88rpx; font-size: 28rpx; color: #26241F;
+  background: transparent;
+}
+.field-ph { color: #857C6C; font-size: 26rpx; }
+.field-count { font-size: 22rpx; color: #857C6C; padding-left: 12rpx; flex-shrink: 0; }
+.field-count.warn { color: var(--accent); }
+
+.field-area-box { padding: 20rpx; display: block; }
+.field-area {
+  width: 100%; height: 200rpx; font-size: 26rpx; color: #26241F;
+  line-height: 1.6; background: transparent;
+}
+
+/* 选择行：和输入框同高同形，避免"输入框高、选择框矮" */
+.field-pick { justify-content: space-between; height: 88rpx; }
+/* 色块 + 文字的组合，色块垂直居中、文字不抖 */
+.pick-val-wrap { display: flex; align-items: center; }
+.pick-val-wrap .field-pick-val { margin-left: 12rpx; }
+.field-pick-val { font-size: 28rpx; color: #26241F; }
+.field-pick-arrow { font-size: 24rpx; color: #857C6C; margin-left: 12rpx; }
+
+/* ── 弹窗底部按钮 ───────────────────────────────────── */
+.sheet-actions { display: flex; gap: 16rpx; margin-top: 32rpx; }
+.sheet-btn {
+  flex: 1; height: 88rpx; border-radius: 10rpx;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 29rpx; font-weight: 700;
+}
+.sheet-btn.ghost { background: #F2EEE3; color: #5F594D; border: 2rpx solid #E2DCCB; }
+.sheet-btn.solid { background: var(--accent); color: #FCFAF5; }
+.sheet-btn.danger { background: #F7E4DE; color: #8E2F22; border: 2rpx solid #E0C3B9; }
+.sheet-btn.disabled { background: #EAE5D9; color: #7C7260; }

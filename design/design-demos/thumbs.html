@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>技能图谱 v2 · 六张方向缩略图</title>
+<style>
+  :root { --ink:#1a1a1a; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body {
+    background:#dcdad5; padding:36px 40px 48px;
+    font-family:"PingFang SC","Noto Sans SC",-apple-system,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .head { max-width:1520px; margin:0 auto 26px; display:flex; align-items:baseline; gap:18px; }
+  .head h1 { font-size:19px; font-weight:600; letter-spacing:.02em; color:#1a1a1a; }
+  .head span { font-size:12px; color:#6b6b66; letter-spacing:.06em; }
+  .grid { max-width:1520px; margin:0 auto; display:grid; grid-template-columns:repeat(3,480px); gap:26px 24px; }
+  .cell { }
+  .cap { margin-bottom:9px; display:flex; align-items:baseline; gap:8px; }
+  .cap b { font-size:13px; font-weight:600; color:#1a1a1a; }
+  .cap em { font-style:normal; font-size:11px; color:#7a7770; letter-spacing:.04em; }
+  .cap i { font-style:normal; font-size:10px; color:#9a968d; margin-left:auto; letter-spacing:.08em; }
+  .shot {
+    width:480px; height:300px; overflow:hidden; position:relative;
+    border-radius:9px; box-shadow:0 1px 2px rgba(0,0,0,.14), 0 8px 22px rgba(0,0,0,.10);
+  }
+
+  /* ---------- 1 解剖 · Sato ---------- */
+  .c1 { background:#f2f0ea; padding:20px 22px; }
+  .c1 .lab { font-size:9px; letter-spacing:.18em; color:#9a958a; font-weight:600; }
+  .c1 .ttl { font-size:25px; font-weight:600; letter-spacing:-.01em; color:#141412; margin-top:7px; }
+  .c1 .sub { font-size:10.5px; color:#7d7970; margin-top:5px; letter-spacing:.01em; }
+  .c1 .stage { position:absolute; left:0; right:0; bottom:0; height:196px; }
+  .c1 .racket { position:absolute; left:196px; top:14px; }
+  .c1 .lead { position:absolute; background:#b9b3a3; height:1px; }
+  .c1 .note { position:absolute; font-size:9px; color:#6f6b62; line-height:1.45; }
+  .c1 .note b { display:block; color:#141412; font-size:9.5px; font-weight:600; }
+  .c1 .dot { position:absolute; width:4px; height:4px; background:#b5422f; border-radius:50%; }
+  .c1 .badge { position:absolute; right:22px; bottom:18px; font-size:9px; letter-spacing:.1em; color:#b5422f; border:1px solid #d8bdb4; padding:4px 9px; }
+
+  /* ---------- 3 呼吸 · Gentler ---------- */
+  .c3 { background:#18213a; padding:20px 22px; color:#e8ecf7; }
+  .c3 .row { display:flex; justify-content:space-between; align-items:baseline; }
+  .c3 .lab { font-size:9px; letter-spacing:.16em; color:#8f9ac0; font-weight:600; }
+  .c3 .pill { font-size:9px; color:#9be0cc; background:rgba(155,224,204,.13); padding:3px 8px; border-radius:99px; }
+  .c3 .ttl { font-size:21px; font-weight:700; margin-top:9px; letter-spacing:-.01em; }
+  .c3 .card { background:#26335a; border-radius:14px; padding:13px 14px; margin-top:13px; }
+  .c3 .card .k { font-size:8.5px; color:#8f9ac0; letter-spacing:.1em; }
+  .c3 .big { display:flex; gap:22px; margin-top:5px; align-items:baseline; }
+  .c3 .big b { font-size:26px; font-weight:700; letter-spacing:-.02em; }
+  .c3 .big b small { font-size:11px; font-weight:500; color:#a8b3d4; margin-left:2px; }
+  .c3 .dots { display:flex; gap:4px; margin-top:10px; }
+  .c3 .dots i { width:13px; height:13px; border-radius:50%; background:#2f3d66; display:block; }
+  .c3 .dots i.on { background:#9be0cc; }
+  .c3 .dots i.pch { background:#f4d0a8; }
+  .c3 .dots i.lav { background:#bac3fa; }
+
+  /* ---------- 5 时令 · 瀑布流 + 节气色带 ---------- */
+  .c5 { background:#fff; }
+  .c5 .top { padding:16px 16px 0; }
+  .c5 .lab { font-size:8.5px; letter-spacing:.14em; color:#a8a29a; font-weight:600; }
+  .c5 .ttl { font-size:19px; font-weight:700; margin-top:6px; color:#1d1b18; letter-spacing:-.01em; }
+  .c5 .cols { display:flex; gap:8px; padding:10px 16px 0; }
+  .c5 .cc { flex:1; display:flex; flex-direction:column; gap:8px; }
+  .c5 .tc { background:#faf8f4; border-radius:7px; overflow:hidden; }
+  .c5 .tc .strip { height:22px; display:flex; gap:1.5px; padding:3px 5px; background:#f2efe8; }
+  .c5 .tc .strip i { flex:1; border-radius:1px; background:#e2ddd1; }
+  .c5 .tc .strip i.f { background:#3f6e6b; }
+  .c5 .tc .strip i.h { background:#a0522d; }
+  .c5 .tc .body { padding:6px 8px 7px; }
+  .c5 .tc .nm { font-size:10.5px; font-weight:600; color:#1d1b18; }
+  .c5 .tc .mt { font-size:8px; color:#a8a29a; margin-top:3px; letter-spacing:.02em; }
+  .c5 .band { position:absolute; left:0; right:0; bottom:0; height:46px; display:flex; align-items:flex-end; gap:1px; padding:0 8px 0; background:linear-gradient(#fff,rgba(255,255,255,.2) 30%,rgba(255,255,255,0)); }
+  .c5 .band i { flex:1; height:20px; display:block; }
+  .c5 .band i.cur { flex:1.7; height:37px; }
+  .c5 .band i span { display:none; }
+
+  /* ---------- 2 曼荼罗（备选）---------- */
+  .c2 { background:#191512; padding:18px 20px; }
+  .c2 .lab { font-size:8.5px; letter-spacing:.2em; color:#8a7c62; font-weight:600; }
+  .c2 .ttl { font-size:16px; font-weight:600; color:#e8dfc8; margin-top:6px; }
+  .c2 svg { position:absolute; left:50%; top:58%; transform:translate(-50%,-50%); }
+
+  /* ---------- 4 Playful 3D（备选）---------- */
+  .c4 { background:#ff7a2d; padding:20px 22px; }
+  .c4 .lab { font-size:9px; letter-spacing:.14em; color:rgba(27,19,48,.62); font-weight:700; }
+  .c4 .ttl { font-size:24px; font-weight:800; color:#1b1330; margin-top:6px; letter-spacing:-.02em; }
+  .c4 .ball { position:absolute; left:50%; top:56%; transform:translate(-50%,-50%); width:142px; height:142px; border-radius:50%;
+    background:radial-gradient(circle at 34% 26%, #ffe9cf 0%, #fff8ee 26%, #f2e2cd 54%, #c9b49a 100%);
+    box-shadow:0 12px 0 #b8561f, 0 18px 26px rgba(90,40,10,.28), inset 0 -8px 16px rgba(150,100,60,.25); }
+  .c4 .ball b { position:absolute; left:0; right:0; top:52%; transform:translateY(-50%); text-align:center; font-size:34px; font-weight:800; color:#1b1330; letter-spacing:-.03em; }
+  .c4 .ball em { position:absolute; left:0; right:0; bottom:34px; text-align:center; font-style:normal; font-size:9px; font-weight:700; color:#b8561f; letter-spacing:.08em; }
+
+  /* ---------- 6 编辑式（备选）---------- */
+  .c6 { background:#fbf8f1; padding:20px 22px; }
+  .c6 .lab { font-size:8.5px; letter-spacing:.18em; color:#b5532a; font-weight:700; }
+  .c6 .ttl { font-family:"Songti SC","Noto Serif SC",serif; font-size:20px; font-weight:600; color:#26221c; margin-top:8px; line-height:1.35; }
+  .c6 .body { font-family:"Songti SC","Noto Serif SC",serif; font-size:10.5px; color:#4a443c; line-height:1.85; margin-top:10px; }
+  .c6 mark { background:linear-gradient(transparent 14%, #f4d35e 14%, #f4d35e 90%, transparent 90%); color:inherit; }
+  .c6 .line { height:1px; background:#e6dfd2; margin-top:12px; }
+  .c6 .prog { height:2px; width:38%; background:#b5532a; margin-top:12px; }
+</style>
+</head>
+<body>
+<div class="head">
+  <h1>技能图谱 v2 · 六个候选缩略图</h1>
+  <span>运动 / 生活 / 技术，同一套内容 —— 差异在骨架，不在配色</span>
+</div>
+
+<div class="grid">
+
+  <!-- 1 解剖 -->
+  <div class="cell">
+    <div class="cap"><b>1 · 解剖</b><em>佐藤卓 · 最佳设计师 A</em><i>入 选</i></div>
+    <div class="shot c1">
+      <div class="lab">运 动 · 羽 毛 球</div>
+      <div class="ttl">正手高远球</div>
+      <div class="sub">进阶 · 已练 14 次 · 最近 12/11</div>
+      <div class="stage">
+        <svg class="racket" width="150" height="176" viewBox="0 0 150 176" fill="none">
+          <ellipse cx="75" cy="62" rx="46" ry="58" stroke="#141412" stroke-width="1.6"/>
+          <g stroke="#cfc9ba" stroke-width=".8">
+            <line x1="36" y1="46" x2="114" y2="46"/><line x1="32" y1="62" x2="118" y2="62"/>
+            <line x1="34" y1="78" x2="116" y2="78"/><line x1="42" y1="94" x2="108" y2="94"/>
+            <line x1="52" y1="26" x2="52" y2="112"/><line x1="66" y1="14" x2="66" y2="118"/>
+            <line x1="80" y1="12" x2="80" y2="118"/><line x1="94" y1="20" x2="94" y2="114"/>
+          </g>
+          <line x1="75" y1="120" x2="75" y2="166" stroke="#141412" stroke-width="2.4"/>
+          <line x1="73" y1="126" x2="73" y2="162" stroke="#8a8375" stroke-width=".6"/>
+        </svg>
+        <div class="lead" style="left:120px; top:52px; width:62px;"></div>
+        <div class="dot" style="left:116px; top:49px;"></div>
+        <div class="note" style="left:14px; top:34px; width:100px;"><b>击球点</b>右肩前上方，不等到 12 点</div>
+        <div class="lead" style="left:112px; top:150px; width:58px;"></div>
+        <div class="dot" style="left:108px; top:147px;"></div>
+        <div class="note" style="left:14px; top:132px; width:100px;"><b>握把</b>虎口对窄面，不留空</div>
+        <div class="lead" style="left:296px; top:78px; width:52px;"></div>
+        <div class="dot" style="left:296px; top:75px;"></div>
+        <div class="note" style="left:352px; top:58px; width:88px;"><b>拍面</b>触球瞬间正对，不削</div>
+        <div class="badge">3 / 3 子目标</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2 曼荼罗 备选 -->
+  <div class="cell">
+    <div class="cap"><b>2 · 环盘</b><em>杉浦康平 · 最佳设计师 B</em><i>备 选</i></div>
+    <div class="shot c2">
+      <div class="lab">能 力 半 径</div>
+      <div class="ttl">十二个技能，九个方向</div>
+      <svg width="300" height="212" viewBox="0 0 300 212" fill="none">
+        <circle cx="150" cy="106" r="88" stroke="#4a3f2e" stroke-width=".7"/>
+        <circle cx="150" cy="106" r="72" stroke="#4a3f2e" stroke-width=".7"/>
+        <circle cx="150" cy="106" r="40" stroke="#4a3f2e" stroke-width=".7"/>
+        <g stroke="#c9a24a" stroke-width="9" fill="none" stroke-linecap="butt">
+          <path d="M150 18 A88 88 0 0 1 226 62" opacity=".95"/>
+          <path d="M232 78 A88 88 0 0 1 226 150" opacity=".7"/>
+          <path d="M212 163 A88 88 0 0 1 168 192" opacity=".45"/>
+        </g>
+        <g stroke="#b5422f" stroke-width="7" fill="none">
+          <path d="M142 194 A88 88 0 0 1 64 150"/>
+        </g>
+        <g fill="#8a7c62">
+          <circle cx="150" cy="18" r="1.8"/><circle cx="226" cy="62" r="1.8"/>
+          <circle cx="238" cy="106" r="1.8"/><circle cx="226" cy="150" r="1.8"/>
+          <circle cx="150" cy="194" r="1.8"/><circle cx="74" cy="150" r="1.8"/>
+          <circle cx="62" cy="106" r="1.8"/><circle cx="74" cy="62" r="1.8"/>
+        </g>
+        <circle cx="150" cy="106" r="9" fill="#b5422f"/>
+        <text x="150" y="106" text-anchor="middle" dominant-baseline="central" fill="#191512" font-size="7" font-weight="700">12</text>
+        <g fill="#c9b98f" font-size="7.5" letter-spacing="1">
+          <text x="150" y="30" text-anchor="middle">羽 毛 球</text>
+          <text x="248" y="108" dominant-baseline="central">煲 汤</text>
+          <text x="150" y="188" text-anchor="middle">做 饭</text>
+          <text x="52" y="108" text-anchor="end" dominant-baseline="central">前 端</text>
+        </g>
+      </svg>
+    </div>
+  </div>
+
+  <!-- 3 呼吸 -->
+  <div class="cell">
+    <div class="cap"><b>3 · 呼吸</b><em>Gentler Streak · 现实参照 A</em><i>入 选</i></div>
+    <div class="shot c3">
+      <div class="row"><div class="lab">十 二 月 · 第 二 周</div><div class="pill">节奏正好</div></div>
+      <div class="ttl">这周练了 4 次，比上周松一点</div>
+      <div class="card">
+        <div class="k">练 习 密 度</div>
+        <svg width="100%" height="56" viewBox="0 0 400 56" preserveAspectRatio="none" style="margin-top:6px;">
+          <path d="M4 44 C60 44, 70 16, 122 18 S 200 40, 246 24 S 320 10, 396 20" stroke="#2f3d66" stroke-width="7" fill="none" stroke-linecap="round"/>
+          <path d="M4 44 C60 44, 70 16, 122 18 S 200 40, 246 24" stroke="#9be0cc" stroke-width="7" fill="none" stroke-linecap="round"/>
+          <circle cx="246" cy="24" r="7.5" fill="#18213a" stroke="#fff" stroke-width="2.6"/>
+        </svg>
+        <div style="display:flex; justify-content:space-between; font-size:8px; color:#8f9ac0; margin-top:2px; letter-spacing:.06em;">
+          <span>休 息</span><span>轻 松</span><span>扎 实</span>
+        </div>
+      </div>
+      <div style="display:flex; gap:10px; margin-top:10px;">
+        <div class="card" style="flex:1; margin-top:0;">
+          <div class="k">连 续 记 录</div>
+          <div class="big"><b>9<small>天</small></b></div>
+        </div>
+        <div class="card" style="flex:1; margin-top:0;">
+          <div class="k">最 近 一 次</div>
+          <div class="big"><b>昨 晚</b></div>
+        </div>
+        <div class="card" style="flex:1.2; margin-top:0;">
+          <div class="k">本 周 分 布</div>
+          <div class="dots"><i class="on"></i><i></i><i class="on"></i><i class="pch"></i><i></i><i></i><i class="lav"></i></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4 Playful 3D 备选 -->
+  <div class="cell">
+    <div class="cap"><b>4 · 手感</b><em>(Not Boring) Habits · 现实参照 B</em><i>备 选</i></div>
+    <div class="shot c4">
+      <div class="lab">今 天 练 了 什 么</div>
+      <div class="ttl">羽毛球 · 高远球</div>
+      <div class="ball"><b>14</b><em>次 击 球</em></div>
+    </div>
+  </div>
+
+  <!-- 5 时令 -->
+  <div class="cell">
+    <div class="cap"><b>5 · 时令</b><em>桶盘 7 号 × 节气色谱 7 号</em><i>入 选</i></div>
+    <div class="shot c5">
+      <div class="top">
+        <div class="lab">大 雪 · 冬 月 初 七</div>
+        <div class="ttl">这个季节，汤要久一点</div>
+      </div>
+      <div class="cols">
+        <div class="cc">
+          <div class="tc">
+            <div class="strip">
+              <i class="f"></i><i></i><i class="f"></i><i></i><i></i><i class="f"></i><i></i><i></i><i class="f"></i><i></i><i></i><i></i><i class="f"></i><i></i>
+            </div>
+            <div class="body"><div class="nm">老火汤</div><div class="mt">生活 · 煲汤 · 进阶</div></div>
+          </div>
+          <div class="tc">
+            <div class="strip"><i class="f"></i><i class="f"></i><i></i><i></i><i class="f"></i><i></i><i></i><i class="f"></i><i></i><i></i><i class="f"></i><i></i><i></i><i></i></div>
+            <div class="body"><div class="nm">刀工 · 切丝</div><div class="mt">生活 · 做饭 · 进阶</div></div>
+          </div>
+        </div>
+        <div class="cc">
+          <div class="tc">
+            <div class="strip"><i class="h"></i><i></i><i class="h"></i><i class="h"></i><i></i><i></i><i class="h"></i><i></i><i></i><i></i><i class="h"></i><i></i><i></i><i class="h"></i></div>
+            <div class="body"><div class="nm">正手高远球</div><div class="mt">运动 · 羽毛球 · 进阶</div></div>
+          </div>
+          <div class="tc">
+            <div class="strip"><i></i><i class="h"></i><i></i><i></i><i class="h"></i><i></i><i></i><i></i><i class="h"></i><i></i><i class="h"></i><i></i><i></i><i></i></div>
+            <div class="body"><div class="nm">搓球</div><div class="mt">运动 · 乒乓球 · 入门</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="band">
+        <i style="background:#7d94a8"></i><i style="background:#93a58d"></i><i style="background:#a8b48c"></i>
+        <i style="background:#c2ae7c"></i><i style="background:#cf9c72"></i><i style="background:#b98a6d"></i>
+        <i style="background:#8f7a68"></i><i style="background:#6f6459"></i><i style="background:#4f5651"></i>
+        <i class="cur" style="background:#38514c"></i>
+        <i style="background:#5a6b74"></i><i style="background:#7f8f9b"></i>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6 Editorial 备选 -->
+  <div class="cell">
+    <div class="cap"><b>6 · 日志</b><em>Matter / Readwise · 现实参照 A′</em><i>备 选</i></div>
+    <div class="shot c6">
+      <div class="lab">十 二 月 十 一 日 · 星 期 五</div>
+      <div class="ttl">跑了三十个高远球，最后十个才找对点</div>
+      <div class="body">
+        前面二十个都在等球落到身后，手臂被迫往后拉。
+        <mark>教练说：不是手不够快，是站位早了半步。</mark>
+        改站位之后，击球点自然到了右肩前上方。
+      </div>
+      <div class="line"></div>
+      <div class="body" style="margin-top:10px; font-size:10px; color:#8a8378;">
+        关联技能 · 正手高远球　｜　用时 55 分钟　｜　球馆 · 天河
+      </div>
+      <div class="prog"></div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>

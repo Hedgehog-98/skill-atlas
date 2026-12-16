@@ -1,0 +1,165 @@
+<view class="{{themeClass}} page">
+
+  <!-- 主指标：只留一个数字。原来 exp/等级/完成率/连续天数/徽章并列，用户不知道看哪个。
+       已点亮数用强调色：这是全页唯一"值得被看见"的数字，其余都是墨色。 -->
+  <view class="head-line" wx:if="{{head && head.total > 0}}">
+    <view class="head-main-wrap">
+      <text class="head-num">{{head.lit}}</text>
+      <text class="head-of">/ {{head.total}}</text>
+      <text class="head-cap">项已点亮</text>
+    </view>
+    <text class="head-sub">{{head.subText}}</text>
+  </view>
+
+  <!-- 一屏只给一个动作。两条提示同时出现会互相抢「下一步做什么」的位置，
+       等于让用户做选择；所以合并成一条，按优先级取一个。
+       标题与正文分两行：挤在一行时 kicker 像被正文压住，读起来是一个长句；
+       分开后「接上次」是标签，「5 天没练了…」才是话。 -->
+  <view class="notice {{nextAction.kind === 'next' ? 'next' : 'welcome'}}" wx:if="{{nextAction}}"
+        bindtap="goNextAction" hover-class="pressed" hover-stay-time="60">
+    <view class="notice-main">
+      <text class="notice-kicker">{{nextAction.kicker}}</text>
+      <text class="notice-text">{{nextAction.text}}</text>
+    </view>
+    <text class="notice-arrow">›</text>
+  </view>
+
+  <!-- 标本区：一个器具 + 三行注解 + 练习痕迹。主角是器具，不是进度条。 -->
+  <view class="plate" wx:if="{{focus}}">
+    <view class="sheet-head">
+      <text class="sheet-kicker">标本</text>
+      <text class="sheet-tag">{{focus.domainName}} · {{focus.levelGoal}}</text>
+    </view>
+
+    <view class="specimen">
+      <view class="figure">
+        <image class="motif" src="{{focus.motifSrc}}" mode="aspectFit" />
+      </view>
+      <view class="anno-col">
+        <view class="anno" wx:for="{{focus.annotations}}" wx:key="key">
+          <text class="anno-label">{{item.label}}</text>
+          <text class="anno-text">{{item.text}}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="plate-title-row">
+      <text class="plate-name">{{focus.name}}</text>
+      <text class="state-chip state-{{focus.presentation.kind}}">{{focus.presentation.label}}</text>
+    </view>
+    <text class="plate-goal" wx:if="{{focus.goal}}">{{focus.goal}}</text>
+
+    <!-- 说人话的一句：练了几次、上次什么时候、还差什么 -->
+    <text class="lead-text">{{focus.leadText}}</text>
+
+    <!-- 49 格练习痕迹：看得出哪几周空了，比百分比诚实 -->
+    <view class="trace-block">
+      <view class="trace-left">
+        <view class="trace-grid">
+          <view class="trace-cell" wx:for="{{focusTrace}}" wx:for-item="cell" wx:key="date">
+            <view class="trace-dot {{cell.on ? 'on' : ''}}"></view>
+          </view>
+        </view>
+        <text class="trace-cap">近 7 周 · 一日一格</text>
+      </view>
+      <view class="trace-side">
+        <text class="trace-side-num">{{focus.traceDone}}</text>
+        <text class="trace-side-cap">天点亮</text>
+      </view>
+    </view>
+
+    <view class="plate-actions">
+      <view class="plate-btn" bindtap="goFocus" hover-class="pressed" hover-stay-time="80">打开 {{focus.name}}</view>
+      <view class="plate-btn ghost" bindtap="goForm" hover-class="pressed" hover-stay-time="80">+ 新技能</view>
+    </view>
+  </view>
+
+  <!-- 空态：还没有技能 -->
+  <view class="plate empty-plate" wx:else>
+    <image class="motif empty-motif" src="/assets/motifs/generic.png" mode="aspectFit" />
+    <text class="empty-title">这里会长出你的技能</text>
+    <text class="empty-desc">一个技能配一件器具。先建一个，练习痕迹会自己长出来。</text>
+    <view class="plate-btn" bindtap="goForm" hover-class="pressed" hover-stay-time="80">创建第一个技能</view>
+    <view class="empty-seed" bindtap="onLoadSeed" hover-class="pressed" hover-stay-time="80">或者先看看示例技能</view>
+  </view>
+
+  <!-- 筛选：领域 -->
+  <scroll-view class="chip-row" scroll-x wx:if="{{skills.length > 0}}">
+    <view class="chip {{activeDomain === 'all' ? 'chip-active' : ''}}" data-id="all" bindtap="onDomainTap" hover-class="pressed" hover-stay-time="80">全部</view>
+    <view class="chip {{activeDomain === item.id ? 'chip-active' : ''}}" wx:for="{{domains}}" wx:key="id" data-id="{{item.id}}" bindtap="onDomainTap" hover-class="pressed" hover-stay-time="80">{{item.name}}</view>
+  </scroll-view>
+
+  <!-- 筛选：状态（文字+图标，不只靠颜色） -->
+  <view class="seg-bar" wx:if="{{skills.length > 0}}">
+    <view class="seg-tab {{activeStatus === item.id ? 'seg-tab-on' : ''}}" wx:for="{{statusTabs}}" wx:key="id" data-id="{{item.id}}" bindtap="onStatusTap" hover-class="pressed" hover-stay-time="80">
+      {{item.name}}<text class="seg-count">{{item.count}}</text>
+    </view>
+  </view>
+
+  <!-- 目录：一行一个，小器具 + 一句元信息 + 守卫文案 -->
+  <view class="index-head" wx:if="{{skills.length > 0}}">
+    <text class="index-title">目录 <text class="index-count">{{filtered.length}} 项</text></text>
+    <view class="index-actions">
+      <view class="index-all" bindtap="goCatalog" hover-class="pressed" hover-stay-time="80">全部 ›</view>
+      <view class="index-add" bindtap="goForm" hover-class="pressed" hover-stay-time="80">＋ 新建</view>
+    </view>
+  </view>
+
+  <!-- 这层 view 没有样式，只为了让下面的 empty-card 能用 wx:elif
+       （wx:elif 必须紧跟带 wx:if 的兄弟节点，中间不能插注释以外的节点）。
+       原来挂了 class="catalog"，但全站没有任何 .catalog 规则——一个没作用的
+       名字会让人以为有样式可改，删掉。 -->
+  <view wx:if="{{filtered.length > 0}}">
+    <view class="row" wx:for="{{filtered}}" wx:key="id" data-id="{{item.id}}" bindtap="goDetail" hover-class="pressed-soft" hover-stay-time="80">
+      <view class="row-figure view-status-{{item.viewStatus}}">
+        <image class="row-motif" src="{{item.motifSrc}}" mode="aspectFit" />
+      </view>
+      <view class="row-body">
+        <view class="row-head">
+          <text class="row-name">{{item.name}}</text>
+          <text class="state-chip state-{{item.presentation.kind}}">{{item.presentation.label}}</text>
+        </view>
+        <!-- 元信息用文字，不用 14 个小方点。
+             那排小方点在 12rpx 下既读不出"哪几天练了"（太碎），又和上方 49 格、
+             下方状态标签抢同一套视觉语言。设计稿这里写的是「前端 · 入门 · 12 次」，
+             一句话说清领域、等级、练过几次——三个用户真正会问的问题。 -->
+        <text class="row-meta">{{item.rowMeta}}</text>
+        <text class="row-guard guard-{{item.viewStatus}}">{{item.guardText}}</text>
+      </view>
+      <text class="row-arrow">›</text>
+    </view>
+  </view>
+
+  <!-- 空态分两种：一个技能都没有 vs 筛选没命中。说错话比不说更糟。 -->
+  <view class="empty-card" wx:elif="{{skills.length > 0}}">
+    <text class="empty-title">这个筛选下没有技能</text>
+    <text class="empty-desc">换个领域或状态看看</text>
+  </view>
+
+  <view class="bottom-space"></view>
+</view>
+
+<!-- 首次引导：三步，只在没数据的新装环境出现一次。
+     不用插图讲情怀——第三屏的按钮直接进「新建技能」，
+     否则用户看完三屏还是要自己找入口，等于白讲。 -->
+<view class="{{themeClass}} mask" wx:if="{{showOnboard}}" bindtap="onOnboardSkip">
+  <view class="sheet-panel onboard-panel" catchtap="noop">
+    <view class="sheet-grip"></view>
+
+    <view class="onboard-dots">
+      <view class="onboard-dot {{onboardStep === index ? 'on' : ''}}"
+            wx:for="{{onboardSteps}}" wx:key="title" wx:for-index="index"></view>
+    </view>
+
+    <text class="onboard-kicker">{{onboardSteps[onboardStep].kicker}}</text>
+    <text class="onboard-title">{{onboardSteps[onboardStep].title}}</text>
+    <text class="onboard-text">{{onboardSteps[onboardStep].text}}</text>
+    <text class="onboard-note">{{onboardSteps[onboardStep].note}}</text>
+
+    <view class="sheet-actions">
+      <view class="sheet-btn ghost" bindtap="onOnboardSkip" hover-class="pressed" hover-stay-time="80">跳过</view>
+      <view class="sheet-btn solid" wx:if="{{onboardStep < onboardSteps.length - 1}}" bindtap="onOnboardNext" hover-class="pressed" hover-stay-time="80">下一步</view>
+      <view class="sheet-btn solid" wx:else bindtap="onOnboardStart" hover-class="pressed" hover-stay-time="80">建第一项技能</view>
+    </view>
+  </view>
+</view>

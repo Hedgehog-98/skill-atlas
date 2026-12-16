@@ -1,0 +1,52 @@
+/* 练习记录全屏页：台账感，按日期成组，一行一条 */
+
+.sheet::before { background: var(--accent); }
+
+/* 头部汇总：三列等分占满整行。原来固定 200rpx + 单位 inline，
+   在 390dp 屏上数字和单位贴成一团（"6次练习"），改成数字与单位分两行、
+   列间用 1rpx 竖线分隔——读起来是三个独立指标，不是一串挤在一起的字。 */
+.pr-stat-row { display: flex; margin-top: 24rpx; align-items: stretch; }
+.pr-stat {
+  flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start;
+  padding-left: 22rpx;
+}
+.pr-stat:first-child { padding-left: 0; }
+.pr-stat + .pr-stat { border-left: 1rpx solid #EAE5D9; }
+.pr-num { font-size: 56rpx; font-weight: 800; color: #26241F; line-height: 1.05; }
+.pr-cap { font-size: 21rpx; color: #6B6558; margin-top: 8rpx; }
+.pr-last { display: block; font-size: 21rpx; color: #6B6558; margin-top: 18rpx; }
+
+/* 按日期分组：日期行是分隔，不是卡片 */
+.pr-log { margin-top: 12rpx; }
+.pr-group { margin-top: 20rpx; }
+.pr-date { display: flex; justify-content: space-between; align-items: baseline; padding: 0 4rpx 10rpx; border-bottom: 2rpx solid #DCD5C4; }
+.pr-date-label { font-size: 24rpx; font-weight: 700; color: #26241F; letter-spacing: 2rpx; }
+.pr-date-count { font-size: 20rpx; color: #6B6558; }
+
+.pr-row { display: flex; align-items: flex-start; padding: 20rpx 4rpx; border-bottom: 1rpx dashed #EAE5D9; }
+.pr-row:last-child { border-bottom: none; }
+.pr-motif { width: 76rpx; height: 76rpx; flex-shrink: 0; }
+.pr-body { flex: 1; min-width: 0; margin-left: 16rpx; }
+.pr-row-head { display: flex; justify-content: space-between; align-items: baseline; }
+.pr-skill { font-size: 22rpx; color: var(--accent-deep); font-weight: 700; }
+.pr-duration { font-size: 20rpx; color: #6B6558; flex-shrink: 0; margin-left: 12rpx; }
+.pr-content { display: block; font-size: 27rpx; color: #26241F; line-height: 1.45; margin-top: 6rpx; }
+.pr-goal { display: block; font-size: 21rpx; color: #4A5D3A; line-height: 1.45; margin-top: 6rpx; }
+.pr-goal-orphan { color: #8A743D; }
+.pr-note { display: block; font-size: 22rpx; color: #5F594D; line-height: 1.5; margin-top: 6rpx; }
+
+/* 长列表分页：再看 N 条 */
+.pr-more {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-top: 16rpx; padding: 20rpx 16rpx; border: 1rpx dashed #DCD5C4;
+  border-radius: 10rpx; font-size: 24rpx; color: var(--accent-deep); font-weight: 700;
+}
+.pr-more-meta { font-size: 20rpx; color: #6B6558; font-weight: 400; }
+
+/* 底部固定新增入口：和详情页操作栏同高，留白要盖得住 */
+.pr-add-bar {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 10;
+  padding: 18rpx 24rpx calc(18rpx + env(safe-area-inset-bottom));
+  background: #FCFAF5; border-top: 1rpx solid #E6E0D2;
+}
+.pr-add-btn { background: var(--accent); color: #FCFAF5; text-align: center; padding: 24rpx 0; border-radius: 8rpx; font-size: 28rpx; font-weight: 700; }

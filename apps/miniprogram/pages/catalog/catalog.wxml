@@ -1,0 +1,80 @@
+<view class="{{themeClass}} page">
+
+  <!-- 页头：一句说明这一页做什么 -->
+  <view class="catalog-head">
+    <text class="catalog-title">技能目录</text>
+    <text class="catalog-count">共 {{totalCount}} 项</text>
+  </view>
+
+  <!-- 搜索框：与全局输入框同形 -->
+  <view class="field">
+    <view class="field-box field-pick">
+      <input class="field-input" type="text" value="{{keyword}}" bindinput="onSearch"
+             placeholder="搜技能名、目标或领域（9 类）" placeholder-class="field-ph" confirm-type="search" />
+      <text class="field-clear" wx:if="{{keyword}}" bindtap="onClearSearch" hover-class="pressed">✕</text>
+    </view>
+  </view>
+
+  <!-- 状态筛选：复用全局 seg-bar -->
+  <view class="seg-bar">
+    <view class="seg-tab {{activeStatus === item.id ? 'seg-tab-on' : ''}}"
+          wx:for="{{statusTabs}}" wx:key="id" data-id="{{item.id}}" bindtap="onStatusTap"
+          hover-class="pressed" hover-stay-time="80">
+      {{item.name}}<text class="seg-count">{{item.count}}</text>
+    </view>
+  </view>
+
+  <!-- 分组（8 类）：把 9 个领域聚合成大类，用于浏览。与表单里的「领域」(9 类) 是两个概念 -->
+  <scroll-view class="chip-row" scroll-x>
+    <view class="chip {{activeGroup === 'all' ? 'chip-active' : ''}}" data-id="all"
+          bindtap="onGroupTap" hover-class="pressed" hover-stay-time="80">全部分组</view>
+    <view class="chip {{activeGroup === item.id ? 'chip-active' : ''}}"
+          wx:for="{{groups}}" wx:key="id" data-id="{{item.id}}" bindtap="onGroupTap"
+          hover-class="pressed" hover-stay-time="80">{{item.name}}</view>
+  </scroll-view>
+
+  <!-- 结果统计 + 重置 -->
+  <view class="result-head" wx:if="{{totalCount > 0}}">
+    <text class="result-count">找到 {{resultCount}} 项</text>
+    <text class="result-reset" wx:if="{{hasFilter}}" bindtap="onReset" hover-class="pressed">清除筛选</text>
+  </view>
+
+  <!-- 分组目录 -->
+  <view class="group" wx:for="{{sections}}" wx:for-item="section" wx:key="group">
+    <view class="group-head">
+      <view class="group-dot" style="background:{{section.color}}"></view>
+      <text class="group-name">{{section.name}}</text>
+      <text class="group-count">{{section.items.length}}</text>
+    </view>
+    <view class="row" wx:for="{{section.items}}" wx:for-item="item" wx:key="id"
+          data-id="{{item.id}}" bindtap="goDetail" hover-class="pressed-soft" hover-stay-time="80">
+      <view class="row-figure">
+        <image class="row-motif" src="{{item.motifSrc}}" mode="aspectFit" />
+      </view>
+      <view class="row-body">
+        <view class="row-head">
+          <text class="row-name">{{item.name}}</text>
+          <text class="state-chip state-{{item.presentation.kind}}">{{item.presentation.label}}</text>
+        </view>
+        <text class="row-meta">{{item.domainName}} · {{item.levelGoal}} · {{item.goalDone}}/{{item.goalTotal}} 目标</text>
+      </view>
+      <text class="row-arrow">›</text>
+    </view>
+  </view>
+
+  <!-- 空态：有技能但筛选没命中 -->
+  <view class="empty-card" wx:if="{{totalCount > 0 && resultCount === 0}}">
+    <text class="empty-title">没有匹配的技能</text>
+    <text class="empty-desc">换个关键词，或清除筛选条件</text>
+    <view class="state-chip state-active empty-reset" bindtap="onReset" hover-class="pressed">清除筛选</view>
+  </view>
+
+  <!-- 空态：一个技能都没有 -->
+  <view class="empty-card" wx:if="{{totalCount === 0}}">
+    <text class="empty-title">目录还是空的</text>
+    <text class="empty-desc">去建第一项技能，它会出现在这里</text>
+    <view class="empty-seed" bindtap="goForm" hover-class="pressed">新建技能</view>
+  </view>
+
+  <view class="bottom-space"></view>
+</view>

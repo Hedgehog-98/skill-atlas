@@ -1,0 +1,35 @@
+# dependencies
+node_modules/
+**/node_modules/
+
+# build output
+dist/
+build/
+.temp/
+.cache/
+.swc/
+
+# logs
+*.log
+npm-debug.log*
+
+# editor / OS
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# local env
+.env
+.env.local
+.env.*.local
+
+# coverage
+coverage/
+
+# 微信开发者工具本地私有状态（含本机路径，不入库）
+**/project.private.config.json
+
+# 临时
+*.tmp
