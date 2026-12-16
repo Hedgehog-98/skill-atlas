@@ -1,6 +1,6 @@
 # 空状态插画 · 三张关键场景（预览稿，2026-12-16）
 
-> 状态：**预览稿，未入代码**。等确认后再放入 `apps/miniprogram/assets/empty/` 并在空态容器里引用。
+> 状态：**已入代码（2026-12-17）**。PNG 与 SVG 母版已复制到 `apps/miniprogram/assets/empty/`（母版在 `_svg/`），并挂在图谱 / 练习记录 / 成长流水三处空态；`packOptions.ignore` 已补 `assets/empty/_svg`。本目录保留为设计源与预览板。
 
 ## 为什么是这三张
 

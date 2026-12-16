@@ -328,7 +328,7 @@ pages.forEach(function (page) {
 // WXSS 是页面作用域：`.empty-seed` 只在 index.wxss 里定义时，
 // 时间线页写同一个类名，样式是空的——不报错，只是"点了没反应的样子"。
 // 这里只查一组已知跨页的公共类，不做全量推断（全量会误报动态类）。
-var SHARED_CLASSES = ['empty-card', 'empty-title', 'empty-desc', 'empty-hint', 'empty-seed',
+var SHARED_CLASSES = ['empty-card', 'empty-title', 'empty-desc', 'empty-hint', 'empty-seed', 'empty-illu',
   'sheet-panel', 'sheet-btn', 'sheet-actions', 'field-box', 'field-input', 'state-chip'];
 var appCss = stripComments(read('app.wxss'));
 var appDefined = {};
@@ -368,7 +368,7 @@ fs.readdirSync(ROOT).forEach(function (name) {
 var cfg = JSON.parse(read('project.config.json'));
 var ignored = ((cfg.packOptions && cfg.packOptions.ignore) || []).map(function (x) { return x.value; });
 var MUST_IGNORE = ['.workbuddy', 'tests', 'scripts', 'node_modules',
-  'assets/motifs/_svg', 'assets/tabbar/_svg', '资料库', 'package.json', 'package-lock.json'];
+  'assets/motifs/_svg', 'assets/tabbar/_svg', 'assets/empty/_svg', '资料库', 'package.json', 'package-lock.json'];
 MUST_IGNORE.forEach(function (v) {
   if (ignored.indexOf(v) >= 0) ok();
   else fail('packOptions.ignore 缺少规则（该类文件会被打进代码包）', 'project.config.json', v);

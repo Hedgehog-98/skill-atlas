@@ -74,9 +74,9 @@
     </view>
   </view>
 
-  <!-- 空态：还没有技能 -->
+  <!-- 空态：还没有技能（插画见 assets/empty/，母版在 _svg/） -->
   <view class="plate empty-plate" wx:else>
-    <image class="motif empty-motif" src="/assets/motifs/generic.png" mode="aspectFit" />
+    <image class="empty-illu" src="/assets/empty/empty-first-skill.png" mode="aspectFit" />
     <text class="empty-title">这里会长出你的技能</text>
     <text class="empty-desc">一个技能配一件器具。先建一个，练习痕迹会自己长出来。</text>
     <view class="plate-btn" bindtap="goForm" hover-class="pressed" hover-stay-time="80">创建第一个技能</view>

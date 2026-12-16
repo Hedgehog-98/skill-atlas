@@ -27,6 +27,10 @@
         "type": "folder"
       },
       {
+        "value": "assets/empty/_svg",
+        "type": "folder"
+      },
+      {
         "value": "资料库",
         "type": "folder"
       },

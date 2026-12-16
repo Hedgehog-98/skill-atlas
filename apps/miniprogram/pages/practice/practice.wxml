@@ -59,12 +59,13 @@
     </view>
   </view>
 
-  <!-- 空态分两种：没记录 vs 筛掉了 -->
+  <!-- 空态分两种：没记录 vs 筛掉了。插画只给「一条记录都没有」的场景，筛掉仍纯文字 -->
   <view class="empty-card" wx:elif="{{totalCount === 0 && summary.count > 0}}">
     <text class="empty-title">这个筛选下没有记录</text>
     <text class="empty-desc">换回「全部」看看</text>
   </view>
   <view class="empty-card" wx:else>
+    <image class="empty-illu" src="/assets/empty/empty-no-practice.png" mode="aspectFit" />
     <text class="empty-title" wx:if="{{skillId === 'all'}}">还没有练习记录</text>
     <text class="empty-title" wx:else>「{{skillName}}」还没有练习记录</text>
     <text class="empty-desc">每次练完记一笔，这里会按日期攒起来。中断不清零。</text>

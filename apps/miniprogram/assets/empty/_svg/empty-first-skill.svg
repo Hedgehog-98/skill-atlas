@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300" fill="none" stroke="#26241F" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round">
+  <!-- 器具位：右上角虚线圆 + 加号（一个技能配一件器具，器具还没落位） -->
+  <circle cx="308" cy="106" r="34" stroke="#DCD5C4" stroke-width="2.6" stroke-dasharray="8 8"/>
+  <line x1="308" y1="93" x2="308" y2="119" stroke="#B5AC98" stroke-width="3"/>
+  <line x1="295" y1="106" x2="321" y2="106" stroke="#B5AC98" stroke-width="3"/>
+  <!-- 嫩芽：从土里长出来（去掉痕迹格后整体居中放大一点） -->
+  <path d="M118 240 Q200 210 282 240" stroke="#DCD5C4" stroke-width="2.6"/>
+  <path d="M200 236 C200 200 196 170 200 130"/>
+  <path d="M200 182 C168 180 146 158 141 132 C172 127 196 148 200 182 Z"/>
+  <path d="M200 158 C230 153 252 131 257 105 C228 102 205 122 200 158 Z"/>
+  <!-- 芽尖一点朱砂：唯一强调，压在茎顶 -->
+  <circle cx="200" cy="126" r="7.5" fill="#9E3D2F" stroke="none"/>
+</svg>

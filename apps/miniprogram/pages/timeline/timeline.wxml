@@ -37,6 +37,7 @@
   </view>
 
   <view class="empty-card" wx:else>
+    <image class="empty-illu" src="/assets/empty/empty-no-timeline.png" mode="aspectFit" />
     <text class="empty-title">还没有记录</text>
     <!-- 空态要说清「下一步做什么」，不是只放一句话感慨。
          这里按当前是否已有技能分两种情况：有技能就去练，没技能就先建。 -->
