@@ -35,6 +35,8 @@ npm run verify        # 静态检查 1400 项 + 19 套单测 870 项断言
 
 用微信开发者工具打开 `apps/miniprogram` 即可预览（AppID 见 `project.config.json`，当前为他人归属的测试 AppID，真机预览前需换成本人 AppID）。
 
+> **路径说明**：`docs/` 下部分历史文档写于 2026-12-14 迁仓前，其中的 `skill-atlas-miniprogram/` 指的就是现在的 `apps/miniprogram/`，原文保留未改（历史事实不篡改）。
+
 ## 核心文档
 
 | 文档 | 内容 |
