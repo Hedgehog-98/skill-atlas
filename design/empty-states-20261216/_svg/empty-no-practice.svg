@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300" fill="none" stroke="#26241F" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round">
+  <!-- 摊开的记录本：还没有任何一笔 -->
+  <path d="M196 88 C176 76 148 74 124 80 L124 196 C148 190 176 192 196 204"/>
+  <path d="M196 88 C216 76 244 74 268 80 L268 196 C244 190 216 192 196 204"/>
+  <line x1="196" y1="88" x2="196" y2="204"/>
+  <!-- 横线：等着被写满 -->
+  <g stroke="#B5AC98" stroke-width="2.4">
+    <line x1="140" y1="104" x2="182" y2="102"/>
+    <line x1="140" y1="122" x2="182" y2="120"/>
+    <line x1="140" y1="140" x2="182" y2="138"/>
+    <line x1="140" y1="158" x2="166" y2="157"/>
+    <line x1="210" y1="102" x2="252" y2="104"/>
+    <line x1="210" y1="120" x2="252" y2="122"/>
+    <line x1="210" y1="138" x2="252" y2="140"/>
+    <line x1="210" y1="156" x2="234" y2="157"/>
+  </g>
+  <!-- 笔：搁在本子上，笔箍一点朱砂 -->
+  <g transform="rotate(-32 312 210)">
+    <rect x="270" y="201" width="92" height="15" rx="7.5" fill="#FCFAF5"/>
+    <path d="M270 201 L250 208.5 L270 216" fill="#FCFAF5"/>
+    <rect x="300" y="201" width="9" height="15" fill="#9E3D2F" stroke="none"/>
+  </g>
+</svg>

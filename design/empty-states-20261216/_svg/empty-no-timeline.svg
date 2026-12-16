@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300" fill="none" stroke="#26241F" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round">
+  <!-- 时间轴：一条还没落事件的刻度线 -->
+  <line x1="48" y1="160" x2="352" y2="160" stroke="#DCD5C4" stroke-width="2.8"/>
+  <!-- 起点：一点朱砂，代表「从这里开始记」 -->
+  <circle cx="84" cy="160" r="9" fill="#9E3D2F" stroke="none"/>
+  <!-- 刻度：时间在走，事件还没落下来 -->
+  <g stroke="#DCD5C4" stroke-width="2.6">
+    <line x1="130" y1="148" x2="130" y2="172"/>
+    <line x1="176" y1="152" x2="176" y2="168"/>
+    <line x1="222" y1="148" x2="222" y2="172"/>
+    <line x1="268" y1="152" x2="268" y2="168"/>
+    <line x1="314" y1="148" x2="314" y2="172"/>
+  </g>
+  <!-- 起点上方：一枚待落的印框（记录会落在这里） -->
+  <g stroke="#B5AC98" stroke-width="2.6" stroke-dasharray="6 7" fill="#FCFAF5">
+    <rect x="150" y="86" width="70" height="34" rx="6"/>
+  </g>
+  <!-- 引导小箭头：从印框指向时间轴 -->
+  <path d="M185 124 L185 140 M179 134 L185 141 L191 134" stroke="#B5AC98" stroke-width="2.6" fill="none"/>
+  <!-- 轴下方：未来日期的留白刻度（淡短线） -->
+  <g stroke="#EAE5D9" stroke-width="2.6">
+    <line x1="130" y1="186" x2="130" y2="200"/>
+    <line x1="222" y1="186" x2="222" y2="200"/>
+    <line x1="314" y1="186" x2="314" y2="200"/>
+  </g>
+</svg>

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300" fill="none" stroke="#26241F" stroke-width="5.2" stroke-linecap="round" stroke-linejoin="round">
+  <!-- 器具位：右上角虚线圆 + 加号（一个技能配一件器具，器具还没落位） -->
+  <circle cx="306" cy="104" r="34" stroke="#DCD5C4" stroke-width="2.6" stroke-dasharray="8 8"/>
+  <line x1="306" y1="91" x2="306" y2="117" stroke="#B5AC98" stroke-width="3"/>
+  <line x1="293" y1="104" x2="319" y2="104" stroke="#B5AC98" stroke-width="3"/>
+  <!-- 嫩芽：从土里长出来 -->
+  <path d="M138 226 Q200 206 262 226" stroke="#DCD5C4" stroke-width="2.6"/>
+  <path d="M200 222 C200 194 197 172 200 146"/>
+  <path d="M200 184 C176 182 160 166 156 148 C178 144 196 158 200 184 Z"/>
+  <path d="M200 166 C222 162 238 146 242 128 C220 126 204 140 200 166 Z"/>
+  <!-- 芽尖一点朱砂：唯一强调 -->
+  <circle cx="200" cy="139" r="6.5" fill="#9E3D2F" stroke="none"/>
+  <!-- 痕迹格：7 列 × 2 行，全部未点亮 -->
+  <g stroke="#E4DED0" stroke-width="1.8" fill="#F0EBDE">
+    <rect x="91" y="244" width="26" height="14" rx="1.5"/>
+    <rect x="122" y="244" width="26" height="14" rx="1.5"/>
+    <rect x="153" y="244" width="26" height="14" rx="1.5"/>
+    <rect x="184" y="244" width="26" height="14" rx="1.5"/>
+    <rect x="215" y="244" width="26" height="14" rx="1.5"/>
+    <rect x="246" y="244" width="26" height="14" rx="1.5"/>
+    <rect x="277" y="244" width="26" height="14" rx="1.5"/>
+    <rect x="91" y="263" width="26" height="14" rx="1.5"/>
+    <rect x="122" y="263" width="26" height="14" rx="1.5"/>
+    <rect x="153" y="263" width="26" height="14" rx="1.5"/>
+    <rect x="184" y="263" width="26" height="14" rx="1.5"/>
+    <rect x="215" y="263" width="26" height="14" rx="1.5"/>
+    <rect x="246" y="263" width="26" height="14" rx="1.5"/>
+    <rect x="277" y="263" width="26" height="14" rx="1.5"/>
+  </g>
+</svg>

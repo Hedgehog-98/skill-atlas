@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>空状态插画 · 三张关键场景预览</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html,body{overflow:hidden;background:#E8E2D4;}
+  body{font-family:"PingFang SC","Noto Sans SC","Hiragino Sans GB",sans-serif;color:#26241F;-webkit-font-smoothing:antialiased;}
+  .board{width:1560px;height:1340px;padding:32px 44px 0;background:#EFEADF;position:relative;overflow:hidden;}
+  .head{display:flex;align-items:baseline;gap:14px;margin-bottom:22px;}
+  .head h1{font-size:24px;font-weight:800;letter-spacing:1px;}
+  .head .sub{font-size:13px;color:#6B6558;}
+  .head .tag{margin-left:auto;font-size:12px;color:#7A2C22;border:1px solid #C9A99E;border-radius:4px;padding:4px 10px;background:#F0DFD9;}
+  .row{display:flex;gap:28px;align-items:flex-start;}
+  .cell{width:478px;}
+  .art-card{background:#FCFAF5;border:1px solid #DCD5C4;border-radius:10px;padding:10px 14px 14px;position:relative;}
+  .art-card .no{font-size:11px;letter-spacing:2px;color:#9E3D2F;font-weight:700;}
+  .art-card .nm{font-size:15px;font-weight:800;margin-top:2px;}
+  .art-card .file{font-size:11px;color:#6B6558;margin-top:2px;}
+  .art-card .stage{background:#FCFAF5;border:1px dashed #DCD5C4;border-radius:6px;margin-top:8px;display:flex;align-items:center;justify-content:center;height:214px;}
+  .art-card .stage img{width:264px;height:198px;object-fit:contain;}
+  .art-card .cap{font-size:12px;color:#5F594D;line-height:1.6;margin-top:8px;}
+  .art-card .cap b{color:#26241F;font-weight:700;}
+
+  .phones{display:flex;gap:28px;margin-top:26px;}
+  .phone-wrap{width:478px;display:flex;flex-direction:column;align-items:center;}
+  .phone{width:372px;height:760px;border-radius:34px;background:#F4F1E9;border:8px solid #26241F;overflow:hidden;position:relative;box-shadow:0 8px 22px rgba(38,36,31,.14);}
+  .p-top{height:34px;display:flex;align-items:center;justify-content:center;position:relative;}
+  .p-top .title{font-size:15px;font-weight:700;}
+  .p-top .pill{position:absolute;right:14px;top:8px;width:52px;height:18px;border-radius:9px;border:1px solid #DCD5C4;background:#FCFAF5;display:flex;align-items:center;justify-content:center;font-size:9px;color:#6B6558;letter-spacing:1px;}
+  .p-page{padding:12px 12px 0;}
+  .p-label{font-size:11px;color:#6B6558;margin-top:10px;letter-spacing:1px;}
+
+  /* sheet */
+  .sheet{background:#FCFAF5;border:1px solid #DCD5C4;border-radius:6px;padding:12px 13px 11px;position:relative;}
+  .sheet::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--bar,#9E3D2F);border-radius:6px 0 0 6px;}
+  .sheet-head{display:flex;justify-content:space-between;align-items:baseline;}
+  .sheet-kicker{font-size:11px;letter-spacing:3px;color:#6B6558;}
+  .sheet-tag{font-size:11px;color:#6B6558;}
+  .sheet-note{display:block;font-size:12px;color:#5F594D;margin-top:6px;line-height:1.55;}
+
+  /* index plate */
+  .plate{position:relative;background:#FCFAF5;border:1px solid #DCD5C4;border-radius:6px;padding:30px 15px 20px;}
+  .plate::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:#9E3D2F;border-radius:6px 0 0 6px;}
+  .plate.empty{display:flex;flex-direction:column;align-items:center;}
+  .empty-illu{width:176px;height:132px;object-fit:contain;display:block;}
+  .empty-title{font-size:15px;font-weight:700;color:#26241F;margin-top:8px;}
+  .empty-desc{font-size:12px;color:#5F594D;margin-top:6px;line-height:1.6;text-align:center;}
+  .plate-btn{margin-top:13px;padding:11px 28px;border-radius:4px;background:#9E3D2F;color:#FCFAF5;font-size:14px;font-weight:700;}
+  .empty-seed{margin-top:11px;font-size:12px;color:#7A2C22;text-decoration:underline;}
+
+  /* practice */
+  .pr-stat-row{display:flex;margin-top:12px;align-items:stretch;}
+  .pr-stat{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;padding-left:11px;}
+  .pr-stat:first-child{padding-left:0;}
+  .pr-stat + .pr-stat{border-left:1px solid #EAE5D9;}
+  .pr-num{font-size:28px;font-weight:800;color:#26241F;line-height:1.05;}
+  .pr-cap{font-size:10.5px;color:#6B6558;margin-top:4px;}
+  .pr-last{display:block;font-size:10.5px;color:#6B6558;margin-top:9px;}
+  .chip-row{display:flex;gap:7px;margin-top:10px;overflow:hidden;}
+  .chip{padding:7px 12px;background:#FCFAF5;border-radius:4px;font-size:13px;color:#5F594D;border:1px solid #DCD5C4;white-space:nowrap;}
+  .chip.on{background:#9E3D2F;color:#FCFAF5;border-color:#9E3D2F;}
+  .empty-card{display:flex;flex-direction:column;align-items:center;padding:45px 20px;}
+  .empty-card .empty-title{margin-top:6px;}
+  .empty-card .empty-desc{margin-top:6px;}
+
+  /* timeline */
+  .chip-count{font-size:10px;margin-left:3px;opacity:.75;}
+  .tl-phone{display:flex;flex-direction:column;}
+  .add-bar{position:absolute;left:0;right:0;bottom:0;padding:9px 12px 14px;background:#FCFAF5;border-top:1px solid #E6E0D2;}
+  .add-btn{background:#9E3D2F;color:#FCFAF5;text-align:center;padding:12px 0;border-radius:4px;font-size:14px;font-weight:700;}
+  .caption{font-size:12px;color:#5F594D;margin-top:8px;text-align:center;line-height:1.5;}
+  .caption b{color:#26241F;}
+
+  .foot{display:flex;align-items:center;gap:14px;font-size:12px;color:#6B6558;margin-top:22px;padding-top:14px;border-top:1px solid #DDD2BE;}
+  .sw{display:inline-flex;align-items:center;gap:5px;margin-right:4px;}
+  .sw i{width:12px;height:12px;border-radius:2px;display:inline-block;border:1px solid rgba(0,0,0,.08);}
+  .foot .r{margin-left:auto;color:#7A2C22;}
+</style>
+</head>
+<body>
+<div class="board">
+  <div class="head">
+    <h1>空状态插画 · 三张关键场景</h1>
+    <span class="sub">SVG 母版 400×300 → PNG 1200×900 @3x ｜ 沿用器具图同一条墨线语言（墨 #26241F · 辅助线 #B5AC98 · 线 1.3px@显示）</span>
+    <span class="tag">预览稿 · 未入代码</span>
+  </div>
+
+  <div class="row">
+    <div class="cell">
+      <div class="art-card">
+        <div class="no">01 / 无技能</div>
+        <div class="nm">「这里会长出你的技能」</div>
+        <div class="file">empty-first-skill.png ｜ 图谱页 index</div>
+        <div class="stage"><img src="empty-first-skill.png"></div>
+        <div class="cap"><b>嫩芽 + 空器具位 + 未点亮痕迹格。</b>芽尖一点朱砂是全图唯一强调色；右上虚线圆留「器具还没落位」的位。</div>
+      </div>
+    </div>
+    <div class="cell">
+      <div class="art-card">
+        <div class="no">02 / 无练习记录</div>
+        <div class="nm">「还没有练习记录」</div>
+        <div class="file">empty-no-practice.png ｜ 练习记录 practice</div>
+        <div class="stage"><img src="empty-no-practice.png"></div>
+        <div class="cap"><b>摊开的记录本 + 搁着的笔。</b>纸页横线是浅灰占位，笔箍一点朱砂——「本子备好了，等你记第一笔」。</div>
+      </div>
+    </div>
+    <div class="cell">
+      <div class="art-card">
+        <div class="no">03 / 无时间线记录</div>
+        <div class="nm">「还没有记录」</div>
+        <div class="file">empty-no-timeline.png ｜ 成长流水 timeline</div>
+        <div class="stage"><img src="empty-no-timeline.png"></div>
+        <div class="cap"><b>一条还没落事件的时间轴。</b>朱砂圆点是起点，虚线印框是「第一条记录会落在这里」。</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="phones">
+    <div class="phone-wrap">
+      <div class="phone">
+        <div class="p-top"><span class="title">图谱</span><span class="pill">··· ◉</span></div>
+        <div class="p-page">
+          <div class="plate empty">
+            <img class="empty-illu" src="empty-first-skill.png">
+            <div class="empty-title">这里会长出你的技能</div>
+            <div class="empty-desc">一个技能配一件器具。先建一个，练习痕迹会自己长出来。</div>
+            <div class="plate-btn">创建第一个技能</div>
+            <div class="empty-seed">或者先看看示例技能</div>
+          </div>
+        </div>
+      </div>
+      <div class="caption"><b>图谱页 · 空标本卡</b>（替换原 200rpx generic.png，opacity .5）</div>
+    </div>
+
+    <div class="phone-wrap">
+      <div class="phone">
+        <div class="p-top"><span class="title">练习记录</span><span class="pill">··· ◉</span></div>
+        <div class="p-page">
+          <div class="sheet">
+            <div class="sheet-head"><span class="sheet-kicker">练习记录</span><span class="sheet-tag">全部</span></div>
+            <div class="pr-stat-row">
+              <div class="pr-stat"><span class="pr-num">0</span><span class="pr-cap">次练习</span></div>
+              <div class="pr-stat"><span class="pr-num">0</span><span class="pr-cap">天有练习</span></div>
+              <div class="pr-stat"><span class="pr-num">0</span><span class="pr-cap">未计时</span></div>
+            </div>
+          </div>
+          <div class="chip-row"><span class="chip on">全部</span><span class="chip">正手高远球</span><span class="chip">反手搓球</span></div>
+          <div class="empty-card">
+            <img class="empty-illu" src="empty-no-practice.png">
+            <div class="empty-title">还没有练习记录</div>
+            <div class="empty-desc">每次练完记一笔，这里会按日期攒起来。中断不清零。</div>
+          </div>
+        </div>
+        <div class="add-bar"><div class="add-btn">＋ 记一笔练习</div></div>
+      </div>
+      <div class="caption"><b>练习记录页 · 空态</b>（有记录、被筛选掉时仍用纯文字）</div>
+    </div>
+
+    <div class="phone-wrap">
+      <div class="phone">
+        <div class="p-top"><span class="title">成长流水</span><span class="pill">··· ◉</span></div>
+        <div class="p-page">
+          <div class="sheet" style="--bar:#52697A">
+            <div class="sheet-head"><span class="sheet-kicker">流水</span><span class="sheet-tag">0 条记录</span></div>
+            <span class="sheet-note">建技能、打卡、完成子目标、点亮、排计划、重开、删除，都记在这里。最近的排最前。</span>
+          </div>
+          <div class="chip-row"><span class="chip on">全部 0</span><span class="chip">点亮 0</span><span class="chip">打卡 0</span><span class="chip">完成 0</span><span class="chip">计划 0</span></div>
+          <div class="empty-card">
+            <img class="empty-illu" src="empty-no-timeline.png">
+            <div class="empty-title">还没有记录</div>
+            <div class="empty-desc">先在图谱页建第一项技能，之后每一次练习都会落到这里</div>
+            <div class="empty-seed">去图谱页</div>
+          </div>
+        </div>
+      </div>
+      <div class="caption"><b>成长流水页 · 空态（无技能）</b>；有技能时两句文案不变、不出「去图谱页」</div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <span class="sw"><i style="background:#26241F"></i>墨 #26241F</span>
+    <span class="sw"><i style="background:#9E3D2F"></i>朱砂 #9E3D2F（每图仅一处）</span>
+    <span class="sw"><i style="background:#B5AC98"></i>辅助线 #B5AC98</span>
+    <span class="sw"><i style="background:#DCD5C4"></i>线 #DCD5C4</span>
+    <span class="sw"><i style="background:#F0EBDE"></i>未点亮格 #F0EBDE</span>
+    <span class="r">放在 .empty-card 居中，宽 300rpx（150px）｜ 其余 4 类场景保持纯文字</span>
+  </div>
+</div>
+</body>
+</html>
