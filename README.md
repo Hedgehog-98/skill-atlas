@@ -13,7 +13,7 @@ skill-atlas/
 │   └── core/            # 多端共用纯逻辑（规划中：领域/规则/视图派生，与 wx 解耦）
 ├── docs/                # PRD、设计系统规范、差异清单、交付说明
 │   └── screenshots/     # 微信开发者工具模拟器实拍
-├── design/              # 早期设计探索稿（HTML demo 与方向文档）
+├── design/              # 设计稿：早期探索稿（HTML demo）+ h5-pc-20261216/ 美图设计室生成的 H5 与 PC 网页端设计稿
 └── package.json         # npm workspaces 入口
 ```
 
