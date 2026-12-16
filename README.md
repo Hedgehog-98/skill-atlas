@@ -8,9 +8,10 @@
 ```
 skill-atlas/
 ├── apps/
-│   └── miniprogram/     # 微信小程序（当前可运行版本，原生 WXML/WXSS）
+│   ├── miniprogram/     # 微信小程序（原生 WXML/WXSS）
+│   └── web/             # 网页版（H5 + PC，复用小程序页面与 packages/core，本地存储）
 ├── packages/
-│   └── core/            # 多端共用纯逻辑（规划中：领域/规则/视图派生，与 wx 解耦）
+│   └── core/            # 多端共用纯逻辑真源（rules/atlas-view/concepts/templates/theme）
 ├── docs/                # PRD、设计系统规范、差异清单、交付说明
 │   └── screenshots/     # 微信开发者工具模拟器实拍
 ├── design/              # 设计稿：早期探索稿（HTML demo）+ h5-pc-20261216/ H5（7 屏，美图设计室）与 PC 网页端（5 屏）设计稿
@@ -21,18 +22,32 @@ skill-atlas/
 
 | 端 | 目录 | 状态 |
 |---|---|---|
-| 微信小程序 | `apps/miniprogram` | ✅ 已实现，9 页 + 数据层 + 19 套单测 |
-| 网页版 | `apps/web` | ⏳ 待建，复用 `packages/core`，本地存储（不接后端） |
-| 手机端（H5 / App） | `apps/mobile` | ⏳ 待建，复用 `packages/core`，本地存储（不接后端） |
+| 微信小程序 | `apps/miniprogram` | ✅ 已实现，9 页 + 数据层 + 21 套单测 |
+| 网页版 | `apps/web` | ✅ 已上线（H5 + PC 响应式），复用小程序页面与 `packages/core`，本地存储 |
+| 手机端（H5 / App） | `apps/mobile` | ⏳ 待定，建议直接复用 `apps/web`（PWA） |
+
+**网页版线上地址**：https://skill-atlas-34967.app.workbuddy.host/?sharecode=HSVOBCADLV
+（手机宽度是 H5 单列，桌面宽度 ≥1080px 自动切 PC 左栏 + 多栏；数据存浏览器 localStorage，不接后端。）
 
 **多端数据策略（2026-12-16 拍板）**：三端**各自本地存、不接后端**——没有账号、没有云同步。所以小程序、网页版、手机端的数据**互不相通**，跨端搬家靠「我的 → 导出备份」得到 JSON，在另一端导入。这不是临时限制，是定位的一部分（见 PRD 4.2 不做清单与 Q5）。
+
+## 快速开始（网页版）
+
+```bash
+cd apps/web
+npm run build         # 构建到 dist/（复用小程序页面 JS + WXML AST + WXSS rpx 转换）
+npm run serve         # http://127.0.0.1:4173
+node build/e2e.mjs    # 端到端冒烟：H5 + PC 各 20 条断言
+```
+
+纯逻辑改动只改 `packages/core/`，然后 `node apps/miniprogram/scripts/sync-core.js` 同步到小程序副本。
 
 ## 快速开始（小程序）
 
 ```bash
 cd apps/miniprogram
 npm install
-npm run verify        # 静态检查 1429 项 + 19 套单测 910 项断言
+npm run verify        # 静态检查 1448 项 + 21 套单测 943 项断言
 ```
 
 用微信开发者工具打开 `apps/miniprogram` 即可预览（AppID 见 `project.config.json`，当前为他人归属的测试 AppID，真机预览前需换成本人 AppID）。

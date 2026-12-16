@@ -1,0 +1,127 @@
+/* 技能图谱 · 网页版基础壳层（移动端 750rpx 口径 + 通用组件）
+   小程序 WXSS 经构建转成 calc(N * var(--rpx))，这里定义 --rpx 的换算与壳层。 */
+
+:root {
+  --rpx: calc(100vw / 750);
+  --ground: #F4F1E9;
+  --paper: #FCFAF5;
+  --ink: #26241F;
+  --ink2: #3D3A33;
+  --ink3: #5F594D;
+  --ink4: #6B6558;
+  --line: #DCD5C4;
+  --line2: #EAE5D9;
+  --accent: #9E3D2F;
+  --accent-deep: #7A2C22;
+  --accent-tint: #F0DFD9;
+  --accent-line: #C9A99E;
+  --moss: #5E7357;
+  --slate: #52697A;
+  --ochre: #8A743D;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; height: 100%; }
+body {
+  background: var(--ground);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  font-size: 16px;
+  line-height: 1.4;
+}
+img { -webkit-user-drag: none; user-select: none; }
+img.wx-image { display: inline-block; vertical-align: middle; }
+.wx-text { display: inline; }
+.wx-view { display: block; }
+
+/* 原生输入控件：剥掉浏览器默认外观，尺寸交给 WXSS 的 .field-input / .field-area */
+input.wx-input, textarea.wx-textarea {
+  appearance: none; -webkit-appearance: none;
+  border: 0; outline: none; background: transparent;
+  font: inherit; color: inherit; padding: 0; margin: 0;
+  width: 100%; min-width: 0;
+  font-family: inherit;
+}
+textarea.wx-textarea { resize: none; display: block; }
+input.wx-input::placeholder, textarea.wx-textarea::placeholder { color: #857C6C; opacity: 1; }
+
+/* 横向滚动容器 */
+.wx-scroll-x { overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.wx-scroll-x::-webkit-scrollbar { display: none; }
+.wx-scroll-y { overflow-y: auto; -webkit-overflow-scrolling: touch; }
+
+/* picker：原生 select / date 透明叠在原容器上 */
+.wx-picker { position: relative; display: block; cursor: pointer; }
+.sa-picker-native {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  opacity: 0; cursor: pointer; border: 0; padding: 0; margin: 0;
+  font-size: 16px;
+}
+
+/* ── 移动端壳层 ─────────────────────────────────────────── */
+.sa-shell { min-height: 100vh; }
+.sa-shell-mobile { position: relative; background: var(--ground); }
+.sa-scroll { min-height: 100vh; }
+.sa-shell-mobile .sa-scroll { padding-bottom: 0; }
+
+.sa-tabbar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+  height: 104rpx;
+  background: var(--paper);
+  border-top: 1px solid #E6E0D2;
+  display: flex; padding-top: 9rpx;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  box-sizing: content-box;
+}
+.sa-tab { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4rpx; color: #8C8474; font-size: 20rpx; cursor: pointer; }
+.sa-tab img { width: 46rpx; height: 46rpx; }
+.sa-tab.on { color: var(--accent); font-weight: 700; }
+
+/* 非 tab 页顶部导航（移动端）：返回 + 标题 */
+.sa-navbar {
+  position: sticky; top: 0; z-index: 40;
+  height: 44px; display: flex; align-items: center; justify-content: center;
+  background: var(--ground); border-bottom: 1px solid rgba(220, 213, 196, .55);
+}
+.sa-nav-back { position: absolute; left: 6px; top: 0; bottom: 0; width: 40px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.sa-nav-back svg { width: 22px; height: 22px; stroke: var(--ink); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.sa-nav-title { font-size: 17px; font-weight: 700; letter-spacing: 1px; color: var(--ink); max-width: 62vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sa-nav-more { position: absolute; right: 8px; top: 0; bottom: 0; width: 40px; display: flex; align-items: center; justify-content: center; font-size: 18px; color: var(--ink3); cursor: pointer; letter-spacing: 1px; }
+
+/* ── Toast ─────────────────────────────────────────────── */
+.sa-toast {
+  position: fixed; left: 50%; bottom: 24%; transform: translateX(-50%) translateY(8px);
+  background: rgba(38, 36, 31, 0.88); color: #FCFAF5;
+  padding: 10px 18px; border-radius: 8px; font-size: 14px; line-height: 1.4;
+  opacity: 0; pointer-events: none; transition: opacity .18s ease, transform .18s ease;
+  z-index: 300; max-width: 78vw; text-align: center;
+}
+.sa-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ── Modal ─────────────────────────────────────────────── */
+.sa-modal-mask {
+  position: fixed; inset: 0; z-index: 250;
+  background: rgba(38, 36, 31, 0.46);
+  display: flex; align-items: center; justify-content: center;
+  padding: 24px;
+}
+.sa-modal-box {
+  width: 100%; max-width: 320px; background: var(--paper);
+  border: 1px solid var(--line); border-radius: 14px; padding: 22px 20px 0;
+  box-shadow: 0 12px 40px rgba(38, 36, 31, .18);
+}
+.sa-modal-title { font-size: 17px; font-weight: 800; color: var(--ink); text-align: center; }
+.sa-modal-content { font-size: 14px; color: var(--ink3); line-height: 1.6; margin-top: 10px; text-align: center; white-space: pre-wrap; }
+.sa-modal-actions { display: flex; margin-top: 20px; border-top: 1px solid var(--line2); }
+.sa-modal-btn { flex: 1; text-align: center; padding: 14px 0; font-size: 16px; font-weight: 700; cursor: pointer; user-select: none; }
+.sa-modal-cancel { color: var(--ink3); border-right: 1px solid var(--line2); }
+.sa-modal-ok { color: var(--accent); }
+
+/* 遮罩弹层在小程序里是 fixed 全屏，网页端保持 */
+.sa-shell .mask { position: fixed; }
+
+/* 滚动条 */
+.sa-scroll::-webkit-scrollbar { width: 8px; height: 8px; }
+.sa-scroll::-webkit-scrollbar-thumb { background: #D8D0BE; border-radius: 8px; }
+.sa-scroll::-webkit-scrollbar-track { background: transparent; }

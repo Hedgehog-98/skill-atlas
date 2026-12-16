@@ -1,0 +1,14 @@
+{
+  "name": "skill-atlas-web",
+  "version": "1.0.0",
+  "description": "技能图谱 · 网页版（H5 + PC，本地存储，复用小程序页面逻辑）",
+  "scripts": {
+    "build": "node build/build.mjs",
+    "serve": "node build/serve.mjs",
+    "start": "npm run build && npm run serve"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  },
+  "private": true
+}

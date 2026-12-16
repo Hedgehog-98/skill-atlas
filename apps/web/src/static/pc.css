@@ -1,0 +1,315 @@
+/* PC 壳层（≥1080px）：对齐 design/h5-pc-20261216 的 pc-01…05 设计稿
+   左栏 217px 固定 · 顶栏 74px · 内容区把小程序 .page 容器变成双栏/三栏 */
+
+.sa-shell-pc { display: flex; height: 100vh; overflow: hidden; background: var(--ground); --rpx: 0.5px; }
+
+.pc-side {
+  width: 217px; flex: 0 0 217px; background: #F5EDDF;
+  border-right: 1px solid #E4DACA; position: relative; height: 100%;
+  overflow: hidden;
+}
+.pc-brand { display: flex; align-items: center; gap: 10px; padding: 22px 0 6px 30px; }
+.pc-brand img { width: 26px; height: 24px; }
+.pc-brand b { font-size: 17px; font-weight: 800; letter-spacing: 1px; color: var(--ink); }
+.pc-nav { margin-top: 22px; }
+.pc-nav-item {
+  height: 50px; display: flex; align-items: center; gap: 14px; padding: 0 30px;
+  font-size: 15px; color: #3D3A33; position: relative; cursor: pointer;
+}
+.pc-nav-item svg { width: 18px; height: 18px; stroke: #3D3A33; fill: none; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+.pc-nav-item:hover { background: #F0E7D5; }
+.pc-nav-item.on { background: #F2E6D3; color: var(--accent); font-weight: 700; }
+.pc-nav-item.on svg { stroke: var(--accent); }
+.pc-nav-item.on::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--accent); }
+.pc-side-mountain { position: absolute; left: 0; right: 0; bottom: 84px; width: 100%; height: 230px; object-fit: cover; opacity: .9; pointer-events: none; }
+.pc-side-user {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 84px;
+  display: flex; align-items: center; gap: 12px; padding: 0 30px;
+  border-top: 1px solid #E6DBC9; background: #F5EDDF;
+}
+.pc-side-user img { width: 34px; height: 34px; }
+.pc-side-user span { font-size: 13px; color: #3D3A33; letter-spacing: .5px; }
+
+.pc-main { flex: 1; display: flex; flex-direction: column; min-width: 0; height: 100%; }
+.pc-topbar {
+  height: 74px; flex: 0 0 74px; display: flex; align-items: center;
+  padding: 0 34px 0 40px; border-bottom: 1px solid #DDD2BE; background: #F6EDDF;
+}
+.pc-crumb { display: flex; align-items: center; gap: 10px; font-size: 14px; color: #5F594D; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pc-crumb-arrow { color: #A69E8E; font-size: 13px; }
+.pc-crumb b { color: var(--ink); font-weight: 700; }
+.pc-crumb-link { cursor: pointer; }
+.pc-crumb-link:hover { color: var(--accent-deep); }
+.pc-top-right { margin-left: auto; display: flex; align-items: center; gap: 18px; }
+.pc-search {
+  width: 222px; height: 36px; border: 1px solid #CFC4AE; border-radius: 7px;
+  background: #FBF6EB; display: flex; align-items: center; gap: 8px; padding: 0 12px;
+  color: #9A917F; font-size: 13px; cursor: pointer;
+}
+.pc-search svg { width: 14px; height: 14px; stroke: #9A917F; fill: none; stroke-width: 1.6; }
+.pc-top-ava {
+  width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--accent-line);
+  background: var(--accent-tint); display: flex; align-items: center; justify-content: center;
+  color: var(--accent-deep); font-size: 14px; font-weight: 800; cursor: pointer;
+}
+
+.pc-scroll { flex: 1; overflow-y: auto; min-height: 0; }
+.pc-content { padding: 16px 30px 18px 24px; max-width: 1320px; margin: 0 auto; }
+
+/* 小程序页面在 PC 上：取消 750rpx 的窄条假设，按 1rpx = 0.5px 还原为桌面尺寸 */
+.sa-shell-pc .wx-page-root { display: block; }
+.sa-shell-pc .wx-page-root > .page { padding: 0; max-width: none; }
+
+/* ── 多栏编排（pc-layout.js 生成）────────────────────────── */
+.sa-shell-pc .pc-arranged { display: block; }
+.pc-cols { display: flex; gap: 20px; align-items: flex-start; }
+.pc-cols-wide .pc-col-main { max-width: 860px; }
+.pc-col-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.pc-col-side { width: 300px; flex: 0 0 300px; display: flex; flex-direction: column; gap: 16px; }
+.pc-cols-3 .pc-col-left { width: 300px; flex: 0 0 300px; display: flex; flex-direction: column; gap: 14px; }
+.pc-cols-3 .pc-col-right { width: 330px; flex: 0 0 330px; display: flex; flex-direction: column; gap: 16px; }
+
+.pc-card { background: var(--paper); border: 1px solid var(--line); border-radius: 11px; padding: 16px 20px; }
+.pc-card-kicker { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; letter-spacing: 4px; color: var(--ink2); }
+.pc-card-kicker::before { content: ""; width: 3px; height: 13px; background: var(--accent); border-radius: 1px; }
+.pc-card-tag { margin-left: auto; font-size: 12px; color: var(--ink4); letter-spacing: .5px; font-weight: 400; }
+.pc-side-text { font-size: 12.5px; color: var(--ink3); line-height: 1.9; margin-top: 12px; }
+.pc-kv { display: flex; justify-content: space-between; align-items: center; padding: 9px 0; font-size: 13.5px; color: var(--ink3); border-bottom: 1px solid var(--line2); }
+.pc-kv:last-child { border-bottom: none; }
+.pc-kv b { color: var(--ink); font-weight: 700; }
+.pc-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 7px; vertical-align: 1px; }
+.pc-link-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; font-size: 13.5px; color: var(--ink2); border-bottom: 1px solid var(--line2); cursor: pointer; }
+.pc-link-row:last-child { border-bottom: none; }
+.pc-link-row:hover { color: var(--accent-deep); }
+.pc-ar { color: #A69E8E; font-size: 14px; }
+
+.pc-stat2 { display: grid; grid-template-columns: 1fr 1fr; margin-top: 8px; }
+.pc-stat-cell { padding: 10px 0; }
+.pc-stat-cell:nth-child(odd) { border-right: 1px solid var(--line2); padding-right: 12px; }
+.pc-stat-cell:nth-child(even) { padding-left: 14px; }
+.pc-stat-l { font-size: 11.5px; color: var(--ink4); }
+.pc-stat-v { font-size: 23px; font-weight: 800; margin-top: 3px; font-family: Georgia, "Times New Roman", serif; }
+.pc-stat-v small { font-size: 12px; font-weight: 400; color: var(--ink3); margin-left: 3px; font-family: inherit; }
+
+/* 领域筛选 chip 网格 */
+.pc-chip-grid { display: none; }
+.pc-chips { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-top: 12px; }
+.pc-chips .chip { margin: 0; padding: 0 8px; height: 32px; display: flex; align-items: center; border-radius: 7px; font-size: 11px; white-space: nowrap; overflow: hidden; }
+
+/* 状态切换 */
+.pc-seg { margin-top: 0 !important; }
+.pc-seg .seg-tab { padding: 8px 0; font-size: 12.5px; }
+.pc-seg .seg-count { font-size: 10.5px; }
+
+/* 首页：标本卡与主指标适配桌面宽度 */
+.pc-page-index .head-line { padding: 2px 2px 0; }
+.pc-page-index .notice { margin-bottom: 12px; padding: 12px 16px; }
+.pc-page-index .notice-text { font-size: 14px; }
+.pc-page-index .notice-kicker { font-size: 11px; margin-bottom: 2px; }
+.pc-page-index .plate { padding: 14px 20px 14px; }
+.pc-page-index .specimen { margin-top: 2px; }
+.pc-page-index .figure { width: 116px; height: 122px; }
+.pc-page-index .motif { width: 112px; height: 118px; }
+.pc-page-index .plate-btn { padding: 10px 10px; font-size: 13px; }
+.pc-page-index .plate-actions { margin-top: 10px; }
+.pc-page-index .trace-block { margin-top: 10px; }
+.pc-page-index .trace-grid { width: 203px; }
+.pc-page-index .trace-cell { width: 29px; height: 22px; }
+.pc-page-index .trace-side-num { font-size: 26px; }
+.pc-page-index .trace-cap { font-size: 10px; margin-top: 6px; }
+.pc-page-index .plate-name { font-size: 22px; }
+.pc-page-index .plate-title-row { margin-top: 10px; }
+.pc-page-index .plate-goal { font-size: 12.5px; margin-top: 4px; }
+.pc-page-index .lead-text { font-size: 11.5px; margin-top: 4px; }
+.pc-page-index .anno-label { font-size: 11px; }
+.pc-page-index .anno-text { font-size: 13px; }
+.pc-page-index .index-head { margin: 14px 3px 8px; }
+.pc-page-index .index-title { font-size: 14px; }
+.pc-page-index .index-add, .pc-page-index .index-all { font-size: 13px; padding: 6px 12px; }
+.pc-row-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 10px; }
+.pc-row-grid-2 { grid-template-columns: repeat(2, 1fr); margin-top: 8px; }
+.pc-row-grid .row { margin-bottom: 0; padding: 8px 10px; border-radius: 8px; }
+.pc-row-grid .row-figure { width: 44px; height: 44px; }
+.pc-row-grid .row-motif { width: 40px; height: 40px; }
+.pc-row-grid .row-body { margin-left: 10px; }
+.pc-row-grid .row-name { font-size: 13px; }
+.pc-row-grid .row-meta, .pc-row-grid .row-guard { font-size: 10.5px; margin-top: 3px; }
+.pc-row-grid .row-head .state-chip { margin-left: 6px; }
+.pc-row-grid .row-arrow { font-size: 18px; }
+.pc-row-grid .row-figure { width: 44px; height: 44px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+.pc-row-grid .row-motif { width: 40px; height: 40px; }
+.pc-row-grid .row-body { flex: 1; margin-left: 10px; min-width: 0; }
+.pc-row-grid .row-head { display: flex; align-items: center; justify-content: space-between; }
+.pc-row-grid .row-name { font-size: 13px; font-weight: 700; color: var(--ink); flex: 1; min-width: 0; }
+.pc-row-grid .row-meta { display: block; font-size: 10.5px; color: var(--ink4); margin-top: 3px; line-height: 1.4; }
+.pc-row-grid .row-guard { display: block; font-size: 10.5px; margin-top: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pc-row-grid .row-arrow { font-size: 18px; color: #B5AC98; margin-left: 4px; flex-shrink: 0; }
+.pc-row-grid .row { display: flex; align-items: center; }
+.pc-row-grid .row-figure { width: 44px; height: 44px; }
+.pc-row-grid .row-figure .row-motif { width: 40px; height: 40px; }
+.pc-row-grid .row .row-body { margin-left: 10px; }
+.pc-row-grid .row .row-head { flex-wrap: nowrap; }
+.pc-row-grid .row-head { justify-content: flex-start; gap: 6px; }
+.pc-row-grid .row-head .row-name { flex: 0 1 auto; }
+.pc-row-grid .row-arrow { display: none; }
+.pc-row-grid .row-head { flex-wrap: nowrap; }
+
+/* 通用：卡片化 sheet / colophon */
+.sa-shell-pc .sheet, .sa-shell-pc .colophon { border-radius: 11px; border-width: 1px; padding: 16px 20px; }
+.sa-shell-pc .sheet-head { margin-bottom: 2px; }
+.sa-shell-pc .sheet-kicker { font-size: 13px; letter-spacing: 4px; }
+.sa-shell-pc .sheet-tag { font-size: 12px; }
+.sa-shell-pc .sheet-note { font-size: 12.5px; margin-top: 8px; }
+.sa-shell-pc .card { border-radius: 11px; border-width: 1px; padding: 16px 20px; margin-top: 0; }
+
+/* 详情页三栏 */
+.pc-cols-3 .sheet-motif { width: 180px; height: 180px; }
+.pc-cols-3 .sheet-figure { padding: 12px 0 6px; }
+.pc-cols-3 .sheet-name { font-size: 24px; }
+.pc-cols-3 .sheet-tags { margin-top: 8px; }
+.pc-cols-3 .param { padding: 9px 0; }
+.pc-cols-3 .param-key { width: 86px; font-size: 11.5px; }
+.pc-cols-3 .param-val { font-size: 13px; }
+.pc-cols-3 .card-label { font-size: 14px; margin-bottom: 12px; }
+.pc-cols-3 .goal-text { font-size: 13px; }
+.pc-cols-3 .trace-num { font-size: 11.5px; }
+.pc-cols-3 .trace-grid { width: 100%; }
+.pc-cols-3 .trace-cell { width: calc(100% / 7); height: 34px; }
+.pc-cols-3 .trace-more { font-size: 12.5px; }
+.pc-cols-3 .goal-item { padding: 9px 0; }
+.pc-cols-3 .goal-item-text { font-size: 13.5px; margin-left: 12px; }
+.pc-cols-3 .checkbox { width: 18px; height: 18px; font-size: 12px; border-width: 1.5px; }
+.pc-cols-3 .practice-row { padding: 8px 0; }
+.pc-cols-3 .practice-date { width: 72px; font-size: 11px; white-space: nowrap; }
+.pc-cols-3 .practice-content { font-size: 13px; }
+.pc-cols-3 .practice-extra { font-size: 11px; }
+.pc-cols-3 .practice-note { font-size: 11.5px; }
+.pc-cols-3 .why-learn { margin-top: 12px; padding: 12px 14px; }
+.pc-cols-3 .why-label { font-size: 11px; }
+.pc-cols-3 .why-text { font-size: 12.5px; }
+.pc-cols-3 .mini-event { padding: 8px 0; }
+.pc-cols-3 .mini-event-text { font-size: 12.5px; }
+.pc-cols-3 .mini-event-date { font-size: 11px; }
+.pc-cols-3 .prereq-chip { font-size: 12px; padding: 6px 12px; }
+
+/* 详情页底部操作栏改为左栏静态按钮组 */
+.sa-shell-pc .action-bar.pc-action-inline {
+  position: static; z-index: auto; display: flex; flex-wrap: wrap; gap: 8px;
+  padding: 0; background: transparent; border-top: none; order: 2;
+}
+.pc-action-inline .act-btn { flex: 1 1 40%; padding: 10px 0; font-size: 13px; border-radius: 7px; }
+.pc-action-inline .act-primary { flex: 1 1 100%; order: -1; }
+.pc-action-inline .act-quiet { flex: 1 1 100%; padding: 6px 0; font-size: 12px; }
+
+/* 练习记录页 */
+.sa-shell-pc .pr-add-bar.pc-inline-bar { position: static; padding: 0; background: transparent; border-top: none; margin-top: 4px; }
+.pc-inline-bar .pr-add-btn { padding: 13px 0; font-size: 14px; border-radius: 8px; }
+.sa-shell-pc .pr-stat-row { margin-top: 14px; }
+.sa-shell-pc .pr-num { font-size: 34px; }
+.sa-shell-pc .pr-cap { font-size: 11.5px; }
+.sa-shell-pc .pr-row { padding: 10px 2px; }
+.sa-shell-pc .pr-motif { width: 40px; height: 40px; }
+.sa-shell-pc .pr-content { font-size: 13.5px; margin-top: 3px; }
+.sa-shell-pc .pr-skill { font-size: 11.5px; }
+.sa-shell-pc .pr-date-label { font-size: 12.5px; }
+.pc-chip-row { margin-top: 14px !important; }
+
+/* 徽章印谱页 */
+.sa-shell-pc .seal-grid.pc-seal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 14px 8px; }
+.sa-shell-pc .pc-seal-grid .seal-item { width: auto; padding: 0 0 10px; }
+.sa-shell-pc .pc-seal-grid .seal-mark { width: 62px; height: 62px; }
+.sa-shell-pc .pc-seal-grid .seal-glyph { font-size: 25px; }
+.sa-shell-pc .pc-seal-grid .seal-name { font-size: 12px; height: auto; margin-top: 8px; min-height: 32px; }
+.sa-shell-pc .pc-seal-grid .seal-meta { font-size: 10px; }
+.sa-shell-pc .seal-num { font-size: 46px; }
+.sa-shell-pc .seal-stat { width: 170px; }
+.sa-shell-pc .seal-side-l { font-size: 11.5px; }
+.sa-shell-pc .seal-side-v { font-size: 15px; margin-bottom: 8px; }
+.sa-shell-pc .section-note { font-size: 12px; margin: 14px 4px 12px; }
+.sa-shell-pc .seg-bar { margin-top: 14px; }
+.sa-shell-pc .seg-tab { padding: 8px 0; font-size: 13px; }
+
+/* 我的页 */
+.pc-side-block { margin-top: 0; background: var(--paper); border: 1px solid var(--line); border-radius: 11px; padding: 14px 18px; }
+.pc-side-block .block-title { font-size: 13px; letter-spacing: 4px; margin: 0 0 6px; }
+.pc-side-block .table { border-top: none; }
+.pc-side-block .t-row { padding: 8px 0; }
+.pc-side-block .t-key, .pc-side-block .t-val { font-size: 13px; }
+.pc-side-block .data-note { font-size: 11px; margin: 8px 0 0; }
+.pc-side-block .colophon-foot { margin-top: 8px; padding: 0; font-size: 11px; }
+.sa-shell-pc .colophon { padding: 16px 20px 14px; }
+.sa-shell-pc .avatar { width: 54px; height: 54px; font-size: 24px; border-radius: 8px; }
+.sa-shell-pc .sign-name { font-size: 20px; }
+.sa-shell-pc .sign-title { font-size: 12px; margin-top: 4px; }
+.sa-shell-pc .sign-edit { font-size: 12px; padding: 5px 10px; }
+.sa-shell-pc .imp-key { font-size: 12.5px; }
+.sa-shell-pc .imp-val { font-size: 13.5px; }
+.sa-shell-pc .imp-more { font-size: 11.5px; }
+.sa-shell-pc .exp-track { height: 6px; margin-top: 10px; }
+.sa-shell-pc .block { margin-top: 0; }
+.sa-shell-pc .pc-col-main .block-title { font-size: 13px; letter-spacing: 4px; margin: 0 2px 4px; }
+.sa-shell-pc .head-stat { padding: 14px 18px; border-radius: 10px; }
+.sa-shell-pc .hs-num { font-size: 38px; }
+.sa-shell-pc .hs-of { font-size: 16px; }
+.sa-shell-pc .hs-cap { font-size: 13px; }
+.sa-shell-pc .hs-sub { font-size: 12px; margin-top: 6px; }
+.sa-shell-pc .dist-row { padding: 6px 2px; }
+.sa-shell-pc .dist-name { width: 86px; font-size: 12.5px; }
+.sa-shell-pc .dist-bar { height: 7px; margin: 0 12px; }
+.sa-shell-pc .dist-num { width: 44px; font-size: 11.5px; }
+.sa-shell-pc .dist-note { font-size: 11px; margin-top: 8px; }
+.sa-shell-pc .theme-cell { padding: 12px 14px; }
+.sa-shell-pc .theme-swatch { width: 22px; height: 22px; margin-bottom: 8px; }
+.sa-shell-pc .theme-name { font-size: 13px; }
+.sa-shell-pc .theme-note { font-size: 11px; }
+
+/* 计划 / 时间线 / 目录 / 表单 在 PC 的尺寸收敛 */
+.sa-shell-pc .ledger-num { font-size: 30px; }
+.sa-shell-pc .ledger-cap { font-size: 12px; }
+.sa-shell-pc .line { padding: 14px 4px; }
+.sa-shell-pc .line-title { font-size: 15px; }
+.sa-shell-pc .line-meta { font-size: 11.5px; }
+.sa-shell-pc .line-check { width: 22px; height: 22px; font-size: 13px; border-width: 2px; }
+.sa-shell-pc .line-del { font-size: 12px; padding: 8px 4px 8px 14px; }
+.sa-shell-pc .group-title { font-size: 13px; }
+.sa-shell-pc .group-add { font-size: 13px; padding: 5px 12px; }
+.sa-shell-pc .log-text { font-size: 13.5px; }
+.sa-shell-pc .log-context { font-size: 11px; }
+.sa-shell-pc .log-mark { min-width: 44px; padding: 3px 8px; }
+.sa-shell-pc .log-mark-txt { font-size: 11px; }
+.sa-shell-pc .log-time { font-size: 11.5px; }
+.sa-shell-pc .log-item { padding: 12px 0; }
+.sa-shell-pc .catalog-title { font-size: 22px; }
+.sa-shell-pc .catalog-count { font-size: 12px; }
+.sa-shell-pc .group-name { font-size: 14px; }
+.sa-shell-pc .row-arrow { font-size: 20px; }
+.sa-shell-pc .form-card { border-radius: 11px; border-width: 1px; padding: 6px 22px 22px; }
+.sa-shell-pc .field-label { font-size: 13px; margin-bottom: 8px; }
+.sa-shell-pc .field-note { font-size: 12px; }
+.sa-shell-pc .save-bar { position: sticky; bottom: 0; z-index: 20; padding: 12px 0 14px; background: linear-gradient(transparent, var(--ground) 30%); }
+.sa-shell-pc .save-btn { height: 46px; line-height: 46px; font-size: 15px; }
+.sa-shell-pc .field-input { height: 44px; font-size: 14px; }
+.sa-shell-pc .field-area { height: 110px; font-size: 13px; }
+.sa-shell-pc .field-box { border-radius: 8px; }
+.sa-shell-pc .tpl-cell { width: 48.5%; padding: 10px 12px; }
+.sa-shell-pc .tpl-name { font-size: 13px; }
+.sa-shell-pc .tpl-hint { font-size: 11px; min-height: 34px; }
+.sa-shell-pc .tpl-count { font-size: 10.5px; }
+.sa-shell-pc .level-chip { height: 40px; line-height: 40px; font-size: 13px; }
+.sa-shell-pc .motif-cell { width: 64px; padding: 6px 0; }
+.sa-shell-pc .motif-thumb { width: 34px; height: 34px; }
+.sa-shell-pc .motif-name { font-size: 10px; }
+.sa-shell-pc .goal-box { height: 42px; }
+.sa-shell-pc .goal-input { height: 40px; font-size: 13px; }
+.sa-shell-pc .prereq-cell { height: 36px; font-size: 12.5px; }
+
+/* 通用 PC 调整：底部留白不再需要（桌面滚动条不受 tabBar 遮挡） */
+.sa-shell-pc .bottom-space { display: none; }
+.sa-shell-pc .mask { align-items: center; justify-content: center; }
+.sa-shell-pc .sheet-panel {
+  width: 520px; max-width: calc(100vw - 64px); border-radius: 14px;
+  border: 1px solid var(--line); padding: 22px 26px 24px;
+  max-height: 86vh; overflow-y: auto;
+  box-shadow: 0 18px 50px rgba(38, 36, 31, .22);
+}
+.sa-shell-pc .sheet-grip { display: none; }

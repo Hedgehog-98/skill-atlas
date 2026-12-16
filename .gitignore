@@ -39,3 +39,12 @@ coverage/
 
 # 美图设计室 CLI 的交付缓存（本地状态）
 .designkit-history-delivery/
+
+# 网页版构建中间产物（AST 生成目录，每次 build 重建）
+apps/web/.gen/
+apps/web/.shots/
+apps/web/.shots*/
+
+# 网页版的 build 脚本与 dist 部署产物需要入库（上面的 build/ dist/ 规则对它们豁免）
+!apps/web/build/
+!apps/web/dist/

@@ -329,7 +329,8 @@ pages.forEach(function (page) {
 // 时间线页写同一个类名，样式是空的——不报错，只是"点了没反应的样子"。
 // 这里只查一组已知跨页的公共类，不做全量推断（全量会误报动态类）。
 var SHARED_CLASSES = ['empty-card', 'empty-title', 'empty-desc', 'empty-hint', 'empty-seed', 'empty-illu',
-  'sheet-panel', 'sheet-btn', 'sheet-actions', 'field-box', 'field-input', 'state-chip'];
+  'sheet-panel', 'sheet-btn', 'sheet-actions', 'field-box', 'field-input', 'state-chip',
+  'row', 'row-figure', 'row-motif', 'row-body', 'row-head', 'row-name', 'row-meta', 'row-guard', 'row-arrow'];
 var appCss = stripComments(read('app.wxss'));
 var appDefined = {};
 appCss.replace(/\.([a-zA-Z][\w-]*)/g, function (_, c) { appDefined[c] = 1; });
@@ -392,6 +393,23 @@ pages.forEach(function (page) {
   }
   if (!found) ok();
 });
+
+// ── 19. 纯逻辑真源与小程序副本一致（packages/core ↔ utils）──────────
+// 小程序运行时不能跨出 miniprogramRoot，所以 utils 下保留同名副本；
+// 真源在 packages/core，由 scripts/sync-core.js 单向复制。手改副本必须被拦。
+(function () {
+  var coreDir = path.join(ROOT, '..', '..', 'packages', 'core');
+  var files = ['rules.js', 'atlas-view.js', 'concepts.js', 'templates.js', 'theme.js'];
+  files.forEach(function (f) {
+    var corePath = path.join(coreDir, f);
+    var utilPath = path.join(ROOT, 'utils', f);
+    if (!fs.existsSync(corePath)) { fail('19-core', 'packages/core/' + f, '缺少真源文件'); return; }
+    var a = fs.readFileSync(corePath, 'utf8');
+    var b = fs.readFileSync(utilPath, 'utf8');
+    if (a !== b) fail('19-core', 'utils/' + f, '与 packages/core/' + f + ' 不一致，运行 node scripts/sync-core.js');
+    ok();
+  });
+})();
 
 // ── 输出 ───────────────────────────────────────────────────────
 if (problems.length === 0) {

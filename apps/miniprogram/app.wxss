@@ -76,6 +76,35 @@ button { border-radius: 16rpx; }
    放页面 wxss 里另一页引用时样式是空的——WXSS 是页面作用域，不是全局注入。 */
 .empty-seed { margin-top: 22rpx; font-size: 24rpx; color: var(--accent-deep); text-decoration: underline; }
 
+/* 目录行：图谱页与技能目录页共用（同一套行样式，两页都渲染 .row） */
+.row {
+  display: flex; align-items: center;
+  background: #FCFAF5; border: 2rpx solid #DCD5C4; border-radius: 10rpx;
+  padding: 20rpx 20rpx; margin-bottom: 14rpx;
+}
+.row-figure {
+  width: 96rpx; height: 96rpx; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+}
+.view-status-locked .row-motif { opacity: 0.4; }
+.row-motif { width: 88rpx; height: 88rpx; }
+.row-body { flex: 1; margin-left: 20rpx; min-width: 0; }
+.row-head { display: flex; align-items: center; justify-content: space-between; }
+/* chip 与箭头之间原来只剩 4px，视觉上像贴在一起。
+   chip 统一 min-width 后右边缘虽对齐了，但和箭头需要一个明确的呼吸间距。 */
+.row-head .state-chip { margin-left: 16rpx; }
+.row-name { font-size: 30rpx; font-weight: 700; color: #26241F; flex: 1; min-width: 0; }
+/* 元信息：领域 · 等级 · 练过几次。原来这里是 14 个小方点（strip），
+   在 12rpx 尺寸下既读不出"哪几天练了"，又和上方 49 格痕迹重复一套语言。
+   设计稿改成一句话，回答用户真会问的三个问题。 */
+.row-meta { display: block; font-size: 22rpx; color: #6B6558; margin-top: 8rpx; line-height: 1.4; }
+.row-guard { display: block; font-size: 22rpx; margin-top: 6rpx; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.guard-done { color: var(--accent-deep); }
+.guard-active { color: #4A5D3A; }
+.guard-locked { color: #5F594D; }
+.row-arrow { font-size: 34rpx; color: #B5AC98; margin-left: 4rpx; flex-shrink: 0; }
+
+
 /* 底部留白：tabBar 会吃约 100rpx，留 130rpx 保证最后一行能滚出来 */
 .bottom-space { height: 130rpx; }
 

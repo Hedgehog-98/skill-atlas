@@ -1,0 +1,5850 @@
+(() => {
+  var __getOwnPropNames = Object.getOwnPropertyNames;
+  var __commonJS = (cb, mod) => function __require() {
+    try {
+      return mod || (0, cb[__getOwnPropNames(cb)[0]])((mod = { exports: {} }).exports, mod), mod.exports;
+    } catch (e) {
+      throw mod = 0, e;
+    }
+  };
+
+  // src/registry.js
+  var require_registry = __commonJS({
+    "src/registry.js"(exports, module) {
+      var defs = {};
+      var currentId = null;
+      function begin(id) {
+        currentId = id;
+      }
+      function Page2(cfg) {
+        if (!currentId) return;
+        defs[currentId] = cfg;
+      }
+      function App(cfg) {
+        window.__appConfig = cfg;
+        if (typeof cfg.onLaunch === "function") cfg.onLaunch.call(cfg);
+      }
+      if (typeof window !== "undefined") {
+        window.Page = Page2;
+        window.App = App;
+        window.Component = function() {
+        };
+      }
+      module.exports = { begin, Page: Page2, App, get: (id) => defs[id], all: defs };
+    }
+  });
+
+  // src/router.js
+  var require_router = __commonJS({
+    "src/router.js"(exports, module) {
+      var hooks = { push: () => {
+      }, switchTab: () => {
+      } };
+      function bind(h) {
+        hooks = h;
+      }
+      function push(url) {
+        hooks.push(url);
+      }
+      function switchTab(url) {
+        hooks.switchTab(url);
+      }
+      module.exports = { bind, push, switchTab };
+    }
+  });
+
+  // src/pc-layout.js
+  var require_pc_layout = __commonJS({
+    "src/pc-layout.js"(exports, module) {
+      var router = require_router();
+      function el(tag, cls, html) {
+        const n = document.createElement(tag);
+        if (cls) n.className = cls;
+        if (html !== void 0) n.innerHTML = html;
+        return n;
+      }
+      function card(title, tag, bodyHtml) {
+        return el(
+          "div",
+          "pc-card",
+          '<div class="pc-card-kicker">' + title + (tag ? '<span class="pc-card-tag">' + tag + "</span>" : "") + "</div>" + (bodyHtml || "")
+        );
+      }
+      function arrangeIndex(root, inst) {
+        const kids = Array.from(root.children);
+        const cols = el("div", "pc-cols");
+        const main = el("div", "pc-col-main");
+        const side = el("div", "pc-col-side");
+        const pick = (sel) => Array.from(root.querySelectorAll(":scope > " + sel));
+        const headLine = pick(".head-line")[0];
+        const notice = pick(".notice")[0];
+        const plate = pick(".plate")[0];
+        const chipRow = pick(".chip-row")[0];
+        const segBar = pick(".seg-bar")[0];
+        const indexHead = pick(".index-head")[0];
+        const listWrap = kids.filter((k) => k.className === "wx-view" && k.querySelector && k.querySelector(".row"));
+        const emptyCard = pick(".empty-card")[0];
+        const dirGrid = el("div", "pc-row-grid");
+        const rows = Array.from(root.querySelectorAll(".row"));
+        rows.forEach((r) => dirGrid.appendChild(r));
+        [headLine, notice, plate, indexHead, dirGrid, emptyCard].forEach((n) => {
+          if (n) main.appendChild(n);
+        });
+        if (indexHead && dirGrid) indexHead.after(dirGrid);
+        const d = inst && inst.data || {};
+        const st = d.stats || {};
+        const statsCard = card(
+          "\u5FEB\u901F\u7EDF\u8BA1",
+          "",
+          '<div class="pc-stat2"><div class="pc-stat-cell"><div class="pc-stat-l">\u6280\u80FD\u603B\u6570</div><div class="pc-stat-v">' + (st.totalSkills || 0) + '</div></div><div class="pc-stat-cell"><div class="pc-stat-l">\u5DF2\u70B9\u4EAE</div><div class="pc-stat-v">' + (st.doneSkills || 0) + '</div></div><div class="pc-stat-cell"><div class="pc-stat-l">\u7D2F\u8BA1\u7EC3\u4E60</div><div class="pc-stat-v">' + (st.totalCheckins || 0) + '<small>\u6B21</small></div></div><div class="pc-stat-cell"><div class="pc-stat-l">\u6D3B\u8DC3\u5468\u6570</div><div class="pc-stat-v">' + (st.activeWeeks || 0) + "<small>\u5468</small></div></div></div>"
+        );
+        if (chipRow) {
+          chipRow.classList.add("pc-chip-grid");
+          side.appendChild(card("\u9886\u57DF\u7B5B\u9009", "", ""));
+          const wrap = side.lastChild;
+          const grid = el("div", "pc-chips");
+          while (chipRow.firstChild) grid.appendChild(chipRow.firstChild);
+          wrap.appendChild(grid);
+        }
+        if (segBar) {
+          segBar.classList.add("pc-seg");
+          const wrap = card("\u72B6\u6001", "", "");
+          wrap.appendChild(segBar);
+          side.appendChild(wrap);
+        }
+        side.appendChild(statsCard);
+        cols.appendChild(main);
+        cols.appendChild(side);
+        root.appendChild(cols);
+      }
+      function arrangeSkillDetail(root, inst, shell) {
+        const kids = Array.from(root.children);
+        const cols = el("div", "pc-cols pc-cols-3");
+        const left = el("div", "pc-col-left");
+        const main = el("div", "pc-col-main");
+        const right = el("div", "pc-col-right");
+        const sheet = kids.find((k) => k.classList.contains("sheet"));
+        const cards = kids.filter((k) => k.classList.contains("card"));
+        const [goalCard, traceCard, goalListCard, prereqCard, recentCard] = cards;
+        if (sheet) left.appendChild(sheet);
+        if (goalCard) main.appendChild(goalCard);
+        if (traceCard) main.appendChild(traceCard);
+        [goalListCard, prereqCard, recentCard].forEach((c) => {
+          if (c) right.appendChild(c);
+        });
+        const actionBar = shell.querySelector(".action-bar");
+        if (actionBar) {
+          actionBar.classList.add("pc-action-inline");
+          left.appendChild(actionBar);
+        }
+        cols.appendChild(left);
+        cols.appendChild(main);
+        cols.appendChild(right);
+        root.appendChild(cols);
+      }
+      function arrangePractice(root, inst, shell) {
+        const kids = Array.from(root.children);
+        const cols = el("div", "pc-cols");
+        const main = el("div", "pc-col-main");
+        const side = el("div", "pc-col-side");
+        const sheet = kids.find((k) => k.classList.contains("sheet"));
+        const chipRow = kids.find((k) => k.classList.contains("chip-row"));
+        const log = kids.find((k) => k.classList.contains("pr-log"));
+        const empties = kids.filter((k) => k.classList.contains("empty-card"));
+        [sheet, chipRow, log].forEach((n) => {
+          if (n) main.appendChild(n);
+        });
+        empties.forEach((n) => main.appendChild(n));
+        if (chipRow) chipRow.classList.add("pc-chip-row");
+        const d = inst && inst.data || {};
+        const sm = d.summary || {};
+        side.appendChild(card(
+          "\u6982\u89C8",
+          "",
+          '<div class="pc-kv"><span>\u7EC3\u4E60\u6B21\u6570</span><b>' + (sm.count || 0) + ' \u6B21</b></div><div class="pc-kv"><span>\u6709\u7EC3\u4E60\u7684\u5929\u6570</span><b>' + (sm.days || 0) + ' \u5929</b></div><div class="pc-kv"><span>\u7D2F\u8BA1\u65F6\u957F</span><b>' + (sm.minutes > 0 ? sm.minutes + " \u5206\u949F" : "\u672A\u8BA1\u65F6") + '</b></div><div class="pc-kv"><span>\u6700\u8FD1\u4E00\u6B21</span><b>' + (sm.lastDate || "\u2014") + "</b></div>"
+        ));
+        const addBar = shell.querySelector(".pr-add-bar");
+        if (addBar) {
+          addBar.classList.add("pc-inline-bar");
+          side.appendChild(addBar);
+        }
+        cols.appendChild(main);
+        cols.appendChild(side);
+        root.appendChild(cols);
+      }
+      function arrangeBadges(root, inst) {
+        const kids = Array.from(root.children);
+        const cols = el("div", "pc-cols");
+        const main = el("div", "pc-col-main");
+        const side = el("div", "pc-col-side");
+        const sheet = kids.find((k) => k.classList.contains("sheet"));
+        const seg = kids.find((k) => k.classList.contains("seg-bar"));
+        const rest = kids.filter((k) => k !== sheet && k !== seg && !k.classList.contains("bottom-space"));
+        [sheet, seg].forEach((n) => {
+          if (n) main.appendChild(n);
+        });
+        rest.forEach((n) => main.appendChild(n));
+        if (seg) seg.classList.add("pc-seg");
+        const grids = main.querySelectorAll(".seal-grid");
+        grids.forEach((g) => g.classList.add("pc-seal-grid"));
+        side.appendChild(card(
+          "\u843D\u5370\u89C4\u5219",
+          "",
+          '<div class="pc-side-text">\u5370\u9762\u4E00\u4E2A\u5B57\uFF1A\u4E2D\u6587\u53D6\u9996\u5B57\u3001\u62C9\u4E01\u53D6\u9996\u5B57\u6BCD\uFF0C\u649E\u5B57\u9000\u4E24\u5B57\u3002<br>\u672A\u70B9\u4EAE\u53EA\u7559\u865A\u7EBF\u7A7A\u5370\uFF0C\u4E0D\u653E\u7070\u6389\u7684\u56FE\u6807\u3002<br>\u6210\u5C31\u5370\u7684\u300C\u7A00\u6709\u5EA6\u300D\u4E0E\u300C\u5370\u7C7B\u522B\u300D\u5206\u5F00\u6807\u6CE8\uFF0C\u4E0D\u5408\u5E76\u6210\u4E00\u4E2A\u6807\u7B7E\u3002</div>'
+        ));
+        const links = card(
+          "\u4E0B\u4E00\u6B65",
+          "",
+          '<div class="pc-link-row" data-go="/pages/index/index"><span>\u70B9\u4EAE\u4E0B\u4E00\u9879\u6280\u80FD</span><span class="pc-ar">\u203A</span></div><div class="pc-link-row" data-go="/pages/practice/practice"><span>\u5B8C\u6574\u7EC3\u4E60\u8BB0\u5F55</span><span class="pc-ar">\u203A</span></div><div class="pc-link-row" data-go="/pages/timeline/timeline"><span>\u6210\u957F\u6D41\u6C34</span><span class="pc-ar">\u203A</span></div>'
+        );
+        links.querySelectorAll(".pc-link-row").forEach((r) => {
+          r.onclick = () => {
+            const url = r.getAttribute("data-go");
+            if (url === "/pages/index/index" || url === "/pages/timeline/timeline") router.switchTab(url);
+            else router.push(url);
+          };
+        });
+        side.appendChild(links);
+        cols.appendChild(main);
+        cols.appendChild(side);
+        root.appendChild(cols);
+      }
+      function arrangeProfile(root, inst) {
+        const kids = Array.from(root.children);
+        const cols = el("div", "pc-cols");
+        const main = el("div", "pc-col-main");
+        const side = el("div", "pc-col-side");
+        const blocks = kids.filter((k) => k.classList.contains("block"));
+        const colophon = kids.find((k) => k.classList.contains("colophon"));
+        const foot = kids.find((k) => k.classList.contains("colophon-foot"));
+        if (colophon) main.appendChild(colophon);
+        blocks.forEach((b) => {
+          const t = b.querySelector(".block-title");
+          const name = t ? t.textContent.trim() : "";
+          if (name === "\u5176\u4ED6" || name === "\u5916\u89C2" || name === "\u53BB\u522B\u5904\u770B" || name === "\u6570\u636E") side.appendChild(b);
+          else main.appendChild(b);
+        });
+        if (foot) side.appendChild(foot);
+        Array.from(side.children).forEach((c) => c.classList.add("pc-side-block"));
+        cols.appendChild(main);
+        cols.appendChild(side);
+        root.appendChild(cols);
+      }
+      function arrangeSimple(root, inst, id) {
+        const kids = Array.from(root.children);
+        const cols = el("div", "pc-cols pc-cols-wide");
+        const main = el("div", "pc-col-main");
+        const side = el("div", "pc-col-side");
+        kids.forEach((k) => {
+          if (!k.classList.contains("bottom-space")) main.appendChild(k);
+        });
+        const d = inst && inst.data || {};
+        if (id === "plan") {
+          side.appendChild(card(
+            "\u8FD9\u4E00\u9875\u600E\u4E48\u7528",
+            "",
+            '<div class="pc-side-text">\u5199\u6E05\u695A\u300C\u505A\u4EC0\u4E48\u300D\uFF0C\u6BD4\u5199\u300C\u8981\u52AA\u529B\u300D\u6709\u7528\u3002<br>\u505A\u5B8C\u52FE\u6389\uFF0C\u987A\u624B\u8BB0\u4E00\u7B14\u7EC3\u4E60\uFF0C\u75D5\u8FF9\u624D\u4F1A\u7559\u4E0B\u3002<br>\u505A\u4E0D\u5B8C\u53EF\u4EE5\u987A\u5EF6\uFF0C\u4E0D\u5FC5\u5220\u6389\u91CD\u5199\u3002</div>'
+          ));
+        } else if (id === "timeline") {
+          const tabs = (d.filterTabs || []).map((t) => '<div class="pc-kv"><span>' + t.name + "</span><b>" + t.count + " \u6761</b></div>").join("");
+          side.appendChild(card("\u8BB0\u5F55\u6784\u6210", d.totalEvents ? d.totalEvents + " \u6761" : "", tabs));
+        } else if (id === "catalog") {
+          const secs = (d.sections || []).map((s) => '<div class="pc-kv"><span><i class="pc-dot" style="background:' + s.color + '"></i>' + s.name + "</span><b>" + s.items.length + "</b></div>").join("");
+          side.appendChild(card("\u5206\u7EC4", (d.totalCount || 0) + " \u9879", secs));
+          const sections = Array.from(main.querySelectorAll(".group"));
+          sections.forEach((s) => {
+            const rows = Array.from(s.querySelectorAll(".row"));
+            if (rows.length) {
+              const grid = el("div", "pc-row-grid pc-row-grid-2");
+              rows.forEach((r) => grid.appendChild(r));
+              s.appendChild(grid);
+            }
+          });
+        } else if (id === "skill-form") {
+          side.appendChild(card(
+            "\u586B\u5199\u5EFA\u8BAE",
+            "",
+            '<div class="pc-side-text">\u540D\u79F0\u5199\u5177\u4F53\u52A8\u4F5C\u6216\u5BF9\u8C61\uFF0C\u81EA\u52A8\u5668\u5177\u624D\u731C\u5F97\u51C6\u3002<br>\u5B50\u76EE\u6807\u6BCF\u6761\u90FD\u8981\u80FD\u5F53\u573A\u5224\u65AD\u300C\u505A\u5230\u4E86 / \u6CA1\u505A\u5230\u300D\u3002<br>\u6700\u540E\u4E00\u6761\u5EFA\u8BAE\u662F\u80FD\u62FF\u7ED9\u522B\u4EBA\u770B\u7684\u6210\u54C1\u6216\u8868\u73B0\u3002</div>'
+          ));
+        }
+        cols.appendChild(main);
+        cols.appendChild(side);
+        root.appendChild(cols);
+      }
+      function arrange(page, metaItem, inst, shell) {
+        const root = page.querySelector(".page");
+        if (!root) return;
+        root.classList.add("pc-arranged", "pc-page-" + metaItem.id);
+        const id = metaItem.id;
+        if (id === "index") arrangeIndex(root, inst);
+        else if (id === "skill-detail") arrangeSkillDetail(root, inst, shell);
+        else if (id === "practice") arrangePractice(root, inst, shell);
+        else if (id === "badges") arrangeBadges(root, inst);
+        else if (id === "profile") arrangeProfile(root, inst);
+        else arrangeSimple(root, inst, id);
+      }
+      module.exports = { arrange };
+    }
+  });
+
+  // src/runtime.js
+  var require_runtime = __commonJS({
+    "src/runtime.js"(exports, module) {
+      var registry = require_registry();
+      var router = require_router();
+      var pcLayout = require_pc_layout();
+      var IS_PC = () => window.innerWidth >= 1080;
+      function relAsset(src) {
+        const s = String(src || "");
+        return s.replace(/^\/(assets|img)\//, "$1/");
+      }
+      var STORAGE_PREFIX = "skill-atlas:";
+      var mirrorMem = {};
+      function lsGet(key) {
+        try {
+          const v = window.localStorage.getItem(STORAGE_PREFIX + key);
+          if (v === null) return "";
+          return JSON.parse(v);
+        } catch (e) {
+          return "";
+        }
+      }
+      function lsSet(key, val) {
+        try {
+          window.localStorage.setItem(STORAGE_PREFIX + key, JSON.stringify(val));
+        } catch (e) {
+        }
+      }
+      var wxShim = {
+        env: { USER_DATA_PATH: "mem://" },
+        getStorageSync(key) {
+          return lsGet(key);
+        },
+        setStorageSync(key, val) {
+          lsSet(key, val);
+        },
+        getFileSystemManager() {
+          return {
+            writeFileSync(p, data) {
+              mirrorMem[p] = data;
+            },
+            readFileSync(p) {
+              if (!(p in mirrorMem)) throw new Error("ENOENT");
+              return mirrorMem[p];
+            },
+            accessSync(p) {
+              if (!(p in mirrorMem)) throw new Error("ENOENT");
+            }
+          };
+        },
+        navigateTo(o) {
+          push(o.url);
+        },
+        switchTab(o) {
+          switchTab(o.url);
+        },
+        navigateBack() {
+          backFn();
+        },
+        showToast(o) {
+          toast(o.title || "");
+        },
+        showModal(o) {
+          modal(o);
+        },
+        setNavigationBarTitle(o) {
+          if (o && o.title) {
+            const t = document.querySelector(".pc-crumb-last");
+            if (t) t.textContent = o.title;
+            document.title = o.title + " \xB7 \u6280\u80FD\u56FE\u8C31";
+          }
+        },
+        setClipboardData(o) {
+          const done = () => {
+            if (typeof o.success === "function") o.success({});
+          };
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(o.data).then(done).catch(() => {
+              fallbackCopy(o.data);
+              done();
+            });
+          } else {
+            fallbackCopy(o.data);
+            done();
+          }
+        },
+        setTabBarStyle() {
+        },
+        setTabBarItem() {
+        },
+        setTabBarBadge() {
+        }
+      };
+      window.wx = wxShim;
+      function fallbackCopy(text) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+        } catch (e) {
+        }
+        ta.remove();
+      }
+      var toastTimer = null;
+      function toast(title) {
+        let el = document.getElementById("sa-toast");
+        if (!el) {
+          el = document.createElement("div");
+          el.id = "sa-toast";
+          document.body.appendChild(el);
+        }
+        el.textContent = title;
+        el.className = "sa-toast show";
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          el.className = "sa-toast";
+        }, 1800);
+      }
+      var modalCurrent = null;
+      function closeModal() {
+        if (modalCurrent) {
+          modalCurrent.remove();
+          modalCurrent = null;
+        }
+      }
+      function modal(o) {
+        closeModal();
+        const mask = document.createElement("div");
+        mask.className = "sa-modal-mask";
+        const box = document.createElement("div");
+        box.className = "sa-modal-box";
+        const h = document.createElement("div");
+        h.className = "sa-modal-title";
+        h.textContent = o.title || "";
+        const c = document.createElement("div");
+        c.className = "sa-modal-content";
+        c.textContent = o.content || "";
+        box.appendChild(h);
+        box.appendChild(c);
+        const acts = document.createElement("div");
+        acts.className = "sa-modal-actions";
+        if (o.showCancel !== false) {
+          const cancel = document.createElement("div");
+          cancel.className = "sa-modal-btn sa-modal-cancel";
+          cancel.textContent = o.cancelText || "\u53D6\u6D88";
+          cancel.onclick = () => {
+            closeModal();
+            if (o.success) o.success({ cancel: true, confirm: false });
+          };
+          acts.appendChild(cancel);
+        }
+        const ok = document.createElement("div");
+        ok.className = "sa-modal-btn sa-modal-ok";
+        ok.style.color = o.confirmColor || "var(--accent)";
+        ok.textContent = o.confirmText || "\u786E\u5B9A";
+        ok.onclick = () => {
+          closeModal();
+          if (o.success) o.success({ confirm: true, cancel: false });
+        };
+        acts.appendChild(ok);
+        box.appendChild(acts);
+        mask.appendChild(box);
+        mask.addEventListener("click", (e) => {
+          if (e.target === mask) {
+            closeModal();
+            if (o.fail) o.fail();
+          }
+        });
+        document.body.appendChild(mask);
+        modalCurrent = mask;
+      }
+      var pageStack = [];
+      window.getCurrentPages = () => pageStack.map((p) => p.page);
+      function setPath(obj, keyPath, value) {
+        const parts = keyPath.replace(/\[(\d+)\]/g, ".$1").split(".");
+        let cur = obj;
+        for (let i = 0; i < parts.length - 1; i++) {
+          if (cur[parts[i]] == null) cur[parts[i]] = {};
+          cur = cur[parts[i]];
+        }
+        cur[parts[parts.length - 1]] = value;
+      }
+      var current = null;
+      var currentMeta = null;
+      function makeInstance(def, options) {
+        const inst = {
+          data: JSON.parse(JSON.stringify(def.data || {})),
+          _def: def,
+          _dirty: false,
+          setData(patch, cb) {
+            for (const k in patch) if (Object.prototype.hasOwnProperty.call(patch, k)) {
+              if (k.indexOf(".") >= 0 || k.indexOf("[") >= 0) setPath(inst.data, k, patch[k]);
+              else inst.data[k] = patch[k];
+            }
+            inst._dirty = true;
+            if (inst === current) scheduleRender();
+            if (typeof cb === "function") {
+              const f = cb.bind(inst);
+              if (inst === current) Promise.resolve().then(() => {
+                if (inst === current) f();
+              });
+              else f();
+            }
+          }
+        };
+        for (const k in def) if (typeof def[k] === "function") inst[k] = def[k].bind(inst);
+        return inst;
+      }
+      var renderQueued = false;
+      function scheduleRender() {
+        if (renderQueued) return;
+        renderQueued = true;
+        Promise.resolve().then(() => {
+          renderQueued = false;
+          if (current) render();
+        });
+      }
+      function evalExpr(expr, scope) {
+        try {
+          const fn = new Function("__scope", "with (__scope) { return (" + expr + "); }");
+          return fn(scope);
+        } catch (e) {
+          return void 0;
+        }
+      }
+      function interpolate(str, scope) {
+        if (typeof str !== "string" || str.indexOf("{{") < 0) return str;
+        const t = str.trim();
+        if (t.indexOf("{{") === 0 && t.lastIndexOf("}}") === t.length - 2) {
+          const m = /^\{\{([\s\S]*?)\}\}$/.exec(t);
+          if (m && m[1].indexOf("}}") < 0) return evalExpr(m[1], scope);
+        }
+        return str.replace(/\{\{([\s\S]*?)\}\}/g, (_, e) => {
+          const v = evalExpr(e, scope);
+          return v == null ? "" : String(v);
+        });
+      }
+      function attrValue(node, name, scope) {
+        const raw = node.attrs[name];
+        if (raw === void 0) return void 0;
+        if (raw === true) return true;
+        return interpolate(raw, scope);
+      }
+      function makeEl(tag) {
+        if (tag === "text") return document.createElement("span");
+        if (tag === "image") return document.createElement("img");
+        if (tag === "input") return document.createElement("input");
+        if (tag === "textarea") return document.createElement("textarea");
+        if (tag === "scroll-view") return document.createElement("div");
+        if (tag === "picker") return document.createElement("div");
+        if (tag === "block") return document.createDocumentFragment();
+        return document.createElement("div");
+      }
+      var EVENT_MAP = { tap: "click", input: "input", change: "change", focus: "focus", blur: "blur", confirm: "keydown" };
+      function readDataset(node, scope) {
+        const dataset = {};
+        for (const dk in node.attrs) {
+          if (dk.indexOf("data-") === 0) {
+            const name = dk.slice(5).replace(/-([a-z])/g, (_, c) => c.toUpperCase());
+            dataset[name] = interpolate(node.attrs[dk], scope);
+          }
+        }
+        return dataset;
+      }
+      function bindEvents(node, el, scope, inst) {
+        const attrs = node.attrs;
+        for (const key in attrs) {
+          const m = /^(bind|catch)([a-z]+)$/.exec(key);
+          if (!m) continue;
+          const isCatch = m[1] === "catch";
+          const evName = m[2];
+          const handlerName = attrs[key];
+          if (!handlerName || typeof inst[handlerName] !== "function") continue;
+          const domEv = EVENT_MAP[evName] || evName;
+          el.addEventListener(domEv, (ev) => {
+            if (isCatch) ev.stopPropagation();
+            if (evName === "confirm" && ev.key !== "Enter") return;
+            const dataset = readDataset(node, scope);
+            let detail = {};
+            if (evName === "input" || evName === "change" || evName === "confirm") detail = { value: ev.target.value };
+            if (evName === "focus" || evName === "blur") {
+              if (restoringFocus) return;
+              if (evName === "blur" && el.isConnected === false) return;
+            }
+            const e = { currentTarget: { dataset }, target: { dataset }, detail, type: evName };
+            const res = inst[handlerName](e);
+            if (res === false && ev.preventDefault) ev.preventDefault();
+          });
+        }
+      }
+      function applyHover(node, el, scope) {
+        const hc = node.attrs["hover-class"];
+        if (!hc) return;
+        const cls = String(interpolate(hc, scope) || "");
+        if (!cls) return;
+        const down = () => el.classList.add(cls);
+        const up = () => el.classList.remove(cls);
+        el.addEventListener("pointerdown", down);
+        el.addEventListener("pointerup", up);
+        el.addEventListener("pointerleave", up);
+        el.addEventListener("pointercancel", up);
+      }
+      function renderChildren(children, scope, inst, keyPrefix) {
+        const frag = document.createDocumentFragment();
+        let prevIf = null;
+        for (const child of children) {
+          if (child.t === "txt") {
+            const v = interpolate(child.v, scope);
+            if (v !== "" && v != null) frag.appendChild(document.createTextNode(String(v)));
+            prevIf = null;
+            continue;
+          }
+          const attrs = child.attrs;
+          if ("wx:if" in attrs) {
+            const ok = !!interpolate(attrs["wx:if"], scope);
+            prevIf = ok;
+            if (!ok) continue;
+          } else if ("wx:elif" in attrs) {
+            if (prevIf) continue;
+            const ok = !!interpolate(attrs["wx:elif"], scope);
+            prevIf = ok;
+            if (!ok) continue;
+          } else if ("wx:else" in attrs) {
+            if (prevIf) {
+              prevIf = null;
+              continue;
+            }
+            prevIf = null;
+          } else {
+            prevIf = null;
+          }
+          if ("wx:for" in attrs) {
+            const arrRaw = interpolate(attrs["wx:for"], scope);
+            const arr = Array.isArray(arrRaw) ? arrRaw : typeof arrRaw === "number" ? Array.from({ length: arrRaw }, (_, i) => i) : [];
+            const itemName = attrs["wx:for-item"] || "item";
+            const idxName = attrs["wx:for-index"] || "index";
+            for (let i = 0; i < arr.length; i++) {
+              const s = Object.create(scope);
+              s[itemName] = arr[i];
+              s[idxName] = i;
+              const el2 = renderNode(child, s, inst, (keyPrefix || "") + "/" + child.id + "#" + i);
+              if (el2) frag.appendChild(el2);
+            }
+            continue;
+          }
+          const el = renderNode(child, scope, inst, (keyPrefix || "") + "/" + child.id);
+          if (el) frag.appendChild(el);
+        }
+        return frag;
+      }
+      function renderNode(node, scope, inst, key) {
+        const tag = node.tag;
+        if (tag === "block") return renderChildren(node.children, scope, inst, key);
+        const el = makeEl(tag);
+        const attrs = node.attrs;
+        if (key) el.setAttribute("data-k", key);
+        if (tag === "text") {
+          el.className = "wx-text";
+        } else if (tag === "image") {
+          const src = attrValue(node, "src", scope);
+          if (src) el.setAttribute("src", relAsset(src));
+          el.setAttribute("draggable", "false");
+          el.className = "wx-image";
+          if (attrs.mode === "aspectFit") el.style.objectFit = "contain";
+          else if (attrs.mode === "aspectFill") el.style.objectFit = "cover";
+          else if (attrs.mode === "widthFix") el.style.height = "auto";
+        } else if (tag === "input") {
+          const type = attrs.type || "text";
+          el.setAttribute("type", type === "number" ? "text" : type);
+          if (type === "number") el.setAttribute("inputmode", "decimal");
+          if (attrs.placeholder) el.setAttribute("placeholder", String(attrValue(node, "placeholder", scope) || ""));
+          if (attrs.maxlength && attrs.maxlength !== "-1") el.setAttribute("maxlength", String(attrs.maxlength));
+          const val = attrValue(node, "value", scope);
+          el.value = val == null ? "" : String(val);
+          el.className = "wx-input";
+        } else if (tag === "textarea") {
+          if (attrs.placeholder) el.setAttribute("placeholder", String(attrValue(node, "placeholder", scope) || ""));
+          if (attrs.maxlength && attrs.maxlength !== "-1") el.setAttribute("maxlength", String(attrs.maxlength));
+          const val = attrValue(node, "value", scope);
+          el.value = val == null ? "" : String(val);
+          el.className = "wx-textarea";
+        } else if (tag === "picker") {
+          el.className = "wx-picker";
+        } else if (tag === "scroll-view") {
+          el.className = "wx-view wx-scroll" + ("scroll-x" in attrs ? " wx-scroll-x" : "") + ("scroll-y" in attrs ? " wx-scroll-y" : "");
+        } else {
+          el.className = "wx-view";
+        }
+        const cls = attrValue(node, "class", scope);
+        if (cls) el.className = (el.className ? el.className + " " : "") + String(cls);
+        const st = attrValue(node, "style", scope);
+        if (st) el.setAttribute("style", String(st));
+        if ((tag === "input" || tag === "textarea") && attrs["placeholder-class"]) {
+          el.classList.add(String(attrs["placeholder-class"]));
+        }
+        if (tag === "picker") bindPicker(node, el, scope, inst);
+        bindEvents(node, el, scope, inst);
+        applyHover(node, el, scope);
+        if (tag !== "input" && tag !== "textarea" && tag !== "image") {
+          el.appendChild(renderChildren(node.children, scope, inst, key));
+        }
+        return el;
+      }
+      function bindPicker(node, el, scope, inst) {
+        const attrs = node.attrs;
+        const mode = attrs.mode || "selector";
+        const handler = attrs.bindchange;
+        const rawRange = attrValue(node, "range", scope);
+        const range = Array.isArray(rawRange) ? rawRange : [];
+        const rangeKey = attrs["range-key"] || "";
+        const curVal = attrValue(node, "value", scope);
+        let ctrl;
+        if (mode === "date") {
+          ctrl = document.createElement("input");
+          ctrl.type = "date";
+          ctrl.value = curVal || "";
+        } else {
+          ctrl = document.createElement("select");
+          range.forEach((opt, idx) => {
+            const o = document.createElement("option");
+            o.value = String(idx);
+            o.textContent = rangeKey ? String(opt && opt[rangeKey] != null ? opt[rangeKey] : "") : String(opt);
+            if (String(idx) === String(curVal)) o.selected = true;
+            ctrl.appendChild(o);
+          });
+        }
+        ctrl.className = "sa-picker-native";
+        ctrl.addEventListener("change", (ev) => {
+          const fn = inst[handler];
+          if (typeof fn === "function") {
+            fn({ currentTarget: { dataset: readDataset(node, scope) }, detail: { value: mode === "date" ? ev.target.value : Number(ev.target.value) } });
+          }
+        });
+        el.appendChild(ctrl);
+      }
+      var focusInfo = null;
+      var pendingInput = null;
+      var restoringFocus = false;
+      function inputPathOf(el) {
+        const scope = el.closest("[data-page]");
+        if (!scope) return null;
+        const path = [];
+        let n = el;
+        while (n && n !== scope) {
+          const parent = n.parentNode;
+          path.unshift(Array.prototype.indexOf.call(parent.children, n));
+          n = parent;
+        }
+        return { page: scope.getAttribute("data-page"), path };
+      }
+      function snapshotInput(el) {
+        const info = inputPathOf(el);
+        if (!info) return;
+        pendingInput = {
+          page: info.page,
+          path: info.path,
+          value: el.value,
+          start: el.selectionStart || 0,
+          end: el.selectionEnd || 0
+        };
+      }
+      function rememberFocus(el) {
+        if (!el || !el.closest) return;
+        const info = inputPathOf(el);
+        if (!info) return;
+        focusInfo = {
+          page: info.page,
+          path: info.path,
+          start: el.selectionStart || 0,
+          end: el.selectionEnd || 0
+        };
+      }
+      function restoreFocus() {
+        if (!focusInfo) return;
+        const scope = document.querySelector('[data-page="' + focusInfo.page + '"]');
+        if (!scope) {
+          focusInfo = null;
+          return;
+        }
+        let n = scope;
+        for (const i of focusInfo.path) {
+          if (!n || !n.children || !n.children[i]) {
+            n = null;
+            break;
+          }
+          n = n.children[i];
+        }
+        if (n && n.focus) {
+          restoringFocus = true;
+          try {
+            n.focus();
+            try {
+              n.setSelectionRange(focusInfo.start, focusInfo.end);
+            } catch (e) {
+            }
+          } finally {
+            restoringFocus = false;
+          }
+        }
+      }
+      function morphNode(oldNode, newNode) {
+        if (oldNode.nodeType !== newNode.nodeType) {
+          oldNode.replaceWith(newNode);
+          return newNode;
+        }
+        if (oldNode.nodeType === 3) {
+          if (oldNode.nodeValue !== newNode.nodeValue) oldNode.nodeValue = newNode.nodeValue;
+          return oldNode;
+        }
+        if (oldNode.nodeType !== 1) {
+          oldNode.replaceWith(newNode);
+          return newNode;
+        }
+        if (oldNode.tagName !== newNode.tagName) {
+          oldNode.replaceWith(newNode);
+          return newNode;
+        }
+        const tag = oldNode.tagName;
+        const isField = tag === "INPUT" || tag === "TEXTAREA";
+        if (oldNode.getAttribute("class") !== newNode.getAttribute("class")) {
+          oldNode.setAttribute("class", newNode.getAttribute("class") || "");
+        }
+        const newStyle = newNode.getAttribute("style");
+        if ((oldNode.getAttribute("style") || "") !== (newStyle || "")) {
+          if (newStyle) oldNode.setAttribute("style", newStyle);
+          else oldNode.removeAttribute("style");
+        }
+        if (tag === "IMG") {
+          const ns = newNode.getAttribute("src") || "";
+          if ((oldNode.getAttribute("src") || "") !== ns) oldNode.setAttribute("src", ns);
+        }
+        if (tag === "INPUT" || tag === "TEXTAREA") {
+          if (oldNode.getAttribute("placeholder") !== newNode.getAttribute("placeholder")) {
+            oldNode.setAttribute("placeholder", newNode.getAttribute("placeholder") || "");
+          }
+          if (document.activeElement !== oldNode) {
+            if (oldNode.value !== newNode.value) oldNode.value = newNode.value;
+          }
+          return oldNode;
+        }
+        morphChildren(oldNode, Array.from(newNode.childNodes));
+        return oldNode;
+      }
+      function morphChildren(oldNode, newKids) {
+        const oldKids = Array.from(oldNode.childNodes);
+        const oldByKey = /* @__PURE__ */ new Map();
+        oldKids.forEach((k) => {
+          if (k.nodeType === 1) {
+            const key = k.getAttribute("data-k");
+            if (key) oldByKey.set(key, k);
+          }
+        });
+        const reused = /* @__PURE__ */ new Set();
+        const result = [];
+        for (let i = 0; i < newKids.length; i++) {
+          const nk = newKids[i];
+          let match = null;
+          if (nk.nodeType === 1 && nk.getAttribute("data-k")) {
+            match = oldByKey.get(nk.getAttribute("data-k")) || null;
+          } else {
+            match = oldKids.find((o) => !reused.has(o) && o.nodeType === nk.nodeType && (nk.nodeType !== 1 || o.tagName === nk.tagName)) || null;
+          }
+          if (match) {
+            reused.add(match);
+            morphNode(match, nk);
+            result.push(match);
+          } else {
+            result.push(nk);
+          }
+        }
+        result.forEach((node, i) => {
+          const cur = oldNode.childNodes[i];
+          if (cur !== node) oldNode.insertBefore(node, cur || null);
+        });
+        oldKids.forEach((o) => {
+          if (!reused.has(o) && o.parentNode === oldNode) oldNode.removeChild(o);
+        });
+      }
+      var asts2 = {};
+      var lastScroll = 0;
+      function buildPageDom(inst, metaItem) {
+        const ast = asts2[metaItem.id];
+        const page = document.createElement("div");
+        page.className = "wx-page-root";
+        page.setAttribute("data-page", metaItem.id);
+        const scope = /* @__PURE__ */ Object.create(null);
+        for (const k in inst.data) scope[k] = inst.data[k];
+        page.appendChild(renderChildren(ast.children, scope, inst));
+        return page;
+      }
+      function render() {
+        if (!current || !currentMeta) return;
+        if (!asts2[currentMeta.id]) return;
+        const oldSc = document.querySelector(".sa-scroll");
+        if (oldSc) lastScroll = oldSc.scrollTop;
+        const inst = current;
+        const oldRoot = document.getElementById("sa-root");
+        const sameShell = oldRoot && oldRoot.getAttribute("data-shell-page") === currentMeta.id && oldRoot.getAttribute("data-shell-mode") === (IS_PC() ? "pc" : "mobile");
+        if (sameShell && oldRoot._pageEl && oldRoot._pageEl.isConnected) {
+          const fresh = buildPageDom(inst, currentMeta);
+          if (IS_PC()) {
+            try {
+              pcLayout.arrange(fresh, currentMeta, inst, fresh);
+            } catch (e) {
+              console.error("pc-layout", e);
+            }
+          }
+          morphNode(oldRoot._pageEl, fresh);
+          const sideUser = oldRoot.querySelector(".pc-side-user span");
+          if (sideUser) sideUser.textContent = inst.data.profile && inst.data.profile.name || "\u5B66\u4E60\u8005";
+          const ava = oldRoot.querySelector(".pc-top-ava");
+          if (ava) ava.textContent = (inst.data.profile && inst.data.profile.name || "\u5B66").slice(0, 1);
+          const crumb = oldRoot.querySelector(".pc-crumb");
+          if (crumb) {
+            const parts = crumbFor(currentMeta, inst);
+            crumb.innerHTML = '<span class="pc-crumb-arrow">\u203A</span> ' + parts.map(
+              (p, i) => i === parts.length - 1 && parts.length > 1 ? '<b class="pc-crumb-last">' + escapeHtml(p) + "</b>" : escapeHtml(p)
+            ).join(' <span class="pc-crumb-arrow">/</span> ');
+          }
+          if (IS_PC()) {
+            oldRoot.className = "sa-shell sa-shell-pc " + (inst.data.themeClass || "theme-ink");
+          } else {
+            oldRoot.className = "sa-shell sa-shell-mobile " + (inst.data.themeClass || "theme-ink");
+          }
+          if (oldSc) {
+            const sc2 = oldRoot.querySelector(".sa-scroll");
+            if (sc2) sc2.scrollTop = lastScroll;
+          }
+          restoreFocus();
+          return;
+        }
+        const page = buildPageDom(inst, currentMeta);
+        let shell;
+        if (IS_PC()) shell = buildPcShell(page, currentMeta, inst);
+        else shell = buildMobileShell(page, currentMeta, inst);
+        shell.id = "sa-root";
+        shell.setAttribute("data-shell-page", currentMeta.id);
+        shell.setAttribute("data-shell-mode", IS_PC() ? "pc" : "mobile");
+        shell._pageEl = page;
+        if (oldRoot) oldRoot.replaceWith(shell);
+        else document.body.appendChild(shell);
+        if (IS_PC()) {
+          try {
+            pcLayout.arrange(page, currentMeta, inst, shell);
+          } catch (e) {
+            console.error("pc-layout", e);
+          }
+        }
+        const sc = shell.querySelector(".sa-scroll");
+        if (sc) sc.scrollTop = lastScroll;
+        restoreFocus();
+      }
+      function mobileTitle(metaItem, inst) {
+        const d = inst.data || {};
+        if (metaItem.id === "skill-form") return d.isEdit ? "\u7F16\u8F91\u6280\u80FD" : "\u65B0\u5EFA\u6280\u80FD";
+        if (metaItem.id === "skill-detail") return d.skill && d.skill.name || metaItem.title;
+        return metaItem.title;
+      }
+      function buildMobileNav(metaItem, inst) {
+        const nav = document.createElement("div");
+        nav.className = "sa-navbar";
+        const back = document.createElement("div");
+        back.className = "sa-nav-back";
+        back.innerHTML = '<svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7"/></svg>';
+        back.onclick = () => backFn();
+        const title = document.createElement("div");
+        title.className = "sa-nav-title";
+        title.textContent = mobileTitle(metaItem, inst);
+        const more = document.createElement("div");
+        more.className = "sa-nav-more";
+        more.textContent = "\xB7\xB7\xB7";
+        more.onclick = () => push("/pages/catalog/catalog");
+        nav.appendChild(back);
+        nav.appendChild(title);
+        nav.appendChild(more);
+        return nav;
+      }
+      function buildMobileShell(page, metaItem, inst) {
+        const shell = document.createElement("div");
+        shell.className = "sa-shell sa-shell-mobile " + (inst.data.themeClass || "theme-ink");
+        const scroll = document.createElement("div");
+        scroll.className = "sa-scroll";
+        if (!metaItem.tab) scroll.appendChild(buildMobileNav(metaItem, inst));
+        scroll.appendChild(page);
+        shell.appendChild(scroll);
+        if (metaItem.tab) shell.appendChild(buildTabBar(metaItem, inst));
+        return shell;
+      }
+      function buildPcShell(page, metaItem, inst) {
+        const shell = document.createElement("div");
+        shell.className = "sa-shell sa-shell-pc " + (inst.data.themeClass || "theme-ink");
+        shell.appendChild(buildPcSide(metaItem, inst));
+        const main = document.createElement("div");
+        main.className = "pc-main";
+        main.appendChild(buildPcTopbar(metaItem, inst));
+        const scroll = document.createElement("div");
+        scroll.className = "sa-scroll pc-scroll";
+        const content = document.createElement("div");
+        content.className = "pc-content";
+        content.appendChild(page);
+        scroll.appendChild(content);
+        main.appendChild(scroll);
+        shell.appendChild(main);
+        return shell;
+      }
+      var TAB_DEFS = [
+        { route: "pages/index/index", text: "\u56FE\u8C31", icon: "atlas" },
+        { route: "pages/plan/plan", text: "\u8BA1\u5212", icon: "plan" },
+        { route: "pages/badges/badges", text: "\u5FBD\u7AE0", icon: "badges" },
+        { route: "pages/timeline/timeline", text: "\u65F6\u95F4\u7EBF", icon: "timeline" },
+        { route: "pages/profile/profile", text: "\u6211\u7684", icon: "profile" }
+      ];
+      function buildTabBar(metaItem, inst) {
+        const bar = document.createElement("div");
+        bar.className = "sa-tabbar";
+        const themeId = inst.data.themeClass === "theme-indigo" ? "indigo" : "ink";
+        TAB_DEFS.forEach((t) => {
+          const on = t.route === metaItem.route;
+          const item = document.createElement("div");
+          item.className = "sa-tab" + (on ? " on" : "");
+          const img = document.createElement("img");
+          img.src = relAsset("/assets/tabbar/" + t.icon + (on ? "-active" + (themeId === "indigo" ? "-indigo" : "") : "") + ".png");
+          img.alt = "";
+          const label = document.createElement("span");
+          label.textContent = t.text;
+          item.appendChild(img);
+          item.appendChild(label);
+          item.onclick = () => {
+            if (!on) switchTab("/" + t.route);
+          };
+          bar.appendChild(item);
+        });
+        return bar;
+      }
+      var NAV_ICONS = {
+        atlas: '<svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.4"/><circle cx="18" cy="6" r="2.4"/><circle cx="12" cy="18" r="2.4"/><path d="M8 7.2 10.6 15.6M16 7.2 13.4 15.6M8.4 6h7.2"/></svg>',
+        plan: '<svg viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14" rx="2"/><path d="M4 10h16M8 3.5v4M16 3.5v4"/></svg>',
+        badges: '<svg viewBox="0 0 24 24"><circle cx="12" cy="9.5" r="5"/><circle cx="12" cy="9.5" r="1.6"/><path d="M8.6 14.2 7.4 20l4.6-2.3 4.6 2.3-1.2-5.8"/></svg>',
+        timeline: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3.2 2"/></svg>',
+        profile: '<svg viewBox="0 0 24 24"><circle cx="12" cy="8.4" r="3.6"/><path d="M5.2 19.2c1.2-3.2 3.8-4.6 6.8-4.6s5.6 1.4 6.8 4.6"/></svg>'
+      };
+      function escapeHtml(s) {
+        return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+      }
+      function currentTabRoute(metaItem) {
+        const map = { catalog: "index", "skill-form": "index", "skill-detail": "index", practice: "index" };
+        if (map[metaItem.id]) return "pages/" + map[metaItem.id] + "/" + map[metaItem.id];
+        return metaItem.route;
+      }
+      function buildPcSide(metaItem, inst) {
+        const side = document.createElement("aside");
+        side.className = "pc-side";
+        const activeRoute = currentTabRoute(metaItem);
+        const profile = inst.data.profile || {};
+        side.innerHTML = '<div class="pc-brand"><img src="img/brand-seal.png" alt=""><b>\u6280\u80FD\u56FE\u8C31</b></div><div class="pc-nav">' + TAB_DEFS.map((t) => '<div class="pc-nav-item' + (t.route === activeRoute ? " on" : "") + '" data-route="' + t.route + '">' + NAV_ICONS[t.icon] + t.text + "</div>").join("") + '</div><img class="pc-side-mountain" src="img/sidebar-mountain.png" alt=""><div class="pc-side-user"><img src="img/avatar.png" alt=""><span>' + escapeHtml(profile.name || "\u5B66\u4E60\u8005") + "</span></div>";
+        side.querySelectorAll(".pc-nav-item").forEach((el) => {
+          el.onclick = () => switchTab("/" + el.getAttribute("data-route"));
+        });
+        return side;
+      }
+      function crumbFor(metaItem, inst) {
+        const d = inst.data || {};
+        const base = {
+          index: ["\u56FE\u8C31"],
+          plan: ["\u8BA1\u5212"],
+          badges: ["\u5FBD\u7AE0", "\u5370\u8C31"],
+          timeline: ["\u65F6\u95F4\u7EBF"],
+          profile: ["\u6211\u7684"],
+          catalog: ["\u56FE\u8C31", "\u6280\u80FD\u76EE\u5F55"],
+          practice: ["\u56FE\u8C31", "\u7EC3\u4E60\u8BB0\u5F55"],
+          "skill-form": ["\u56FE\u8C31", d.isEdit ? "\u7F16\u8F91\u6280\u80FD" : "\u65B0\u5EFA\u6280\u80FD"],
+          "skill-detail": ["\u56FE\u8C31", d.skill && d.skill.domainName || "\u6280\u80FD", d.skill && d.skill.name || ""]
+        }[metaItem.id] || [metaItem.title];
+        return base.filter(Boolean);
+      }
+      function buildPcTopbar(metaItem, inst) {
+        const bar = document.createElement("div");
+        bar.className = "pc-topbar";
+        const crumb = document.createElement("div");
+        crumb.className = "pc-crumb";
+        const parts = crumbFor(metaItem, inst);
+        crumb.innerHTML = '<span class="pc-crumb-arrow">\u203A</span> ' + parts.map(
+          (p, i) => i === parts.length - 1 && parts.length > 1 ? '<b class="pc-crumb-last">' + escapeHtml(p) + "</b>" : '<span class="pc-crumb-link" data-idx="' + i + '">' + escapeHtml(p) + "</span>"
+        ).join(' <span class="pc-crumb-arrow">/</span> ');
+        crumb.querySelectorAll(".pc-crumb-link").forEach((el) => {
+          el.onclick = () => {
+            if (el.textContent === "\u56FE\u8C31") switchTab("/pages/index/index");
+            else if (pageStack.length > 1) backFn();
+          };
+        });
+        const right = document.createElement("div");
+        right.className = "pc-top-right";
+        const search = document.createElement("div");
+        search.className = "pc-search";
+        search.innerHTML = '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.2"/><path d="M15.6 15.6 20 20"/></svg><span>\u641C\u7D22\u6280\u80FD...</span>';
+        search.onclick = () => push("/pages/catalog/catalog");
+        const ava = document.createElement("div");
+        ava.className = "pc-top-ava";
+        ava.textContent = (inst.data.profile && inst.data.profile.name || "\u5B66").slice(0, 1);
+        ava.onclick = () => switchTab("/pages/profile/profile");
+        right.appendChild(search);
+        right.appendChild(ava);
+        bar.appendChild(crumb);
+        bar.appendChild(right);
+        return bar;
+      }
+      function parseUrl(url) {
+        const [p, qs] = String(url || "").split("?");
+        const route = p.replace(/^\//, "");
+        const query = {};
+        (qs || "").split("&").forEach((kv) => {
+          if (!kv) return;
+          const [k, v] = kv.split("=");
+          query[decodeURIComponent(k)] = decodeURIComponent(v || "");
+        });
+        return { route, query };
+      }
+      function findMeta(route) {
+        return metaList.find((m) => m.route === route);
+      }
+      var metaList = [];
+      function loadPage(route, query, mode) {
+        const m = findMeta(route);
+        if (!m) {
+          toast("\u9875\u9762\u4E0D\u5B58\u5728\uFF1A" + route);
+          return;
+        }
+        const def = registry.get(m.id);
+        if (!def) {
+          toast("\u9875\u9762\u672A\u6CE8\u518C\uFF1A" + m.id);
+          return;
+        }
+        const inst = makeInstance(def, query);
+        inst.route = route;
+        inst.options = query;
+        current = inst;
+        currentMeta = m;
+        lastScroll = 0;
+        const stackEntry = { page: inst, route, query };
+        if (mode === "push") pageStack.push(stackEntry);
+        else if (mode === "replace") pageStack[pageStack.length - 1] = stackEntry;
+        else if (mode === "root") {
+          pageStack.length = 0;
+          pageStack.push(stackEntry);
+        }
+        render();
+        if (typeof inst.onLoad === "function") inst.onLoad(query || {});
+        if (typeof inst.onShow === "function") inst.onShow();
+        render();
+        const url = "/" + route + (Object.keys(query).length ? "?" + new URLSearchParams(query).toString() : "");
+        if (mode !== "back" && history.pushState) {
+          try {
+            history.pushState({ url }, "", "#" + url);
+          } catch (e) {
+          }
+        }
+      }
+      function push(url) {
+        const { route, query } = parseUrl(url);
+        loadPage(route, query, "push");
+      }
+      function switchTab(url) {
+        const { route, query } = parseUrl(url);
+        loadPage(route, query, "root");
+      }
+      function backFn() {
+        if (pageStack.length > 1) {
+          pageStack.pop();
+          const prev = pageStack[pageStack.length - 1];
+          loadPage(prev.route, prev.query, "back");
+        } else {
+          switchTab("/pages/index/index");
+        }
+      }
+      window.addEventListener("popstate", () => {
+        const h = location.hash.replace(/^#/, "");
+        if (!h) return;
+        const { route, query } = parseUrl(h);
+        if (findMeta(route)) loadPage(route, query, "back");
+      });
+      var resizeTimer = null;
+      window.addEventListener("resize", () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+          if (current) render();
+        }, 120);
+      });
+      function installFocusCapture() {
+        document.addEventListener("focusin", (ev) => {
+          const t = ev.target;
+          if (!t || !t.closest) return;
+          if (t.tagName !== "INPUT" && t.tagName !== "TEXTAREA") return;
+          if (restoringFocus) return;
+          rememberFocus(t);
+        }, true);
+        document.addEventListener("input", (ev) => {
+          const t = ev.target;
+          if (!t || !t.closest) return;
+          if (t.tagName !== "INPUT" && t.tagName !== "TEXTAREA") return;
+          snapshotInput(t);
+        }, true);
+        document.addEventListener("keyup", (ev) => {
+          const t = ev.target;
+          if (!t || !t.closest) return;
+          if (t.tagName !== "INPUT" && t.tagName !== "TEXTAREA") return;
+          snapshotInput(t);
+        }, true);
+        document.addEventListener("pointerdown", (ev) => {
+          const t = ev.target;
+          if (!t || !t.closest) {
+            focusInfo = null;
+            return;
+          }
+          if (t.tagName !== "INPUT" && t.tagName !== "TEXTAREA") focusInfo = null;
+        }, true);
+      }
+      function boot(meta2, astMap) {
+        metaList = meta2;
+        asts2 = astMap;
+        installFocusCapture();
+        router.bind({ push, switchTab });
+        let route = "pages/index/index";
+        const h = location.hash.replace(/^#/, "");
+        if (h) {
+          const u = parseUrl(h);
+          if (findMeta(u.route)) route = u.route;
+        }
+        const { route: r2, query } = parseUrl(route);
+        loadPage(r2, query, "root");
+      }
+      if (typeof window !== "undefined") {
+        window.__sa = {
+          state: () => ({ data: current && current.data, meta: currentMeta && currentMeta.id, stack: pageStack.length }),
+          focus: () => focusInfo,
+          input: () => pendingInput
+        };
+      }
+      module.exports = { boot };
+    }
+  });
+
+  // .gen/ast/index.json
+  var require_ast = __commonJS({
+    ".gen/ast/index.json"(exports, module) {
+      module.exports = { t: "el", tag: "root", attrs: {}, children: [{ t: "el", tag: "view", attrs: { class: "{{themeClass}} page" }, children: [{ t: "el", tag: "view", attrs: { class: "head-line", "wx:if": "{{head && head.total > 0}}" }, children: [{ t: "el", tag: "view", attrs: { class: "head-main-wrap" }, children: [{ t: "el", tag: "text", attrs: { class: "head-num" }, children: [{ t: "txt", v: "{{head.lit}}" }], id: 5 }, { t: "el", tag: "text", attrs: { class: "head-of" }, children: [{ t: "txt", v: "/ {{head.total}}" }], id: 6 }, { t: "el", tag: "text", attrs: { class: "head-cap" }, children: [{ t: "txt", v: "\u9879\u5DF2\u70B9\u4EAE" }], id: 7 }], id: 4 }, { t: "el", tag: "text", attrs: { class: "head-sub" }, children: [{ t: "txt", v: "{{head.subText}}" }], id: 8 }], id: 3 }, { t: "el", tag: "view", attrs: { class: "notice {{nextAction.kind === 'next' ? 'next' : 'welcome'}}", "wx:if": "{{nextAction}}", bindtap: "goNextAction", "hover-class": "pressed", "hover-stay-time": "60" }, children: [{ t: "el", tag: "view", attrs: { class: "notice-main" }, children: [{ t: "el", tag: "text", attrs: { class: "notice-kicker" }, children: [{ t: "txt", v: "{{nextAction.kicker}}" }], id: 11 }, { t: "el", tag: "text", attrs: { class: "notice-text" }, children: [{ t: "txt", v: "{{nextAction.text}}" }], id: 12 }], id: 10 }, { t: "el", tag: "text", attrs: { class: "notice-arrow" }, children: [{ t: "txt", v: "\u203A" }], id: 13 }], id: 9 }, { t: "el", tag: "view", attrs: { class: "plate", "wx:if": "{{focus}}" }, children: [{ t: "el", tag: "view", attrs: { class: "sheet-head" }, children: [{ t: "el", tag: "text", attrs: { class: "sheet-kicker" }, children: [{ t: "txt", v: "\u6807\u672C" }], id: 16 }, { t: "el", tag: "text", attrs: { class: "sheet-tag" }, children: [{ t: "txt", v: "{{focus.domainName}} \xB7 {{focus.levelGoal}}" }], id: 17 }], id: 15 }, { t: "el", tag: "view", attrs: { class: "specimen" }, children: [{ t: "el", tag: "view", attrs: { class: "figure" }, children: [{ t: "el", tag: "image", attrs: { class: "motif", src: "{{focus.motifSrc}}", mode: "aspectFit" }, children: [], id: 20 }], id: 19 }, { t: "el", tag: "view", attrs: { class: "anno-col" }, children: [{ t: "el", tag: "view", attrs: { class: "anno", "wx:for": "{{focus.annotations}}", "wx:key": "key" }, children: [{ t: "el", tag: "text", attrs: { class: "anno-label" }, children: [{ t: "txt", v: "{{item.label}}" }], id: 23 }, { t: "el", tag: "text", attrs: { class: "anno-text" }, children: [{ t: "txt", v: "{{item.text}}" }], id: 24 }], id: 22 }], id: 21 }], id: 18 }, { t: "el", tag: "view", attrs: { class: "plate-title-row" }, children: [{ t: "el", tag: "text", attrs: { class: "plate-name" }, children: [{ t: "txt", v: "{{focus.name}}" }], id: 26 }, { t: "el", tag: "text", attrs: { class: "state-chip state-{{focus.presentation.kind}}" }, children: [{ t: "txt", v: "{{focus.presentation.label}}" }], id: 27 }], id: 25 }, { t: "el", tag: "text", attrs: { class: "plate-goal", "wx:if": "{{focus.goal}}" }, children: [{ t: "txt", v: "{{focus.goal}}" }], id: 28 }, { t: "el", tag: "text", attrs: { class: "lead-text" }, children: [{ t: "txt", v: "{{focus.leadText}}" }], id: 29 }, { t: "el", tag: "view", attrs: { class: "trace-block" }, children: [{ t: "el", tag: "view", attrs: { class: "trace-left" }, children: [{ t: "el", tag: "view", attrs: { class: "trace-grid" }, children: [{ t: "el", tag: "view", attrs: { class: "trace-cell", "wx:for": "{{focusTrace}}", "wx:for-item": "cell", "wx:key": "date" }, children: [{ t: "el", tag: "view", attrs: { class: "trace-dot {{cell.on ? 'on' : ''}}" }, children: [], id: 34 }], id: 33 }], id: 32 }, { t: "el", tag: "text", attrs: { class: "trace-cap" }, children: [{ t: "txt", v: "\u8FD1 7 \u5468 \xB7 \u4E00\u65E5\u4E00\u683C" }], id: 35 }], id: 31 }, { t: "el", tag: "view", attrs: { class: "trace-side" }, children: [{ t: "el", tag: "text", attrs: { class: "trace-side-num" }, children: [{ t: "txt", v: "{{focus.traceDone}}" }], id: 37 }, { t: "el", tag: "text", attrs: { class: "trace-side-cap" }, children: [{ t: "txt", v: "\u5929\u70B9\u4EAE" }], id: 38 }], id: 36 }], id: 30 }, { t: "el", tag: "view", attrs: { class: "plate-actions" }, children: [{ t: "el", tag: "view", attrs: { class: "plate-btn", bindtap: "goFocus", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "\u6253\u5F00 {{focus.name}}" }], id: 40 }, { t: "el", tag: "view", attrs: { class: "plate-btn ghost", bindtap: "goForm", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "+ \u65B0\u6280\u80FD" }], id: 41 }], id: 39 }], id: 14 }, { t: "el", tag: "view", attrs: { class: "plate empty-plate", "wx:else": true }, children: [{ t: "el", tag: "image", attrs: { class: "empty-illu", src: "/assets/empty/empty-first-skill.png", mode: "aspectFit" }, children: [], id: 43 }, { t: "el", tag: "text", attrs: { class: "empty-title" }, children: [{ t: "txt", v: "\u8FD9\u91CC\u4F1A\u957F\u51FA\u4F60\u7684\u6280\u80FD" }], id: 44 }, { t: "el", tag: "text", attrs: { class: "empty-desc" }, children: [{ t: "txt", v: "\u4E00\u4E2A\u6280\u80FD\u914D\u4E00\u4EF6\u5668\u5177\u3002\u5148\u5EFA\u4E00\u4E2A\uFF0C\u7EC3\u4E60\u75D5\u8FF9\u4F1A\u81EA\u5DF1\u957F\u51FA\u6765\u3002" }], id: 45 }, { t: "el", tag: "view", attrs: { class: "plate-btn", bindtap: "goForm", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "\u521B\u5EFA\u7B2C\u4E00\u4E2A\u6280\u80FD" }], id: 46 }, { t: "el", tag: "view", attrs: { class: "empty-seed", bindtap: "onLoadSeed", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "\u6216\u8005\u5148\u770B\u770B\u793A\u4F8B\u6280\u80FD" }], id: 47 }], id: 42 }, { t: "el", tag: "scroll-view", attrs: { class: "chip-row", "scroll-x": true, "wx:if": "{{skills.length > 0}}" }, children: [{ t: "el", tag: "view", attrs: { class: "chip {{activeDomain === 'all' ? 'chip-active' : ''}}", "data-id": "all", bindtap: "onDomainTap", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "\u5168\u90E8" }], id: 49 }, { t: "el", tag: "view", attrs: { class: "chip {{activeDomain === item.id ? 'chip-active' : ''}}", "wx:for": "{{domains}}", "wx:key": "id", "data-id": "{{item.id}}", bindtap: "onDomainTap", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "{{item.name}}" }], id: 50 }], id: 48 }, { t: "el", tag: "view", attrs: { class: "seg-bar", "wx:if": "{{skills.length > 0}}" }, children: [{ t: "el", tag: "view", attrs: { class: "seg-tab {{activeStatus === item.id ? 'seg-tab-on' : ''}}", "wx:for": "{{statusTabs}}", "wx:key": "id", "data-id": "{{item.id}}", bindtap: "onStatusTap", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "{{item.name}}" }, { t: "el", tag: "text", attrs: { class: "seg-count" }, children: [{ t: "txt", v: "{{item.count}}" }], id: 53 }], id: 52 }], id: 51 }, { t: "el", tag: "view", attrs: { class: "index-head", "wx:if": "{{skills.length > 0}}" }, children: [{ t: "el", tag: "text", attrs: { class: "index-title" }, children: [{ t: "txt", v: "\u76EE\u5F55" }, { t: "el", tag: "text", attrs: { class: "index-count" }, children: [{ t: "txt", v: "{{filtered.length}} \u9879" }], id: 56 }], id: 55 }, { t: "el", tag: "view", attrs: { class: "index-actions" }, children: [{ t: "el", tag: "view", attrs: { class: "index-all", bindtap: "goCatalog", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "\u5168\u90E8 \u203A" }], id: 58 }, { t: "el", tag: "view", attrs: { class: "index-add", bindtap: "goForm", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "\uFF0B \u65B0\u5EFA" }], id: 59 }], id: 57 }], id: 54 }, { t: "el", tag: "view", attrs: { "wx:if": "{{filtered.length > 0}}" }, children: [{ t: "el", tag: "view", attrs: { class: "row", "wx:for": "{{filtered}}", "wx:key": "id", "data-id": "{{item.id}}", bindtap: "goDetail", "hover-class": "pressed-soft", "hover-stay-time": "80" }, children: [{ t: "el", tag: "view", attrs: { class: "row-figure view-status-{{item.viewStatus}}" }, children: [{ t: "el", tag: "image", attrs: { class: "row-motif", src: "{{item.motifSrc}}", mode: "aspectFit" }, children: [], id: 63 }], id: 62 }, { t: "el", tag: "view", attrs: { class: "row-body" }, children: [{ t: "el", tag: "view", attrs: { class: "row-head" }, children: [{ t: "el", tag: "text", attrs: { class: "row-name" }, children: [{ t: "txt", v: "{{item.name}}" }], id: 66 }, { t: "el", tag: "text", attrs: { class: "state-chip state-{{item.presentation.kind}}" }, children: [{ t: "txt", v: "{{item.presentation.label}}" }], id: 67 }], id: 65 }, { t: "el", tag: "text", attrs: { class: "row-meta" }, children: [{ t: "txt", v: "{{item.rowMeta}}" }], id: 68 }, { t: "el", tag: "text", attrs: { class: "row-guard guard-{{item.viewStatus}}" }, children: [{ t: "txt", v: "{{item.guardText}}" }], id: 69 }], id: 64 }, { t: "el", tag: "text", attrs: { class: "row-arrow" }, children: [{ t: "txt", v: "\u203A" }], id: 70 }], id: 61 }], id: 60 }, { t: "el", tag: "view", attrs: { class: "empty-card", "wx:elif": "{{skills.length > 0}}" }, children: [{ t: "el", tag: "text", attrs: { class: "empty-title" }, children: [{ t: "txt", v: "\u8FD9\u4E2A\u7B5B\u9009\u4E0B\u6CA1\u6709\u6280\u80FD" }], id: 72 }, { t: "el", tag: "text", attrs: { class: "empty-desc" }, children: [{ t: "txt", v: "\u6362\u4E2A\u9886\u57DF\u6216\u72B6\u6001\u770B\u770B" }], id: 73 }], id: 71 }, { t: "el", tag: "view", attrs: { class: "bottom-space" }, children: [], id: 74 }], id: 2 }, { t: "el", tag: "view", attrs: { class: "{{themeClass}} mask", "wx:if": "{{showOnboard}}", bindtap: "onOnboardSkip" }, children: [{ t: "el", tag: "view", attrs: { class: "sheet-panel onboard-panel", catchtap: "noop" }, children: [{ t: "el", tag: "view", attrs: { class: "sheet-grip" }, children: [], id: 77 }, { t: "el", tag: "view", attrs: { class: "onboard-dots" }, children: [{ t: "el", tag: "view", attrs: { class: "onboard-dot {{onboardStep === index ? 'on' : ''}}", "wx:for": "{{onboardSteps}}", "wx:key": "title", "wx:for-index": "index" }, children: [], id: 79 }], id: 78 }, { t: "el", tag: "text", attrs: { class: "onboard-kicker" }, children: [{ t: "txt", v: "{{onboardSteps[onboardStep].kicker}}" }], id: 80 }, { t: "el", tag: "text", attrs: { class: "onboard-title" }, children: [{ t: "txt", v: "{{onboardSteps[onboardStep].title}}" }], id: 81 }, { t: "el", tag: "text", attrs: { class: "onboard-text" }, children: [{ t: "txt", v: "{{onboardSteps[onboardStep].text}}" }], id: 82 }, { t: "el", tag: "text", attrs: { class: "onboard-note" }, children: [{ t: "txt", v: "{{onboardSteps[onboardStep].note}}" }], id: 83 }, { t: "el", tag: "view", attrs: { class: "sheet-actions" }, children: [{ t: "el", tag: "view", attrs: { class: "sheet-btn ghost", bindtap: "onOnboardSkip", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "\u8DF3\u8FC7" }], id: 85 }, { t: "el", tag: "view", attrs: { class: "sheet-btn solid", "wx:if": "{{onboardStep < onboardSteps.length - 1}}", bindtap: "onOnboardNext", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "\u4E0B\u4E00\u6B65" }], id: 86 }, { t: "el", tag: "view", attrs: { class: "sheet-btn solid", "wx:else": true, bindtap: "onOnboardStart", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "\u5EFA\u7B2C\u4E00\u9879\u6280\u80FD" }], id: 87 }], id: 84 }], id: 76 }], id: 75 }], id: 1 };
+    }
+  });
+
+  // ../miniprogram/utils/rules.js
+  var require_rules = __commonJS({
+    "../miniprogram/utils/rules.js"(exports, module) {
+      var SCHEMA_VERSION = 3;
+      var SINGLE_KEY_LIMIT = 1048576;
+      var TOTAL_LIMIT = 10485760;
+      var WARN_RATIO = 0.8;
+      var STATES = { active: "active", done: "done", locked: "locked" };
+      var TRANSITIONS = {
+        active: { complete: "done" },
+        done: { reopen: "active" },
+        locked: {}
+      };
+      function safeArray(v) {
+        return Array.isArray(v) ? v : [];
+      }
+      function findById(list, id) {
+        var l = safeArray(list);
+        for (var i = 0; i < l.length; i++) if (l[i] && l[i].id === id) return l[i];
+        return null;
+      }
+      function todayStr() {
+        var d = /* @__PURE__ */ new Date();
+        var m = d.getMonth() + 1 < 10 ? "0" + (d.getMonth() + 1) : "" + (d.getMonth() + 1);
+        var day = d.getDate() < 10 ? "0" + d.getDate() : "" + d.getDate();
+        return d.getFullYear() + "-" + m + "-" + day;
+      }
+      function viewState(skill, allSkills) {
+        if (!skill || typeof skill !== "object") return STATES.locked;
+        var status = skill.status;
+        if (status === "done") return STATES.done;
+        var pre = safeArray(skill.prereqIds);
+        for (var i = 0; i < pre.length; i++) {
+          var p = findById(allSkills, pre[i]);
+          if (!p || p.status !== "done") return STATES.locked;
+        }
+        return STATES.active;
+      }
+      function guardTransition(skill, action, allSkills) {
+        if (!skill || typeof skill !== "object") return { ok: false, code: "NOT_FOUND", to: null };
+        var cur = viewState(skill, allSkills);
+        var table = TRANSITIONS[cur] || {};
+        if (table[action]) return { ok: true, code: "OK", to: table[action] };
+        var code = "INVALID_ACTION";
+        if (action === "complete") code = cur === STATES.done ? "ALREADY_DONE" : cur === STATES.locked ? "LOCKED" : code;
+        else if (action === "reopen") code = "NOT_DONE";
+        return { ok: false, code, to: null };
+      }
+      function detectCycle(skills) {
+        var list = safeArray(skills);
+        var colors = {};
+        var stack = [];
+        var found = null;
+        function dfs(id2) {
+          colors[id2] = 1;
+          stack.push(id2);
+          var node = findById(list, id2);
+          var pre = safeArray(node && node.prereqIds);
+          for (var i = 0; i < pre.length && !found; i++) {
+            var p = pre[i];
+            if (colors[p] === 1) {
+              var idx = stack.indexOf(p);
+              found = stack.slice(idx >= 0 ? idx : 0);
+              found.push(p);
+              return;
+            }
+            if (!colors[p] && findById(list, p)) dfs(p);
+          }
+          stack.pop();
+          colors[id2] = 2;
+        }
+        for (var j = 0; j < list.length && !found; j++) {
+          var id = list[j] && list[j].id;
+          if (id && !colors[id]) dfs(id);
+        }
+        return found;
+      }
+      function wouldCreateCycle(skills, id, prereqIds) {
+        var list = safeArray(skills);
+        var virtual = [];
+        for (var i = 0; i < list.length; i++) {
+          var s = list[i];
+          if (s && s.id === id) {
+            var copy = {};
+            for (var k in s) if (Object.prototype.hasOwnProperty.call(s, k)) copy[k] = s[k];
+            copy.prereqIds = safeArray(prereqIds);
+            virtual.push(copy);
+          } else virtual.push(s);
+        }
+        if (!findById(virtual, id)) virtual.push({ id, prereqIds: safeArray(prereqIds) });
+        return detectCycle(virtual) !== null;
+      }
+      function buildBadgeEvidence(skill, allSkills, litAt) {
+        var gs = safeArray(skill && skill.goals);
+        var goals = [];
+        for (var i = 0; i < gs.length; i++) {
+          var g = gs[i] || {};
+          goals.push({ id: g.id || "", text: typeof g.text === "string" ? g.text : "", done: !!g.done });
+        }
+        var pre = safeArray(skill && skill.prereqIds);
+        var prerequisites = [];
+        for (var j = 0; j < pre.length; j++) {
+          var p = findById(allSkills, pre[j]);
+          prerequisites.push({
+            id: pre[j],
+            name: p ? p.name || "" : "",
+            status: p ? p.status : "missing"
+          });
+        }
+        return {
+          version: 1,
+          skillId: skill && skill.id ? skill.id : "",
+          skillName: skill && typeof skill.name === "string" ? skill.name : "",
+          litAt: litAt || todayStr(),
+          whyLearn: skill && typeof skill.whyLearn === "string" ? skill.whyLearn : "",
+          goals,
+          prerequisites,
+          note: "\u70B9\u4EAE\u77AC\u95F4\u7684\u5B50\u76EE\u6807\u4E0E\u524D\u7F6E\u5B8C\u6210\u5FEB\u7167\uFF0C\u7528\u4E8E\u8FFD\u6EAF\u70B9\u4EAE\u4F9D\u636E"
+        };
+      }
+      function migrateState(raw) {
+        var changes = [];
+        var state = raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {};
+        if (!state.schemaVersion) {
+          state.schemaVersion = SCHEMA_VERSION;
+          changes.push("\u8865 schemaVersion");
+        }
+        if (!Array.isArray(state.skills)) {
+          state.skills = [];
+          changes.push("\u8865 skills");
+        }
+        if (!Array.isArray(state.events)) {
+          state.events = [];
+          changes.push("\u8865 events");
+        }
+        if (!Array.isArray(state.checkins)) {
+          state.checkins = [];
+          changes.push("\u8865 checkins");
+        }
+        if (!Array.isArray(state.plans)) {
+          state.plans = [];
+          changes.push("\u8865 plans");
+        }
+        if (!state.awards || typeof state.awards !== "object" || Array.isArray(state.awards)) {
+          state.awards = {};
+          changes.push("\u8865 awards");
+        }
+        if (!state.profile || typeof state.profile !== "object") {
+          state.profile = { name: "\u5B66\u4E60\u8005", title: "" };
+          changes.push("\u8865 profile");
+        }
+        if (typeof state.createdAt !== "string") {
+          state.createdAt = todayStr();
+          changes.push("\u8865 createdAt");
+        }
+        if (typeof state.theme !== "string" || !state.theme) {
+          state.theme = "ink";
+          changes.push("\u8865 theme");
+        }
+        if (typeof state.onboarded !== "boolean") {
+          state.onboarded = true;
+          changes.push("\u8865 onboarded");
+        }
+        if (typeof state.exportCount !== "number" || !isFinite(state.exportCount) || state.exportCount < 0) {
+          state.exportCount = 0;
+          changes.push("\u8865 exportCount");
+        }
+        for (var ci = 0; ci < state.checkins.length; ci++) {
+          var ck = state.checkins[ci];
+          if (!ck || typeof ck !== "object") {
+            state.checkins[ci] = null;
+            changes.push("\u4FEE\u590D\u6253\u5361#" + ci);
+            continue;
+          }
+          if (typeof ck.content !== "string") {
+            ck.content = "";
+            changes.push("\u8865\u6253\u5361 content");
+          }
+          if (typeof ck.note !== "string") {
+            ck.note = "";
+            changes.push("\u8865\u6253\u5361 note");
+          }
+          if (typeof ck.goalId !== "string") {
+            ck.goalId = "";
+            changes.push("\u8865\u6253\u5361 goalId");
+          }
+          if (typeof ck.duration !== "number" || ck.duration < 0) {
+            ck.duration = 0;
+            changes.push("\u8865\u6253\u5361 duration");
+          }
+        }
+        for (var i = 0; i < state.skills.length; i++) {
+          var s = state.skills[i];
+          if (!s || typeof s !== "object") {
+            state.skills[i] = { id: "invalid_" + i, name: "\u65E0\u6548\u6570\u636E", status: "active", prereqIds: [], goals: [] };
+            changes.push("\u4FEE\u590D\u6280\u80FD#" + i);
+            continue;
+          }
+          if (!s.id) {
+            s.id = "migrated_" + i;
+            changes.push("\u8865\u6280\u80FD id");
+          }
+          if (typeof s.name !== "string") {
+            s.name = "\u672A\u547D\u540D\u6280\u80FD";
+            changes.push("\u8865\u6280\u80FD name");
+          }
+          if (!s.status) {
+            s.status = "active";
+            changes.push("\u8865\u6280\u80FD status");
+          }
+          if (!Array.isArray(s.prereqIds)) {
+            s.prereqIds = [];
+            changes.push("\u8865 prereqIds");
+          }
+          if (!Array.isArray(s.goals)) {
+            s.goals = [];
+            changes.push("\u8865 goals");
+          }
+          if (typeof s.whyLearn !== "string") {
+            s.whyLearn = "";
+            changes.push("\u8865 whyLearn");
+          }
+          if (typeof s.motif !== "string") {
+            s.motif = "";
+            changes.push("\u8865 motif");
+          }
+          if (!("badge" in s)) {
+            s.badge = s.status === "done" ? buildBadgeEvidence(s, state.skills, s.completedAt || state.createdAt) : null;
+            changes.push("\u8865 badge");
+          }
+          if (!Array.isArray(s.badgeHistory)) {
+            s.badgeHistory = s.status === "done" && s.badge ? [s.badge] : [];
+            changes.push("\u8865 badgeHistory");
+          }
+          for (var j = 0; j < s.goals.length; j++) {
+            var g = s.goals[j];
+            if (!g || typeof g !== "object") {
+              s.goals[j] = { id: "g_" + i + "_" + j, text: "", done: false };
+              changes.push("\u4FEE\u590D\u5B50\u76EE\u6807");
+              continue;
+            }
+            if (!g.id) g.id = "g_" + i + "_" + j;
+            if (typeof g.text !== "string") g.text = "";
+            g.done = !!g.done;
+          }
+        }
+        return { state, version: SCHEMA_VERSION, changes, changed: changes.length > 0 };
+      }
+      function activeWeeks(checkins, today) {
+        var list = safeArray(checkins);
+        var end = typeof today === "string" && today ? today : todayStr();
+        var ep = end.split("-");
+        var endMs = new Date(+ep[0], +ep[1] - 1, +ep[2]).getTime();
+        if (isNaN(endMs)) return 0;
+        var windowStartMs = endMs - 29 * 864e5;
+        var weeks = {};
+        for (var i = 0; i < list.length; i++) {
+          var d = list[i] && list[i].date;
+          if (typeof d !== "string" || !d) continue;
+          var p = d.split("-");
+          if (p.length !== 3) continue;
+          var ms = new Date(+p[0], +p[1] - 1, +p[2]).getTime();
+          if (isNaN(ms) || ms > endMs || ms < windowStartMs) continue;
+          var day = new Date(ms).getDay();
+          var offset = day === 0 ? -6 : 1 - day;
+          var monday = new Date(ms + offset * 864e5);
+          var key = monday.getFullYear() + "-" + (monday.getMonth() + 1) + "-" + monday.getDate();
+          weeks[key] = 1;
+        }
+        return Object.keys(weeks).length;
+      }
+      function utf8Bytes(str) {
+        var n = 0;
+        for (var i = 0; i < str.length; i++) {
+          var c = str.charCodeAt(i);
+          if (c < 128) n += 1;
+          else if (c < 2048) n += 2;
+          else if (c >= 55296 && c <= 56319 && i + 1 < str.length) {
+            var next = str.charCodeAt(i + 1);
+            if (next >= 56320 && next <= 57343) {
+              n += 4;
+              i++;
+            } else n += 3;
+          } else n += 3;
+        }
+        return n;
+      }
+      function measureStorage(state) {
+        var text = "";
+        try {
+          text = JSON.stringify(state === void 0 || state === null ? null : state);
+        } catch (e) {
+          text = "";
+        }
+        var bytes = utf8Bytes(text);
+        return {
+          bytes,
+          limit: SINGLE_KEY_LIMIT,
+          totalLimit: TOTAL_LIMIT,
+          warn: bytes >= SINGLE_KEY_LIMIT * WARN_RATIO,
+          overLimit: bytes > SINGLE_KEY_LIMIT
+        };
+      }
+      function sanitizeText(s, maxLen) {
+        if (typeof s !== "string") return "";
+        var limit = typeof maxLen === "number" && maxLen > 0 ? maxLen : 60;
+        var out = s.replace(/[\u0000-\u001F\u007F]/g, "").trim();
+        return out.length > limit ? out.slice(0, limit) : out;
+      }
+      var ERROR_TEXT = {
+        NOT_FOUND: "\u6280\u80FD\u4E0D\u5B58\u5728\uFF0C\u53EF\u80FD\u5DF2\u88AB\u5220\u9664",
+        NOT_FOUND_OR_FORBIDDEN: "\u627E\u4E0D\u5230\u8FD9\u6761\u8BB0\u5F55",
+        LOCKED: "\u524D\u7F6E\u6280\u80FD\u8FD8\u6CA1\u5B8C\u6210",
+        ALREADY_DONE: "\u5DF2\u7ECF\u70B9\u4EAE\u4E86\uFF0C\u4E0D\u7528\u518D\u6765\u4E00\u6B21",
+        NOT_DONE: "\u8FD8\u6CA1\u70B9\u4EAE\uFF0C\u65E0\u6CD5\u91CD\u5F00",
+        CYCLE_DETECTED: "\u524D\u7F6E\u5173\u7CFB\u4E0D\u80FD\u5F62\u6210\u5FAA\u73AF",
+        INVALID_PREREQ: "\u5173\u8054\u7684\u6280\u80FD\u4E0D\u5B58\u5728",
+        INVALID_PAYLOAD: "\u8BF7\u628A\u5FC5\u586B\u9879\u586B\u4E0A",
+        INVALID_JSON: "\u8FD9\u6BB5\u5185\u5BB9\u4E0D\u662F\u6709\u6548\u7684\u5907\u4EFD",
+        INVALID_FORMAT: "\u5907\u4EFD\u683C\u5F0F\u4E0D\u5BF9\uFF0C\u7F3A\u5C11\u5FC5\u8981\u5B57\u6BB5",
+        NO_EVIDENCE: "\u8FD9\u6B21\u70B9\u4EAE\u6CA1\u6709\u7559\u4E0B\u4F9D\u636E",
+        CLIENT_EXCEPTION: "\u672C\u673A\u5B58\u50A8\u5199\u5165\u5931\u8D25\uFF0C\u53EF\u80FD\u662F\u7A7A\u95F4\u4E0D\u8DB3",
+        INVALID_ACTION: "\u8FD9\u4E2A\u64CD\u4F5C\u5728\u5F53\u524D\u72B6\u6001\u4E0B\u4E0D\u9002\u7528"
+      };
+      function errorText(code) {
+        if (!code) return "";
+        return ERROR_TEXT[code] || "\u64CD\u4F5C\u5931\u8D25\uFF08" + code + "\uFF09";
+      }
+      module.exports = {
+        SCHEMA_VERSION,
+        ERROR_TEXT,
+        errorText,
+        SINGLE_KEY_LIMIT,
+        TOTAL_LIMIT,
+        STATES,
+        TRANSITIONS,
+        viewState,
+        guardTransition,
+        detectCycle,
+        wouldCreateCycle,
+        buildBadgeEvidence,
+        migrateState,
+        activeWeeks,
+        measureStorage,
+        sanitizeText
+      };
+    }
+  });
+
+  // ../miniprogram/utils/concepts.js
+  var require_concepts = __commonJS({
+    "../miniprogram/utils/concepts.js"(exports, module) {
+      var CONCEPTS = {
+        domain: {
+          key: "domain",
+          label: "\u9886\u57DF",
+          count: 9,
+          field: "domain",
+          source: "store.DOMAINS",
+          nature: "\u6570\u636E\u5C5E\u6027",
+          note: "\u6280\u80FD\u5C5E\u4E8E\u54EA\u4E00\u884C\uFF0C\u5199\u8FDB skill.domain\uFF0C\u8DDF\u7740\u6280\u80FD\u6301\u4E45\u5316\u3002\u4E5D\u7C7B id \u4E00\u4E2A\u4E0D\u6539\uFF08\u6539\u4E86\u8981\u8FC1\u79FB\u6570\u636E\u3001\u65E7\u5907\u4EFD\u4F1A\u5931\u914D\uFF09\u3002"
+        },
+        group: {
+          key: "group",
+          label: "\u5206\u7EC4",
+          count: 8,
+          field: "group",
+          source: "store.GROUPS",
+          nature: "\u5C55\u793A\u7EF4\u5EA6",
+          note: "\u628A 9 \u4E2A\u9886\u57DF\u805A\u5408\u6210 8 \u7C7B\uFF08\u524D\u7AEF+\u540E\u7AEF\u2192\u7F16\u7A0B\u5F00\u53D1\uFF09\u3002\u53EA\u7528\u4E8E\u7B5B\u9009\u4E0E\u76EE\u5F55\u5206\u533A\uFF0C\u4E0D\u6539\u6570\u636E\u672C\u8D28\uFF0C\u53EF\u968F\u4EA7\u54C1\u8C03\u6574\u3002"
+        },
+        method: {
+          key: "method",
+          label: "\u7EC3\u6CD5",
+          count: 4,
+          field: "templateId",
+          source: "templates.TEMPLATES",
+          nature: "\u8D77\u6B65\u9AA8\u67B6",
+          note: "\u300C\u600E\u4E48\u7EC3\u300D\u7684\u9AA8\u67B6\uFF08\u6280\u6CD5/\u6982\u5FF5/\u4F5C\u54C1/\u4E60\u60EF\uFF09\uFF0C\u4E0E\u9886\u57DF\u6B63\u4EA4\u3002\u9886\u57DF\u53EA\u7528\u6765\u63A8\u8350\u7EC3\u6CD5\uFF0C\u4E0D\u51B3\u5B9A\u7EC3\u6CD5\u3002"
+        },
+        category: {
+          key: "category",
+          label: "\u5370\u7C7B\u522B",
+          count: 4,
+          field: "category",
+          source: "store.ACHIEVEMENTS",
+          nature: "\u6210\u5C31\u5206\u7C7B",
+          note: "\u6210\u5C31\u5370\u5C5E\u4E8E\u54EA\u7C7B\u6210\u5C31\uFF08\u70B9\u4EAE/\u7CBE\u8FDB/\u575A\u6301/\u89C4\u5212\uFF09\uFF0C\u4E0E tier \u7A00\u6709\u5EA6\u6B63\u4EA4\u3002\u6280\u80FD\u5370\u7684\u7C7B\u522B\u5373\u5176\u9886\u57DF\uFF0C\u4E0D\u53E6\u8BBE\u5B57\u6BB5\u3002"
+        }
+      };
+      var ACH_CATEGORIES = [
+        { id: "light", name: "\u70B9\u4EAE", desc: "\u4E0E\u70B9\u4EAE\u6280\u80FD\u3001\u62D3\u5BBD\u5E7F\u5EA6\u6709\u5173" },
+        { id: "depth", name: "\u7CBE\u8FDB", desc: "\u4E0E\u5B50\u76EE\u6807\u3001\u8BA1\u5212\u6DF1\u5EA6\u6709\u5173" },
+        { id: "persist", name: "\u575A\u6301", desc: "\u4E0E\u8FDE\u7EED\u3001\u7D2F\u8BA1\u6295\u5165\u6709\u5173" },
+        { id: "start", name: "\u8D77\u6B65", desc: "\u7B2C\u4E00\u6B21\u5B8C\u6210\u67D0\u4E2A\u52A8\u4F5C" }
+      ];
+      function of(key) {
+        return CONCEPTS[key] || null;
+      }
+      function all() {
+        return CONCEPTS;
+      }
+      function categoryName(id) {
+        for (var i = 0; i < ACH_CATEGORIES.length; i++) {
+          if (ACH_CATEGORIES[i].id === id) return ACH_CATEGORIES[i].name;
+        }
+        return "";
+      }
+      module.exports = {
+        CONCEPTS,
+        ACH_CATEGORIES,
+        of,
+        all,
+        categoryName
+      };
+    }
+  });
+
+  // ../miniprogram/utils/theme.js
+  var require_theme = __commonJS({
+    "../miniprogram/utils/theme.js"(exports, module) {
+      var THEMES = [
+        { id: "ink", name: "\u6731\u7802", note: "\u5370\u8C31\u611F", accent: "#9E3D2F" },
+        { id: "indigo", name: "\u975B\u9752", note: "\u6863\u6848\u611F", accent: "#2F5A7A" }
+      ];
+      var DEFAULT_THEME = "ink";
+      function isValid(id) {
+        for (var i = 0; i < THEMES.length; i++) if (THEMES[i].id === id) return true;
+        return false;
+      }
+      function normalize(id) {
+        return isValid(id) ? id : DEFAULT_THEME;
+      }
+      function themeClass(id) {
+        return "theme-" + normalize(id);
+      }
+      var NEUTRAL = "#8C8474";
+      function tabbarOf(id) {
+        var key = normalize(id);
+        if (key === "indigo") return { color: "#2F5A7A", suffix: "-indigo" };
+        return { color: "#9E3D2F", suffix: "" };
+      }
+      function forPage(themeId) {
+        var key = normalize(themeId);
+        return { themeClass: themeClass(key), tabbar: tabbarOf(key), theme: key };
+      }
+      function accentOf(id) {
+        var key = normalize(id);
+        for (var i = 0; i < THEMES.length; i++) if (THEMES[i].id === key) return THEMES[i].accent;
+        return THEMES[0].accent;
+      }
+      module.exports = {
+        THEMES,
+        DEFAULT_THEME,
+        NEUTRAL,
+        isValid,
+        normalize,
+        themeClass,
+        tabbarOf,
+        accentOf,
+        forPage
+      };
+    }
+  });
+
+  // ../miniprogram/utils/store.js
+  var require_store = __commonJS({
+    "../miniprogram/utils/store.js"(exports, module) {
+      var rules = require_rules();
+      var concepts = require_concepts();
+      var SCHEMA_VERSION = rules.SCHEMA_VERSION;
+      var STORAGE_KEY = "skill_atlas_state_v1";
+      var GROUPS = [
+        { id: "dev", name: "\u7F16\u7A0B\u5F00\u53D1", color: "#52697A" },
+        { id: "design", name: "\u8BBE\u8BA1", color: "#9C6249" },
+        { id: "language", name: "\u8BED\u8A00", color: "#5E7357" },
+        { id: "softskill", name: "\u8F6F\u6280\u80FD", color: "#8A743D" },
+        { id: "life", name: "\u751F\u6D3B", color: "#A0522D" },
+        { id: "sports", name: "\u8FD0\u52A8", color: "#3F6E6B" },
+        { id: "art", name: "\u827A\u672F", color: "#8A5A6B" },
+        { id: "other", name: "\u5176\u4ED6", color: "#7B7669" }
+      ];
+      var DOMAINS = [
+        { id: "frontend", name: "\u524D\u7AEF\u5F00\u53D1", color: "#52697A", icon: "\u{1F3A8}", group: "dev" },
+        { id: "backend", name: "\u540E\u7AEF\u5F00\u53D1", color: "#6B6252", icon: "\u2699\uFE0F", group: "dev" },
+        { id: "design", name: "\u8BBE\u8BA1", color: "#9C6249", icon: "\u270F\uFE0F", group: "design" },
+        { id: "language", name: "\u8BED\u8A00", color: "#5E7357", icon: "\u{1F30D}", group: "language" },
+        { id: "softskill", name: "\u8F6F\u6280\u80FD", color: "#8A743D", icon: "\u{1F4A1}", group: "softskill" },
+        { id: "life", name: "\u751F\u6D3B", color: "#A0522D", icon: "\u{1F3E0}", group: "life" },
+        { id: "sports", name: "\u8FD0\u52A8", color: "#3F6E6B", icon: "\u{1F3C3}", group: "sports" },
+        { id: "art", name: "\u827A\u672F", color: "#8A5A6B", icon: "\u{1F3AD}", group: "art" },
+        { id: "other", name: "\u5176\u4ED6", color: "#7B7669", icon: "\u2728", group: "other" }
+      ];
+      function groupOfDomain(domainId) {
+        for (var i = 0; i < DOMAINS.length; i++) if (DOMAINS[i].id === domainId) return DOMAINS[i].group;
+        return "other";
+      }
+      var LEVELS = [
+        { min: 0, name: "\u521D\u5B66\u8005", icon: "\u{1F331}" },
+        { min: 100, name: "\u89C1\u4E60\u8005", icon: "\u{1F33F}" },
+        { min: 300, name: "\u5B9E\u8DF5\u8005", icon: "\u{1F333}" },
+        { min: 600, name: "\u8FDB\u9636\u8005", icon: "\u{1F525}" },
+        { min: 1e3, name: "\u7CBE\u901A\u8005", icon: "\u26A1" },
+        { min: 1600, name: "\u5927\u5E08", icon: "\u{1F451}" }
+      ];
+      var ACHIEVEMENTS = [
+        { id: "first_light", name: "\u521D\u6B21\u70B9\u4EAE", icon: "\u{1F31F}", tier: "\u9752\u94DC", category: "start", desc: "\u5B8C\u6210\u7B2C\u4E00\u4E2A\u6280\u80FD", rule: "doneSkills >= 1" },
+        { id: "five_skills", name: "\u5C0F\u6709\u6210\u5C31", icon: "\u{1F3C5}", tier: "\u767D\u94F6", category: "light", desc: "\u5B8C\u6210 5 \u4E2A\u6280\u80FD", rule: "doneSkills >= 5" },
+        { id: "ten_skills", name: "\u6280\u80FD\u8FBE\u4EBA", icon: "\u{1F3C6}", tier: "\u9EC4\u91D1", category: "light", desc: "\u5B8C\u6210 10 \u4E2A\u6280\u80FD", rule: "doneSkills >= 10" },
+        { id: "all_round", name: "\u5168\u9762\u5F00\u82B1", icon: "\u{1F308}", tier: "\u9EC4\u91D1", category: "light", desc: "\u70B9\u4EAE 3 \u4E2A\u4E0D\u540C\u9886\u57DF", rule: "domainLitCount >= 3" },
+        { id: "streak_7", name: "\u4E03\u65E5\u4E0D\u8F8D", icon: "\u{1F525}", tier: "\u767D\u94F6", category: "persist", desc: "\u8FDE\u7EED\u6253\u5361 7 \u5929", rule: "streak >= 7" },
+        { id: "checkin_50", name: "\u6301\u4E4B\u4EE5\u6052", icon: "\u{1F4AA}", tier: "\u9EC4\u91D1", category: "persist", desc: "\u7D2F\u8BA1\u6253\u5361 50 \u6B21", rule: "totalCheckins >= 50" },
+        { id: "goal_master", name: "\u76EE\u6807\u5927\u5E08", icon: "\u{1F3AF}", tier: "\u94BB\u77F3", category: "depth", desc: "\u5B8C\u6210 30 \u4E2A\u5B50\u76EE\u6807", rule: "doneGoals >= 30" },
+        { id: "planner", name: "\u8C0B\u5B9A\u540E\u52A8", icon: "\u{1F4CB}", tier: "\u9752\u94DC", category: "depth", desc: "\u5236\u5B9A 3 \u4E2A\u5B66\u4E60\u8BA1\u5212", rule: "totalPlans >= 3" }
+      ];
+      function uid(prefix) {
+        return (prefix || "id") + "_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+      }
+      function todayStr() {
+        return formatDate(/* @__PURE__ */ new Date());
+      }
+      function formatDate(d) {
+        var y = d.getFullYear();
+        var m = d.getMonth() + 1 < 10 ? "0" + (d.getMonth() + 1) : "" + (d.getMonth() + 1);
+        var day = d.getDate() < 10 ? "0" + d.getDate() : "" + d.getDate();
+        return y + "-" + m + "-" + day;
+      }
+      function addDays(dateStr, n) {
+        var parts = dateStr.split("-");
+        var d = new Date(parts[0], parts[1] - 1, parts[2]);
+        d.setDate(d.getDate() + n);
+        return formatDate(d);
+      }
+      var MIRROR_FILE = "state-mirror.json";
+      var mirrorAvailable = null;
+      function mirrorPath() {
+        try {
+          if (typeof wx === "undefined" || !wx.env || !wx.env.USER_DATA_PATH) return "";
+          return wx.env.USER_DATA_PATH + "/" + MIRROR_FILE;
+        } catch (e) {
+          return "";
+        }
+      }
+      function fsReady() {
+        if (mirrorAvailable !== null) return mirrorAvailable;
+        mirrorAvailable = false;
+        try {
+          mirrorAvailable = !!(typeof wx !== "undefined" && wx.getFileSystemManager && mirrorPath());
+        } catch (e) {
+          mirrorAvailable = false;
+        }
+        return mirrorAvailable;
+      }
+      function writeMirror(state) {
+        if (!fsReady()) return;
+        try {
+          wx.getFileSystemManager().writeFileSync(mirrorPath(), JSON.stringify(state), "utf8");
+        } catch (e) {
+        }
+      }
+      function readMirror() {
+        if (!fsReady()) return null;
+        try {
+          var text = wx.getFileSystemManager().readFileSync(mirrorPath(), "utf8");
+          if (typeof text !== "string" || !text) return null;
+          var obj = JSON.parse(text);
+          if (!obj || typeof obj !== "object" || Array.isArray(obj)) return null;
+          return obj;
+        } catch (e) {
+          return null;
+        }
+      }
+      function syncAwards(state, stats) {
+        if (!state.awards || typeof state.awards !== "object" || Array.isArray(state.awards)) state.awards = {};
+        var added = false;
+        for (var k = 0; k < ACHIEVEMENTS.length; k++) {
+          var a = ACHIEVEMENTS[k];
+          if (state.awards[a.id]) continue;
+          var ok = false;
+          try {
+            ok = evalRule(a.rule, stats);
+          } catch (e) {
+            ok = false;
+          }
+          if (ok) {
+            state.awards[a.id] = todayStr();
+            added = true;
+          }
+        }
+        return added;
+      }
+      function readState() {
+        var raw = null;
+        var fromMirror = false;
+        try {
+          raw = wx.getStorageSync(STORAGE_KEY);
+        } catch (e) {
+          raw = null;
+        }
+        if (typeof raw === "string") {
+          try {
+            raw = JSON.parse(raw);
+          } catch (e) {
+            raw = null;
+          }
+        }
+        if (!raw || typeof raw !== "object" || Array.isArray(raw)) {
+          raw = readMirror();
+          fromMirror = !!raw;
+        }
+        if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+        var migrated = rules.migrateState(raw);
+        if (migrated.changed || fromMirror) {
+          try {
+            wx.setStorageSync(STORAGE_KEY, migrated.state);
+          } catch (e) {
+          }
+        }
+        if (!fromMirror && !hasMirror()) writeMirror(migrated.state);
+        return migrated.state;
+      }
+      function writeState(state) {
+        syncAwards(state, computeStats(state));
+        try {
+          wx.setStorageSync(STORAGE_KEY, state);
+        } catch (e) {
+          return { data: null, error: "CLIENT_EXCEPTION" };
+        }
+        writeMirror(state);
+        return { data: state, error: null };
+      }
+      function hasMirror() {
+        if (!fsReady()) return false;
+        try {
+          wx.getFileSystemManager().accessSync(mirrorPath());
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+      function buildSeed() {
+        var t = todayStr();
+        var skills = [
+          {
+            id: "sk_html",
+            name: "HTML \u8BED\u4E49\u5316",
+            icon: "\u{1F3D7}\uFE0F",
+            domain: "frontend",
+            levelGoal: "\u5165\u95E8",
+            goal: "\u638C\u63E1\u5E38\u7528\u8BED\u4E49\u6807\u7B7E\uFF0C\u80FD\u72EC\u7ACB\u642D\u5EFA\u9875\u9762\u7ED3\u6784",
+            prereqIds: [],
+            goals: [
+              { id: "g1", text: "\u719F\u6089 HTML5 \u5E38\u7528\u6807\u7B7E", done: true },
+              { id: "g2", text: "\u7406\u89E3\u8BED\u4E49\u5316\u4E0E SEO", done: true },
+              { id: "g3", text: "\u5B8C\u6210\u4E00\u4E2A\u9759\u6001\u9875\u9762", done: true }
+            ],
+            status: "done",
+            createdAt: addDays(t, -30),
+            completedAt: addDays(t, -20),
+            color: "#52697A"
+          },
+          {
+            id: "sk_css",
+            name: "CSS \u5E03\u5C40",
+            icon: "\u{1F3A8}",
+            domain: "frontend",
+            levelGoal: "\u8FDB\u9636",
+            goal: "\u719F\u7EC3\u4F7F\u7528 Flex \u4E0E Grid \u5B8C\u6210\u54CD\u5E94\u5F0F\u5E03\u5C40",
+            prereqIds: ["sk_html"],
+            goals: [
+              { id: "g1", text: "\u638C\u63E1 Flexbox", done: true },
+              { id: "g2", text: "\u638C\u63E1 Grid \u5E03\u5C40", done: false },
+              { id: "g3", text: "\u54CD\u5E94\u5F0F\u9002\u914D\u5B9E\u6218", done: false }
+            ],
+            status: "active",
+            createdAt: addDays(t, -18),
+            completedAt: "",
+            color: "#52697A"
+          },
+          {
+            id: "sk_js",
+            name: "JavaScript \u6838\u5FC3",
+            icon: "\u{1F7E8}",
+            domain: "frontend",
+            levelGoal: "\u8FDB\u9636",
+            goal: "\u7406\u89E3\u4F5C\u7528\u57DF\u3001\u5F02\u6B65\u4E0E DOM\uFF0C\u80FD\u5199\u4EA4\u4E92\u903B\u8F91",
+            prereqIds: ["sk_css"],
+            goals: [
+              { id: "g1", text: "\u53D8\u91CF\u4E0E\u4F5C\u7528\u57DF", done: false },
+              { id: "g2", text: "\u5F02\u6B65\u4E0E Promise", done: false },
+              { id: "g3", text: "DOM \u4E8B\u4EF6\u5B9E\u6218", done: false }
+            ],
+            status: "todo",
+            createdAt: addDays(t, -10),
+            completedAt: "",
+            color: "#52697A"
+          },
+          {
+            id: "sk_vue",
+            name: "Vue 3 \u7EC4\u5408\u5F0F API",
+            icon: "\u{1F7E2}",
+            domain: "frontend",
+            levelGoal: "\u7CBE\u901A",
+            goal: "\u80FD\u7528 Composition API \u5F00\u53D1\u7EC4\u4EF6\u4E0E\u72B6\u6001\u7BA1\u7406",
+            prereqIds: ["sk_js"],
+            goals: [
+              { id: "g1", text: "ref \u4E0E reactive", done: false },
+              { id: "g2", text: "computed \u4E0E watch", done: false }
+            ],
+            status: "todo",
+            createdAt: addDays(t, -5),
+            completedAt: "",
+            color: "#52697A"
+          },
+          {
+            id: "sk_git",
+            name: "Git \u534F\u4F5C",
+            icon: "\u{1F333}",
+            domain: "softskill",
+            levelGoal: "\u5165\u95E8",
+            goal: "\u638C\u63E1\u5206\u652F\u7BA1\u7406\u4E0E\u56E2\u961F\u534F\u4F5C\u6D41\u7A0B",
+            prereqIds: [],
+            goals: [
+              { id: "g1", text: "\u5E38\u7528\u547D\u4EE4", done: true },
+              { id: "g2", text: "\u5206\u652F\u7B56\u7565", done: true }
+            ],
+            status: "done",
+            createdAt: addDays(t, -28),
+            completedAt: addDays(t, -12),
+            color: "#8A743D"
+          },
+          {
+            id: "sk_english",
+            name: "\u6280\u672F\u82F1\u8BED\u9605\u8BFB",
+            icon: "\u{1F4D6}",
+            domain: "language",
+            levelGoal: "\u8FDB\u9636",
+            goal: "\u80FD\u6D41\u7545\u9605\u8BFB\u82F1\u6587\u6280\u672F\u6587\u6863",
+            prereqIds: [],
+            goals: [
+              { id: "g1", text: "\u6BCF\u65E5\u7CBE\u8BFB\u4E00\u7BC7\u6587\u6863", done: false }
+            ],
+            status: "active",
+            createdAt: addDays(t, -7),
+            completedAt: "",
+            color: "#5E7357"
+          },
+          {
+            id: "sk_cook",
+            name: "\u5BB6\u5E38\u70F9\u996A",
+            icon: "\u{1F373}",
+            domain: "life",
+            levelGoal: "\u5165\u95E8",
+            goal: "\u638C\u63E1\u51E0\u9053\u5BB6\u5E38\u83DC\uFF0C\u80FD\u72EC\u7ACB\u5B89\u6392\u4E00\u5468\u665A\u9910",
+            prereqIds: [],
+            goals: [
+              { id: "g1", text: "\u5B66\u4F1A\u4E09\u9053\u5BB6\u5E38\u83DC", done: true },
+              { id: "g2", text: "\u72EC\u7ACB\u5B8C\u6210\u4E00\u9910", done: false }
+            ],
+            status: "active",
+            createdAt: addDays(t, -6),
+            completedAt: "",
+            color: "#A0522D"
+          },
+          {
+            id: "sk_run",
+            name: "\u89C4\u5F8B\u8DD1\u6B65",
+            icon: "\u{1F3C3}",
+            domain: "sports",
+            levelGoal: "\u5165\u95E8",
+            goal: "\u517B\u6210\u89C4\u5F8B\u8FD0\u52A8\u4E60\u60EF\uFF0C\u80FD\u8FDE\u7EED\u5B8C\u6210 5 \u516C\u91CC",
+            prereqIds: [],
+            goals: [
+              { id: "g1", text: "\u6BCF\u5468\u8DD1\u6B65\u4E09\u6B21", done: false },
+              { id: "g2", text: "\u5B8C\u6210\u4E00\u6B21 5 \u516C\u91CC", done: false }
+            ],
+            status: "active",
+            createdAt: addDays(t, -4),
+            completedAt: "",
+            color: "#3F6E6B"
+          },
+          {
+            id: "sk_sketch",
+            name: "\u7D20\u63CF\u57FA\u7840",
+            icon: "\u{1F3AD}",
+            domain: "art",
+            levelGoal: "\u5165\u95E8",
+            goal: "\u638C\u63E1\u7EBF\u6761\u4E0E\u660E\u6697\uFF0C\u80FD\u5B8C\u6210\u4E00\u5E45\u9759\u7269\u7D20\u63CF",
+            prereqIds: [],
+            goals: [
+              { id: "g1", text: "\u7EC3\u4E60\u7EBF\u6761\u4E0E\u6784\u56FE", done: false },
+              { id: "g2", text: "\u5B8C\u6210\u4E00\u5E45\u9759\u7269", done: false }
+            ],
+            status: "active",
+            createdAt: addDays(t, -2),
+            completedAt: "",
+            color: "#8A5A6B"
+          },
+          {
+            id: "sk_badminton",
+            name: "\u6B63\u624B\u9AD8\u8FDC\u7403",
+            icon: "\u{1F3F8}",
+            domain: "sports",
+            levelGoal: "\u5165\u95E8",
+            goal: "\u628A\u7403\u7A33\u5B9A\u6253\u5230\u5BF9\u65B9\u540E\u573A\u5E95\u7EBF",
+            prereqIds: [],
+            goals: [
+              { id: "g1", text: "\u51FB\u7403\u70B9\u5728\u53F3\u80A9\u524D\u4E0A\u65B9", done: true },
+              { id: "g2", text: "\u62CD\u9762\u89E6\u7403\u77AC\u95F4\u6B63\u5BF9", done: false },
+              { id: "g3", text: "\u8FDE\u7EED\u5BF9\u62C9 20 \u62CD\u4E0D\u5931\u8BEF", done: false }
+            ],
+            status: "active",
+            createdAt: addDays(t, -16),
+            completedAt: "",
+            color: "#3F6E6B"
+          },
+          {
+            id: "sk_pingpong",
+            name: "\u6413\u7403",
+            icon: "\u{1F3D3}",
+            domain: "sports",
+            levelGoal: "\u5165\u95E8",
+            goal: "\u80FD\u63A7\u5236\u6413\u7403\u843D\u70B9\u4E0E\u65CB\u8F6C\uFF0C\u63A5\u4F4F\u5BF9\u65B9\u4E0B\u65CB",
+            prereqIds: [],
+            goals: [
+              { id: "g1", text: "\u62CD\u9762\u540E\u4EF0\u7EA6 45 \u5EA6", done: true },
+              { id: "g2", text: "\u89E6\u7403\u4E2D\u4E0B\u90E8\u5411\u524D\u4E0B\u65B9\u6469\u64E6", done: false }
+            ],
+            status: "active",
+            createdAt: addDays(t, -12),
+            completedAt: "",
+            color: "#3F6E6B"
+          },
+          {
+            id: "sk_tennis",
+            name: "\u53D1\u7403\u4E0A\u65CB",
+            icon: "\u{1F3BE}",
+            domain: "sports",
+            levelGoal: "\u8FDB\u9636",
+            goal: "\u53D1\u51FA\u7A33\u5B9A\u4E0A\u65CB\uFF0C\u4E8C\u53D1\u4E0D\u53CC\u8BEF",
+            prereqIds: [],
+            goals: [
+              { id: "g1", text: "\u629B\u7403\u7A0D\u504F\u5DE6\u524D\u4E0A\u65B9", done: true },
+              { id: "g2", text: "\u5237\u7403\u7531\u4E0B\u5411\u4E0A\u5305\u4F4F\u7403", done: false },
+              { id: "g3", text: "\u8FDE\u7EED 20 \u4E2A\u4E8C\u53D1\u8FDB\u533A", done: false }
+            ],
+            status: "active",
+            createdAt: addDays(t, -9),
+            completedAt: "",
+            color: "#3F6E6B"
+          },
+          {
+            id: "sk_soup",
+            name: "\u8001\u706B\u4F8B\u6C64",
+            icon: "\u{1F372}",
+            domain: "life",
+            levelGoal: "\u5165\u95E8",
+            goal: "\u638C\u63E1\u7172\u6C64\u706B\u5019\u4E0E\u4E0B\u6599\u987A\u5E8F\uFF0C\u6C64\u6E05\u4E0D\u6D51",
+            prereqIds: [],
+            goals: [
+              { id: "g1", text: "\u51B7\u6C34\u4E0B\u6599\uFF0C\u712F\u6C34\u53BB\u6D6E\u6CAB", done: true },
+              { id: "g2", text: "\u5C0F\u706B 2.5 \u5C0F\u65F6\u4E0D\u6CB8", done: false },
+              { id: "g3", text: "\u76D0\u6700\u540E\u653E\uFF0C\u4E0D\u65E9\u8C03", done: false }
+            ],
+            status: "active",
+            createdAt: addDays(t, -7),
+            completedAt: "",
+            color: "#A0522D"
+          }
+        ];
+        var events = [
+          { id: uid("ev"), skillId: "sk_html", type: "complete", text: "\u70B9\u4EAE\u5FBD\u7AE0\u300CHTML \u8BED\u4E49\u5316\u300D", date: addDays(t, -20), time: "20:10" },
+          { id: uid("ev"), skillId: "sk_git", type: "complete", text: "\u70B9\u4EAE\u5FBD\u7AE0\u300CGit \u534F\u4F5C\u300D", date: addDays(t, -12), time: "09:30" },
+          { id: uid("ev"), skillId: "sk_css", type: "goal", text: "\u5B8C\u6210\u5B50\u76EE\u6807\uFF1A\u638C\u63E1 Flexbox", date: addDays(t, -3), time: "21:15" },
+          { id: uid("ev"), skillId: "sk_english", type: "checkin", text: "\u6253\u5361\uFF1A\u7CBE\u8BFB MDN \u6587\u6863", date: addDays(t, -1), time: "08:00" }
+        ];
+        return {
+          schemaVersion: SCHEMA_VERSION,
+          profile: { name: "\u5B66\u4E60\u8005", title: "\u6301\u7EED\u7CBE\u8FDB\uFF0C\u6BCF\u5929\u8FDB\u6B65\u4E00\u70B9\u70B9" },
+          skills,
+          events,
+          checkins: [
+            { id: uid("ck"), skillId: "sk_css", date: addDays(t, -3) },
+            { id: uid("ck"), skillId: "sk_english", date: addDays(t, -1) },
+            { id: uid("ck"), skillId: "sk_badminton", date: addDays(t, -1) },
+            { id: uid("ck"), skillId: "sk_badminton", date: addDays(t, -3) },
+            { id: uid("ck"), skillId: "sk_badminton", date: addDays(t, -6) },
+            { id: uid("ck"), skillId: "sk_badminton", date: addDays(t, -8) },
+            { id: uid("ck"), skillId: "sk_badminton", date: addDays(t, -12) },
+            { id: uid("ck"), skillId: "sk_badminton", date: addDays(t, -15) },
+            { id: uid("ck"), skillId: "sk_soup", date: addDays(t, -2) },
+            { id: uid("ck"), skillId: "sk_soup", date: addDays(t, -9) },
+            { id: uid("ck"), skillId: "sk_tennis", date: addDays(t, -4) },
+            { id: uid("ck"), skillId: "sk_pingpong", date: addDays(t, -5) },
+            { id: uid("ck"), skillId: "sk_pingpong", date: addDays(t, -11) }
+          ],
+          plans: [
+            { id: uid("pl"), skillId: "sk_css", title: "\u5B8C\u6210 Grid \u5E03\u5C40\u5B50\u76EE\u6807", date: t, done: false },
+            { id: uid("pl"), skillId: "sk_js", title: "\u5B66\u4E60 JavaScript \u4F5C\u7528\u57DF", date: addDays(t, 1), done: false }
+          ],
+          createdAt: t,
+          // 新装默认没看过引导。buildSeed 只在"完全没有数据"时执行，
+          // 所以这个字段天然等价于"这是第一次打开"。
+          onboarded: false,
+          // 导出备份次数（M3 备份意识指标的计数来源）。导出是本地行为，改完写盘 + 镜像同步。
+          exportCount: 0
+        };
+      }
+      function ensureState() {
+        var state = readState();
+        if (!state) {
+          state = rules.migrateState(buildSeed()).state;
+          writeState(state);
+        } else {
+          if (syncAwards(state, computeStats(state))) writeState(state);
+        }
+        return state;
+      }
+      function computeStats(state) {
+        var skills = state.skills || [];
+        var doneSkills = 0, activeSkills = 0, doneGoals = 0, totalGoals = 0, exp = 0;
+        var domainSet = {};
+        var i, j;
+        for (i = 0; i < skills.length; i++) {
+          var s = skills[i];
+          var gs = s.goals || [];
+          for (j = 0; j < gs.length; j++) {
+            totalGoals++;
+            if (gs[j].done) {
+              doneGoals++;
+              exp += 10;
+            }
+          }
+          if (s.status === "done") {
+            doneSkills++;
+            exp += 50;
+            domainSet[s.domain] = 1;
+          } else {
+            activeSkills++;
+          }
+        }
+        var checkins = state.checkins || [];
+        exp += checkins.length * 5;
+        var dateSet = {};
+        for (i = 0; i < checkins.length; i++) dateSet[checkins[i].date] = 1;
+        var streak = 0;
+        var cursor = todayStr();
+        if (!dateSet[cursor]) cursor = addDays(cursor, -1);
+        while (dateSet[cursor]) {
+          streak++;
+          cursor = addDays(cursor, -1);
+        }
+        var levelIndex = 0;
+        for (i = 0; i < LEVELS.length; i++) {
+          if (exp >= LEVELS[i].min) levelIndex = i;
+        }
+        var nextMin = levelIndex + 1 < LEVELS.length ? LEVELS[levelIndex + 1].min : LEVELS[levelIndex].min;
+        var curMin = LEVELS[levelIndex].min;
+        var levelProgress = nextMin > curMin ? Math.min(100, Math.round((exp - curMin) / (nextMin - curMin) * 100)) : 100;
+        return {
+          totalSkills: skills.length,
+          doneSkills,
+          activeSkills,
+          totalGoals,
+          doneGoals,
+          completionRate: skills.length ? Math.round(doneSkills / skills.length * 100) : 0,
+          streak,
+          totalCheckins: checkins.length,
+          totalPlans: (state.plans || []).length,
+          exp,
+          levelIndex,
+          level: LEVELS[levelIndex],
+          nextLevel: levelIndex + 1 < LEVELS.length ? LEVELS[levelIndex + 1] : null,
+          levelProgress,
+          domainLitCount: Object.keys(domainSet).length,
+          // M2 活跃周数（PRD 2.3 口径）：近 30 天内有练习记录的自然周数，周一为一周起点
+          activeWeeks: rules.activeWeeks(checkins, todayStr()),
+          // M3 备份意识：导出备份累计次数（由 exportData 自增，随状态持久化）
+          exportCount: typeof state.exportCount === "number" && isFinite(state.exportCount) && state.exportCount > 0 ? Math.floor(state.exportCount) : 0
+        };
+      }
+      function decorateSkill(skill, state) {
+        var prereqs = skill.prereqIds || [];
+        var allMet = true;
+        for (var i = 0; i < prereqs.length; i++) {
+          var p = findById(state.skills, prereqs[i]);
+          if (!p || p.status !== "done") {
+            allMet = false;
+            break;
+          }
+        }
+        var viewStatus = "active";
+        if (skill.status === "done") viewStatus = "done";
+        else if (!allMet) viewStatus = "locked";
+        var doneCount = 0;
+        var gs = skill.goals || [];
+        for (var j = 0; j < gs.length; j++) if (gs[j].done) doneCount++;
+        var domain = findDomain(skill.domain);
+        return {
+          id: skill.id,
+          name: skill.name,
+          icon: skill.icon,
+          domain: skill.domain,
+          group: groupOfDomain(skill.domain),
+          domainName: domain ? domain.name : "\u5176\u4ED6",
+          domainColor: domain ? domain.color : skill.color || "#8C8474",
+          levelGoal: skill.levelGoal,
+          goal: skill.goal,
+          prereqIds: prereqs,
+          whyLearn: typeof skill.whyLearn === "string" ? skill.whyLearn : "",
+          motif: typeof skill.motif === "string" ? skill.motif : "",
+          badge: skill.badge || null,
+          badgeHistory: Array.isArray(skill.badgeHistory) ? skill.badgeHistory : [],
+          wasLit: skill.status === "done" || Array.isArray(skill.badgeHistory) && skill.badgeHistory.length > 0,
+          goals: gs,
+          status: skill.status,
+          viewStatus,
+          goalTotal: gs.length,
+          goalDone: doneCount,
+          completedAt: typeof skill.completedAt === "string" ? skill.completedAt : "",
+          goalProgress: gs.length ? Math.round(doneCount / gs.length * 100) : 0,
+          isLocked: viewStatus === "locked",
+          isDone: viewStatus === "done",
+          prereqNames: (function() {
+            var names = [];
+            for (var k = 0; k < prereqs.length; k++) {
+              var p2 = findById(state.skills, prereqs[k]);
+              if (p2 && p2.status !== "done") names.push(p2.name);
+            }
+            return names;
+          })()
+        };
+      }
+      function findById(list, id) {
+        list = list || [];
+        for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+        return null;
+      }
+      function findDomain(id) {
+        for (var i = 0; i < DOMAINS.length; i++) if (DOMAINS[i].id === id) return DOMAINS[i];
+        return null;
+      }
+      function pushEvent(state, skillId, type, text) {
+        var d = /* @__PURE__ */ new Date();
+        var hh = d.getHours() < 10 ? "0" + d.getHours() : "" + d.getHours();
+        var mm = d.getMinutes() < 10 ? "0" + d.getMinutes() : "" + d.getMinutes();
+        state.events.unshift({ id: uid("ev"), skillId, type, text, date: todayStr(), time: hh + ":" + mm });
+      }
+      function init() {
+        var state = ensureState();
+        return { data: decorateState(state), error: null };
+      }
+      function decorateState(state) {
+        var decorated = [];
+        for (var i = 0; i < state.skills.length; i++) decorated.push(decorateSkill(state.skills[i], state));
+        var stats = computeStats(state);
+        var badges = computeBadges(state, stats);
+        return {
+          schemaVersion: state.schemaVersion || SCHEMA_VERSION,
+          profile: state.profile,
+          skills: decorated,
+          rawSkills: state.skills,
+          events: state.events || [],
+          plans: state.plans || [],
+          checkins: state.checkins || [],
+          stats,
+          badges,
+          domains: DOMAINS,
+          groups: GROUPS,
+          levels: LEVELS,
+          theme: require_theme().normalize(state.theme),
+          createdAt: state.createdAt
+        };
+      }
+      function computeBadges(state, stats) {
+        var earnedMap = {};
+        var skills = state.skills || [];
+        for (var i = 0; i < skills.length; i++) {
+          if (skills[i].status === "done") earnedMap["skill_" + skills[i].id] = 1;
+        }
+        var result = [];
+        for (var k = 0; k < ACHIEVEMENTS.length; k++) {
+          var a = ACHIEVEMENTS[k];
+          var earnedAt = state.awards && typeof state.awards === "object" ? state.awards[a.id] : "";
+          var current = false;
+          try {
+            current = evalRule(a.rule, stats);
+          } catch (e) {
+            current = false;
+          }
+          var prog = ruleProgress(a.rule, stats);
+          result.push({
+            id: a.id,
+            name: a.name,
+            icon: a.icon,
+            tier: a.tier,
+            category: a.category,
+            categoryName: concepts.categoryName(a.category),
+            desc: a.desc,
+            kind: "achievement",
+            earned: !!(earnedAt || current),
+            earnedAt: typeof earnedAt === "string" ? earnedAt : "",
+            metric: prog.metric,
+            current: prog.current,
+            target: prog.target,
+            progress: prog.target ? Math.min(100, Math.round(prog.current / prog.target * 100)) : 0
+          });
+        }
+        return result;
+      }
+      function ruleProgress(rule, ctx) {
+        var m = typeof rule === "string" ? rule.match(/^(\w+)\s*>=\s*(\d+)$/) : null;
+        if (!m) return { metric: "", current: 0, target: 0 };
+        var c = ctx && typeof ctx[m[1]] === "number" ? ctx[m[1]] : 0;
+        return { metric: m[1], current: Math.max(0, c), target: parseInt(m[2], 10) };
+      }
+      function evalRule(rule, ctx) {
+        var m;
+        m = rule.match(/^(\w+)\s*>=\s*(\d+)$/);
+        if (m) return (ctx[m[1]] || 0) >= parseInt(m[2], 10);
+        return false;
+      }
+      function getState() {
+        var state = ensureState();
+        return { data: decorateState(state), error: null };
+      }
+      function updateProfile(profile) {
+        var state = ensureState();
+        state.profile = Object.assign({}, state.profile, profile);
+        var r = writeState(state);
+        return r.error ? r : { data: decorateState(state), error: null };
+      }
+      function setTheme(id) {
+        var theme = require_theme();
+        if (!theme.isValid(id)) return { data: null, error: "INVALID_PAYLOAD" };
+        var state = ensureState();
+        state.theme = id;
+        var r = writeState(state);
+        return r.error ? r : { data: decorateState(state), error: null };
+      }
+      function addSkill(payload) {
+        var state = ensureState();
+        if (!payload.name) return { data: null, error: "INVALID_PAYLOAD" };
+        var name = rules.sanitizeText(payload.name, 40);
+        if (!name) return { data: null, error: "INVALID_PAYLOAD" };
+        var pre = payload.prereqIds || [];
+        for (var pi = 0; pi < pre.length; pi++) {
+          if (!findById(state.skills, pre[pi])) return { data: null, error: "INVALID_PREREQ" };
+        }
+        var domain = findDomain(payload.domain) || DOMAINS[DOMAINS.length - 1];
+        var goals = [];
+        var rawGoals = payload.goals || [];
+        for (var i = 0; i < rawGoals.length; i++) {
+          if (rawGoals[i]) goals.push({ id: uid("g"), text: rules.sanitizeText(rawGoals[i], 60), done: false });
+        }
+        var skill = {
+          id: uid("sk"),
+          name,
+          icon: payload.icon || "\u2B50",
+          domain: domain.id,
+          levelGoal: payload.levelGoal || "\u5165\u95E8",
+          goal: rules.sanitizeText(payload.goal || "", 120),
+          whyLearn: rules.sanitizeText(payload.whyLearn || "", 120),
+          motif: rules.sanitizeText(payload.motif || "", 20),
+          prereqIds: pre,
+          goals,
+          status: "active",
+          badge: null,
+          createdAt: todayStr(),
+          completedAt: "",
+          color: domain.color
+        };
+        state.skills.push(skill);
+        pushEvent(state, skill.id, "create", "\u521B\u5EFA\u6280\u80FD\u300C" + skill.name + "\u300D");
+        var r = writeState(state);
+        return r.error ? r : { data: decorateState(state), error: null };
+      }
+      function updateSkill(id, payload) {
+        var state = ensureState();
+        var skill = findById(state.skills, id);
+        if (!skill) return { data: null, error: "NOT_FOUND_OR_FORBIDDEN" };
+        if (payload.prereqIds !== void 0) {
+          var pre = payload.prereqIds || [];
+          for (var pi = 0; pi < pre.length; pi++) {
+            if (pre[pi] === id) return { data: null, error: "CYCLE_DETECTED" };
+            if (!findById(state.skills, pre[pi])) return { data: null, error: "INVALID_PREREQ" };
+          }
+          if (rules.wouldCreateCycle(state.skills, id, pre)) return { data: null, error: "CYCLE_DETECTED" };
+          skill.prereqIds = pre;
+        }
+        if (payload.name !== void 0) skill.name = rules.sanitizeText(payload.name, 40) || skill.name;
+        if (payload.icon !== void 0) skill.icon = payload.icon;
+        if (payload.domain !== void 0) {
+          var d = findDomain(payload.domain);
+          skill.domain = payload.domain;
+          skill.color = d ? d.color : skill.color;
+        }
+        if (payload.levelGoal !== void 0) skill.levelGoal = payload.levelGoal;
+        if (payload.goal !== void 0) skill.goal = rules.sanitizeText(payload.goal, 120);
+        if (payload.whyLearn !== void 0) skill.whyLearn = rules.sanitizeText(payload.whyLearn, 120);
+        if (payload.motif !== void 0) skill.motif = rules.sanitizeText(payload.motif, 20);
+        if (payload.goals !== void 0) {
+          var old = skill.goals || [];
+          var ng = [];
+          for (var i = 0; i < payload.goals.length; i++) {
+            var g = payload.goals[i];
+            if (typeof g === "string") ng.push({ id: uid("g"), text: rules.sanitizeText(g, 60), done: false });
+            else {
+              var prev = findById(old, g.id);
+              ng.push({ id: g.id || uid("g"), text: rules.sanitizeText(g.text, 60), done: prev ? prev.done : false });
+            }
+          }
+          skill.goals = ng;
+          var aliveIds = {};
+          for (var gj = 0; gj < ng.length; gj++) aliveIds[ng[gj].id] = 1;
+          for (var cj = 0; cj < (state.checkins || []).length; cj++) {
+            var ck = state.checkins[cj];
+            if (!ck || ck.skillId !== id) continue;
+            if (ck.goalId && !aliveIds[ck.goalId]) ck.goalId = "";
+          }
+        }
+        var r = writeState(state);
+        return r.error ? r : { data: decorateState(state), error: null };
+      }
+      function removeSkill(id) {
+        var state = ensureState();
+        var idx = -1;
+        for (var i = 0; i < state.skills.length; i++) if (state.skills[i].id === id) idx = i;
+        if (idx < 0) return { data: null, error: "NOT_FOUND_OR_FORBIDDEN" };
+        var name = state.skills[idx].name;
+        state.skills.splice(idx, 1);
+        var removedCheckins = (state.checkins || []).filter(function(c) {
+          return c && c.skillId === id;
+        }).length;
+        state.checkins = (state.checkins || []).filter(function(c) {
+          return !(c && c.skillId === id);
+        });
+        state.plans = (state.plans || []).filter(function(p) {
+          return !(p && p.skillId === id);
+        });
+        for (var j = 0; j < state.skills.length; j++) {
+          state.skills[j].prereqIds = (state.skills[j].prereqIds || []).filter(function(x) {
+            return x !== id;
+          });
+        }
+        pushEvent(state, id, "remove", "\u5220\u9664\u6280\u80FD\u300C" + name + "\u300D" + (removedCheckins ? "\uFF0C\u540C\u65F6\u6E05\u7406 " + removedCheckins + " \u6761\u7EC3\u4E60\u8BB0\u5F55" : ""));
+        var r = writeState(state);
+        return r.error ? r : { data: decorateState(state), error: null };
+      }
+      function toggleGoal(skillId, goalId) {
+        var state = ensureState();
+        var skill = findById(state.skills, skillId);
+        if (!skill) return { data: null, error: "NOT_FOUND" };
+        var g = findById(skill.goals, goalId);
+        if (!g) return { data: null, error: "NOT_FOUND" };
+        if (skill.status === "done") return { data: decorateState(state), error: "ALREADY_DONE" };
+        if (rules.viewState(skill, state.skills) === "locked") return { data: null, error: "LOCKED" };
+        g.done = !g.done;
+        if (g.done) pushEvent(state, skillId, "goal", "\u5B8C\u6210\u5B50\u76EE\u6807\uFF1A" + g.text);
+        var r = writeState(state);
+        return r.error ? r : { data: decorateState(state), error: null };
+      }
+      function completeSkill(skillId) {
+        var state = ensureState();
+        var skill = findById(state.skills, skillId);
+        var guard = rules.guardTransition(skill, "complete", state.skills);
+        if (!guard.ok) return { data: decorateState(state), error: guard.code };
+        skill.status = guard.to;
+        skill.completedAt = todayStr();
+        for (var i = 0; i < skill.goals.length; i++) skill.goals[i].done = true;
+        skill.badge = rules.buildBadgeEvidence(skill, state.skills, todayStr());
+        if (!Array.isArray(skill.badgeHistory)) skill.badgeHistory = [];
+        skill.badgeHistory.push(skill.badge);
+        pushEvent(state, skillId, "complete", "\u70B9\u4EAE\u5FBD\u7AE0\u300C" + skill.name + "\u300D");
+        var r = writeState(state);
+        return r.error ? r : { data: decorateState(state), error: null };
+      }
+      function reopenSkill(skillId) {
+        var state = ensureState();
+        var skill = findById(state.skills, skillId);
+        var guard = rules.guardTransition(skill, "reopen", state.skills);
+        if (!guard.ok) return { data: decorateState(state), error: guard.code };
+        skill.status = guard.to;
+        skill.completedAt = "";
+        if (skill.badge && typeof skill.badge === "object") {
+          if (!Array.isArray(skill.badgeHistory)) skill.badgeHistory = [];
+          var dup = false;
+          for (var h = 0; h < skill.badgeHistory.length; h++) {
+            if (skill.badgeHistory[h] && skill.badgeHistory[h].litAt === skill.badge.litAt) {
+              dup = true;
+              break;
+            }
+          }
+          if (!dup) skill.badgeHistory.push(skill.badge);
+        }
+        skill.badge = null;
+        pushEvent(state, skillId, "reopen", "\u91CD\u65B0\u5F00\u542F\u6280\u80FD\u300C" + skill.name + "\u300D");
+        var r = writeState(state);
+        return r.error ? r : { data: decorateState(state), error: null };
+      }
+      function checkin(skillId, payload) {
+        var state = ensureState();
+        var skill = findById(state.skills, skillId);
+        if (!skill) return { data: null, error: "NOT_FOUND" };
+        var p = payload && typeof payload === "object" ? payload : { note: payload };
+        var content = rules.sanitizeText(p.content, 80);
+        var note = rules.sanitizeText(p.note, 120);
+        var duration = typeof p.duration === "number" && isFinite(p.duration) && p.duration >= 0 ? Math.round(p.duration) : 0;
+        var goalId = typeof p.goalId === "string" ? p.goalId : "";
+        if (goalId && (!skill.goals || !findById(skill.goals, goalId))) goalId = "";
+        state.checkins.push({
+          id: uid("ck"),
+          skillId,
+          date: todayStr(),
+          content,
+          note,
+          duration,
+          goalId
+        });
+        var label = content || note || skill.name;
+        pushEvent(state, skillId, "checkin", "\u7EC3\u4E60\uFF1A" + rules.sanitizeText(label, 50));
+        var r = writeState(state);
+        return r.error ? r : { data: decorateState(state), error: null };
+      }
+      function addPlan(payload) {
+        var state = ensureState();
+        if (!payload || typeof payload !== "object") return { data: null, error: "INVALID_PAYLOAD" };
+        var title = rules.sanitizeText(payload.title, 40);
+        if (!title) return { data: null, error: "INVALID_PAYLOAD" };
+        var skillId = payload.skillId || "";
+        if (skillId && !findById(state.skills, skillId)) return { data: null, error: "INVALID_PREREQ" };
+        state.plans.push({
+          id: uid("pl"),
+          skillId,
+          title,
+          date: payload.date || todayStr(),
+          done: false
+        });
+        pushEvent(state, skillId, "plan", "\u5236\u5B9A\u8BA1\u5212\uFF1A" + title);
+        var r = writeState(state);
+        return r.error ? r : { data: decorateState(state), error: null };
+      }
+      function togglePlan(planId) {
+        var state = ensureState();
+        var p = findById(state.plans, planId);
+        if (!p) return { data: null, error: "NOT_FOUND_OR_FORBIDDEN" };
+        p.done = !p.done;
+        if (p.done) pushEvent(state, p.skillId, "plan", "\u5B8C\u6210\u8BA1\u5212\uFF1A" + p.title);
+        var r = writeState(state);
+        return r.error ? r : { data: decorateState(state), error: null };
+      }
+      function delayPlan(planId, days) {
+        var state = ensureState();
+        var p = findById(state.plans, planId);
+        if (!p) return { data: null, error: "NOT_FOUND_OR_FORBIDDEN" };
+        var n = typeof days === "number" && isFinite(days) && days > 0 ? Math.round(days) : 1;
+        var today = todayStr();
+        var from = typeof p.date === "string" && p.date > today ? p.date : today;
+        p.date = addDays(from, n);
+        p.done = false;
+        pushEvent(state, p.skillId, "plan", "\u987A\u5EF6\u8BA1\u5212\uFF1A" + p.title + "\uFF08\u5230 " + p.date + "\uFF09");
+        var r = writeState(state);
+        return r.error ? r : { data: decorateState(state), error: null };
+      }
+      function updatePlan(planId, payload) {
+        var state = ensureState();
+        var p = findById(state.plans, planId);
+        if (!p) return { data: null, error: "NOT_FOUND_OR_FORBIDDEN" };
+        if (!payload || typeof payload !== "object") return { data: null, error: "INVALID_PAYLOAD" };
+        if (payload.title !== void 0) {
+          var title = rules.sanitizeText(payload.title, 40);
+          if (!title) return { data: null, error: "INVALID_PAYLOAD" };
+          p.title = title;
+        }
+        if (payload.skillId !== void 0) {
+          var skillId = payload.skillId || "";
+          if (skillId && !findById(state.skills, skillId)) return { data: null, error: "INVALID_PREREQ" };
+          p.skillId = skillId;
+        }
+        if (payload.date !== void 0) {
+          var date = rules.sanitizeText(payload.date, 10);
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return { data: null, error: "INVALID_PAYLOAD" };
+          p.date = date;
+        }
+        var r = writeState(state);
+        return r.error ? r : { data: decorateState(state), error: null };
+      }
+      function removePlan(planId) {
+        var state = ensureState();
+        var idx = -1;
+        for (var i = 0; i < state.plans.length; i++) if (state.plans[i].id === planId) idx = i;
+        if (idx < 0) return { data: null, error: "NOT_FOUND_OR_FORBIDDEN" };
+        state.plans.splice(idx, 1);
+        var r = writeState(state);
+        return r.error ? r : { data: decorateState(state), error: null };
+      }
+      function exportData() {
+        var state = ensureState();
+        return { data: JSON.stringify(state, null, 2), error: null };
+      }
+      function recordExport() {
+        var state = ensureState();
+        state.exportCount = (typeof state.exportCount === "number" && isFinite(state.exportCount) ? state.exportCount : 0) + 1;
+        var r = writeState(state);
+        return r.error ? r : { data: state.exportCount, error: null };
+      }
+      function importData(jsonStr) {
+        var parsed;
+        try {
+          parsed = JSON.parse(jsonStr);
+        } catch (e) {
+          return { data: null, error: "INVALID_JSON" };
+        }
+        if (!parsed || typeof parsed !== "object" || Array.isArray(parsed) || !Array.isArray(parsed.skills)) return { data: null, error: "INVALID_FORMAT" };
+        var migrated = rules.migrateState(parsed);
+        var r = writeState(migrated.state);
+        return r.error ? r : { data: decorateState(migrated.state), error: null };
+      }
+      function resetToSeed() {
+        var state = buildSeed();
+        var prev = ensureState() || {};
+        state.theme = require_theme().normalize(prev.theme);
+        state.onboarded = prev.onboarded !== false;
+        state.exportCount = typeof prev.exportCount === "number" && prev.exportCount > 0 ? prev.exportCount : 0;
+        var r = writeState(state);
+        return r.error ? r : { data: decorateState(state), error: null };
+      }
+      function clearAll() {
+        var prev = ensureState() || {};
+        var state = {
+          schemaVersion: SCHEMA_VERSION,
+          profile: { name: "\u5B66\u4E60\u8005", title: "\u6301\u7EED\u7CBE\u8FDB\uFF0C\u6BCF\u5929\u8FDB\u6B65\u4E00\u70B9\u70B9" },
+          skills: [],
+          events: [],
+          checkins: [],
+          plans: [],
+          createdAt: todayStr(),
+          // 清空是清内容，不是清偏好：主题留着，否则用户会以为"清空把我设置也搞没了"
+          theme: require_theme().normalize(prev.theme),
+          // 清空也不是第一次打开：用户已经知道这个产品怎么用了
+          onboarded: prev.onboarded !== false,
+          // 导出次数同样是行为记录，不随内容清空——否则 M3 指标会被一次误清归零
+          exportCount: typeof prev.exportCount === "number" && prev.exportCount > 0 ? prev.exportCount : 0
+        };
+        var r = writeState(state);
+        return r.error ? r : { data: decorateState(state), error: null };
+      }
+      function getBadgeEvidence(skillId) {
+        var state = ensureState();
+        var skill = findById(state.skills, skillId);
+        if (!skill) return { data: null, error: "NOT_FOUND" };
+        var history2 = Array.isArray(skill.badgeHistory) ? skill.badgeHistory : [];
+        if (skill.status === "done" && skill.badge) {
+          return { data: skill.badge, index: history2.length, total: history2.length, error: null };
+        }
+        if (history2.length) {
+          return { data: history2[history2.length - 1], index: history2.length, total: history2.length, error: null };
+        }
+        return { data: null, error: "NO_EVIDENCE" };
+      }
+      function getBadgeHistory(skillId) {
+        var state = ensureState();
+        var skill = findById(state.skills, skillId);
+        if (!skill) return { data: [], error: "NOT_FOUND" };
+        var history2 = Array.isArray(skill.badgeHistory) ? skill.badgeHistory.slice() : [];
+        history2.reverse();
+        return { data: history2, error: null };
+      }
+      function isOnboarded() {
+        var state = ensureState();
+        return state.onboarded !== false;
+      }
+      function setOnboarded(v) {
+        var state = ensureState();
+        state.onboarded = v !== false;
+        var r = writeState(state);
+        return r.error ? r : { data: state.onboarded, error: null };
+      }
+      function getStorageInfo() {
+        var state = ensureState();
+        return { data: rules.measureStorage(state), error: null };
+      }
+      module.exports = {
+        STORAGE_KEY,
+        DOMAINS,
+        GROUPS,
+        LEVELS,
+        ACHIEVEMENTS,
+        CONCEPTS: concepts.CONCEPTS,
+        ACH_CATEGORIES: concepts.ACH_CATEGORIES,
+        init,
+        getState,
+        SCHEMA_VERSION,
+        getBadgeEvidence,
+        getBadgeHistory,
+        getStorageInfo,
+        updateProfile,
+        addSkill,
+        updateSkill,
+        removeSkill,
+        toggleGoal,
+        completeSkill,
+        reopenSkill,
+        checkin,
+        addPlan,
+        togglePlan,
+        delayPlan,
+        updatePlan,
+        removePlan,
+        exportData,
+        recordExport,
+        importData,
+        resetToSeed,
+        clearAll,
+        setTheme,
+        hasMirror,
+        isOnboarded,
+        setOnboarded,
+        todayStr,
+        formatDate,
+        addDays
+      };
+    }
+  });
+
+  // ../miniprogram/utils/atlas-view.js
+  var require_atlas_view = __commonJS({
+    "../miniprogram/utils/atlas-view.js"(exports, module) {
+      var NAME_LIMIT = 24;
+      var STATUS_MAP = {
+        done: { label: "\u5DF2\u70B9\u4EAE", icon: "", kind: "done" },
+        active: { label: "\u5B66\u4E60\u4E2D", icon: "", kind: "active" },
+        locked: { label: "\u672A\u89E3\u9501", icon: "", kind: "locked" }
+      };
+      function statusPresentation(viewStatus) {
+        return STATUS_MAP[viewStatus] || STATUS_MAP.active;
+      }
+      function guardText(node) {
+        var status = node.viewStatus;
+        if (status === "done") {
+          return node.completedAt ? "\u5DF2\u4E8E " + node.completedAt + " \u70B9\u4EAE" : "\u5DF2\u70B9\u4EAE";
+        }
+        if (status === "locked") {
+          var names = node.prereqNames || [];
+          if (!names.length) return "\u7B49\u5F85\u524D\u7F6E\u6761\u4EF6";
+          return "\u9700\u5148\u5B8C\u6210\uFF1A" + names.join("\u3001");
+        }
+        var done = node.goalDone || 0;
+        var total = node.goalTotal || 0;
+        return total ? done + "/" + total + " \u76EE\u6807\u8FDB\u884C\u4E2D" : "\u53EF\u5F00\u59CB\u5B66\u4E60";
+      }
+      function safeArray(v) {
+        return Array.isArray(v) ? v : [];
+      }
+      var MOTIF_BY_ICON = {
+        "\u{1F3F8}": "badminton",
+        "\u{1F3D3}": "pingpong",
+        "\u{1F3BE}": "tennis",
+        "\u{1F372}": "pot",
+        "\u{1F373}": "pot",
+        "\u{1F958}": "pot",
+        "\u{1F52A}": "cleaver",
+        "\u{1F374}": "cleaver",
+        "\u{1F3A8}": "brush",
+        "\u{1F58C}\uFE0F": "brush",
+        "\u270F\uFE0F": "brush",
+        "\u{1F3AD}": "brush",
+        "\u{1F3C3}": "shoe",
+        "\u{1F45F}": "shoe",
+        "\u{1F4D6}": "book",
+        "\u{1F4DA}": "book",
+        "\u{1F30D}": "book",
+        "\u{1F4A1}": "steps",
+        "\u{1F3A4}": "steps",
+        "\u{1F7E8}": "brace",
+        "\u{1F7E2}": "brace",
+        "\u269B\uFE0F": "brace",
+        "\u{1F4BB}": "brace",
+        "\u{1F3D7}\uFE0F": "brace",
+        "\u2699\uFE0F": "brace",
+        "\u{1F333}": "brace"
+      };
+      var MOTIF_KEYWORDS = [
+        { re: /羽毛球|高远球|挑球|杀球|步法/, motif: "badminton" },
+        { re: /乒乓|搓球|推挡|弧圈/, motif: "pingpong" },
+        { re: /网球|发球上旋|截击/, motif: "tennis" },
+        { re: /汤|煲|炖|煮|粥|锅/, motif: "pot" },
+        { re: /切丝|刀工|切菜|刀法|片鱼/, motif: "cleaver" },
+        { re: /素描|画画|水彩|油画|书法|绘画/, motif: "brush" },
+        { re: /跑步|跑鞋|马拉松|越野|晨跑/, motif: "shoe" },
+        { re: /英语|阅读|读书|语言|单词|翻译/, motif: "book" },
+        { re: /演讲|沟通|表达|谈判|会议|汇报/, motif: "steps" }
+      ];
+      var MOTIF_BY_DOMAIN = {
+        frontend: "brace",
+        backend: "brace",
+        design: "brush",
+        language: "book",
+        softskill: "steps",
+        life: "pot",
+        sports: "shoe",
+        art: "brush",
+        other: "generic"
+      };
+      function motifOf(skill) {
+        if (!skill || typeof skill !== "object") return "generic";
+        var name = typeof skill.name === "string" ? skill.name : "";
+        for (var i = 0; i < MOTIF_KEYWORDS.length; i++) {
+          if (MOTIF_KEYWORDS[i].re.test(name)) return MOTIF_KEYWORDS[i].motif;
+        }
+        var domain = typeof skill.domain === "string" ? skill.domain : "";
+        var byDomain = MOTIF_BY_DOMAIN[domain];
+        if (byDomain && byDomain !== "generic") return byDomain;
+        var icon = typeof skill.icon === "string" ? skill.icon : "";
+        if (MOTIF_BY_ICON[icon]) return MOTIF_BY_ICON[icon];
+        return "generic";
+      }
+      function motifPath(motif) {
+        var m = typeof motif === "string" && motif ? motif : "generic";
+        return "/assets/motifs/" + m + ".png";
+      }
+      var TRACE_DAYS = 49;
+      function shiftDate(dateStr, delta) {
+        var parts = String(dateStr || "").split("-");
+        if (parts.length !== 3) return "";
+        var y = parseInt(parts[0], 10), m = parseInt(parts[1], 10), d = parseInt(parts[2], 10);
+        if (!y || !m || !d) return "";
+        var dt = new Date(y, m - 1, d);
+        dt.setDate(dt.getDate() + delta);
+        var mm = dt.getMonth() + 1, dd = dt.getDate();
+        return dt.getFullYear() + "-" + (mm < 10 ? "0" + mm : mm) + "-" + (dd < 10 ? "0" + dd : dd);
+      }
+      function trace49(dateList, today) {
+        var list = safeArray(dateList);
+        var end = typeof today === "string" && today ? today : "";
+        if (!end) {
+          var now = /* @__PURE__ */ new Date();
+          var mm = now.getMonth() + 1, dd = now.getDate();
+          end = now.getFullYear() + "-" + (mm < 10 ? "0" + mm : mm) + "-" + (dd < 10 ? "0" + dd : dd);
+        }
+        var marked = {};
+        for (var i = 0; i < list.length; i++) {
+          if (typeof list[i] === "string") marked[list[i]] = 1;
+        }
+        var out = [];
+        for (var k = TRACE_DAYS - 1; k >= 0; k--) {
+          var d = shiftDate(end, -k);
+          out.push({ date: d, on: !!marked[d] });
+        }
+        return out;
+      }
+      var ANNO_LIMIT = 3;
+      var ANNO_TEXT_LIMIT = 12;
+      function shorten(text, limit) {
+        var s = typeof text === "string" ? text.trim() : "";
+        if (!s) return "";
+        if (limit === 0) return s;
+        var cap = typeof limit === "number" && limit > 0 ? limit : ANNO_TEXT_LIMIT;
+        return s.length > cap ? s.slice(0, cap - 1) + "\u2026" : s;
+      }
+      function annotationsOf(skill, limit) {
+        if (!skill || typeof skill !== "object") {
+          return [{ label: "\u5F85\u5B9A\u4E49", text: "\u8FD8\u6CA1\u6709\u53EF\u6807\u6CE8\u7684\u53C2\u6570" }];
+        }
+        var goals = safeArray(skill.goals);
+        var out = [];
+        for (var i = 0; i < goals.length && out.length < ANNO_LIMIT; i++) {
+          var g = goals[i];
+          var raw = g && typeof g.text === "string" ? g.text : typeof g === "string" ? g : "";
+          var t = shorten(raw, limit);
+          if (!t) continue;
+          out.push({ key: "a" + out.length, label: g && g.done ? "\u2713 \u5DF2\u8FBE\u6807" : "\u5F85\u8FBE\u6807", text: t });
+        }
+        if (out.length) return out;
+        return [{
+          key: "a0",
+          label: "\u5F53\u524D\u72B6\u6001",
+          text: shorten(safeArray([skill.guardText]).join("") || (skill.goal || "\u8FD8\u6CA1\u6709\u8BBE\u7F6E\u5B50\u76EE\u6807"), limit)
+        }];
+      }
+      function withMotif(node) {
+        var src = motifPath(node && node.motif);
+        node.motifSrc = src;
+        return node;
+      }
+      function truncateName(name) {
+        var s = typeof name === "string" ? name : "";
+        s = s.trim();
+        if (!s) s = "\u672A\u547D\u540D\u6280\u80FD";
+        return s.length > NAME_LIMIT ? s.slice(0, NAME_LIMIT - 1) + "\u2026" : s;
+      }
+      function deriveNodes(rawSkills) {
+        var list = safeArray(rawSkills);
+        var result = [];
+        for (var i = 0; i < list.length; i++) {
+          var s = list[i];
+          if (!s || typeof s !== "object") {
+            s = { id: "invalid_" + i, name: "", viewStatus: "active" };
+          }
+          var status = STATUS_MAP[s.viewStatus] ? s.viewStatus : "active";
+          var prereqNames = safeArray(s.prereqNames).filter(function(n) {
+            return typeof n === "string" && n;
+          });
+          var goals = safeArray(s.goals);
+          var goalDone = typeof s.goalDone === "number" ? s.goalDone : 0;
+          var goalTotal = typeof s.goalTotal === "number" ? s.goalTotal : goals.length;
+          var node = {
+            id: s.id || "invalid_" + i,
+            name: truncateName(s.name),
+            icon: s.icon || "\u2B50",
+            domain: s.domain || "other",
+            group: s.group || (s.domain === "frontend" || s.domain === "backend" ? "dev" : s.domain || "other"),
+            domainName: s.domainName || "\u5176\u4ED6",
+            domainColor: s.domainColor || "#7B7669",
+            levelGoal: s.levelGoal || "\u5165\u95E8",
+            goal: typeof s.goal === "string" ? s.goal : "",
+            prereqIds: safeArray(s.prereqIds),
+            prereqNames,
+            prereqCount: prereqNames.length,
+            goals,
+            goalDone,
+            goalTotal,
+            goalProgress: typeof s.goalProgress === "number" ? s.goalProgress : 0,
+            viewStatus: status,
+            isDone: status === "done",
+            isLocked: status === "locked",
+            completedAt: typeof s.completedAt === "string" ? s.completedAt : s.status === "done" ? "\u5DF2\u5B8C\u6210" : "",
+            presentation: statusPresentation(status)
+          };
+          node.guardText = guardText(node);
+          node.motif = s.motif && typeof s.motif === "string" ? s.motif : motifOf(node);
+          withMotif(node);
+          node.annotations = annotationsOf(node);
+          result.push(node);
+        }
+        return result;
+      }
+      function statusCounts(nodes) {
+        var list = safeArray(nodes);
+        var c = { all: list.length, active: 0, done: 0, locked: 0 };
+        for (var i = 0; i < list.length; i++) {
+          var k = list[i] && list[i].viewStatus;
+          if (k === "active" || k === "done" || k === "locked") c[k]++;
+        }
+        return c;
+      }
+      function tabsWithCounts(tabs, counts) {
+        var list = safeArray(tabs);
+        var c = counts || {};
+        var out = [];
+        for (var i = 0; i < list.length; i++) {
+          var t = list[i];
+          out.push({ id: t.id, name: t.name, count: c[t.id] || 0 });
+        }
+        return out;
+      }
+      function filterNodes(nodes, domainId, statusId) {
+        var list = safeArray(nodes);
+        var d = domainId || "all";
+        var st = statusId || "all";
+        var out = [];
+        for (var i = 0; i < list.length; i++) {
+          var n = list[i];
+          if (!n) continue;
+          if (d !== "all" && n.domain !== d) continue;
+          if (st !== "all" && n.viewStatus !== st) continue;
+          out.push(n);
+        }
+        return out;
+      }
+      function searchNodes(nodes, keyword) {
+        var list = safeArray(nodes);
+        var q = typeof keyword === "string" ? keyword.trim().toLowerCase() : "";
+        if (!q) return list.slice();
+        var out = [];
+        for (var i = 0; i < list.length; i++) {
+          var n = list[i];
+          if (!n) continue;
+          var hay = [n.name, n.goal, n.domainName, n.levelGoal].join(" ").toLowerCase();
+          if (hay.indexOf(q) >= 0) out.push(n);
+        }
+        return out;
+      }
+      function groupNodes(nodes, groups) {
+        var list = safeArray(nodes);
+        var gs = safeArray(groups);
+        var out = [];
+        for (var g = 0; g < gs.length; g++) {
+          var grp = gs[g];
+          var items = [];
+          for (var i = 0; i < list.length; i++) {
+            var n = list[i];
+            if (n && n.group === grp.id) items.push(n);
+          }
+          if (items.length) out.push({ group: grp.id, name: grp.name, color: grp.color, items });
+        }
+        return out;
+      }
+      function domainDistribution(nodes, groups, checkins) {
+        var list = safeArray(nodes);
+        var gs = safeArray(groups);
+        var cks = safeArray(checkins);
+        var ckBySkill = {};
+        for (var c = 0; c < cks.length; c++) {
+          var sid = cks[c] && cks[c].skillId;
+          if (typeof sid === "string" && sid) ckBySkill[sid] = (ckBySkill[sid] || 0) + 1;
+        }
+        var out = [];
+        var totalSkills = 0, totalLit = 0, totalPractice = 0;
+        for (var g = 0; g < gs.length; g++) {
+          var grp = gs[g];
+          var count = 0, lit = 0, practice = 0;
+          for (var i = 0; i < list.length; i++) {
+            var n = list[i];
+            if (!n || n.group !== grp.id) continue;
+            count++;
+            if (n.isDone) lit++;
+            practice += ckBySkill[n.id] || 0;
+          }
+          totalSkills += count;
+          totalLit += lit;
+          totalPractice += practice;
+          out.push({
+            group: grp.id,
+            name: grp.name,
+            color: grp.color,
+            count,
+            lit,
+            practice,
+            // 点亮占比用于画横条；0 项时不画（0/0 是 NaN）
+            litPercent: count ? Math.round(lit / count * 100) : 0,
+            empty: count === 0
+          });
+        }
+        return {
+          list: out,
+          total: totalSkills,
+          lit: totalLit,
+          practice: totalPractice,
+          // 有技能、且练过的领域数——「点亮领域」这个数只数已点亮的，这里数"有投入的"
+          touchedGroups: out.filter(function(x) {
+            return x.count > 0;
+          }).length
+        };
+      }
+      function practiceRows(checkins, skills, skillId) {
+        var list = safeArray(checkins);
+        var ss = safeArray(skills);
+        var skillMap = {};
+        var i;
+        for (i = 0; i < ss.length; i++) if (ss[i] && ss[i].id) skillMap[ss[i].id] = ss[i];
+        var want = typeof skillId === "string" ? skillId : "";
+        var rows = [];
+        for (i = 0; i < list.length; i++) {
+          var ck = list[i];
+          if (!ck || typeof ck !== "object") continue;
+          if (want && ck.skillId !== want) continue;
+          var sk = skillMap[ck.skillId] || null;
+          var goalText = "";
+          if (sk) {
+            var gs = safeArray(sk.goals);
+            for (var g = 0; g < gs.length; g++) {
+              if (gs[g] && gs[g].id === ck.goalId) {
+                goalText = gs[g].text || "";
+                break;
+              }
+            }
+          }
+          rows.push({
+            id: ck.id || "ck_" + i,
+            skillId: ck.skillId || "",
+            skillName: sk ? sk.name || "" : "\u5DF2\u5220\u9664\u7684\u6280\u80FD",
+            domainColor: sk ? sk.domainColor || "#7B7669" : "#7B7669",
+            motifSrc: motifPath(sk && sk.motif ? sk.motif : "generic"),
+            date: typeof ck.date === "string" ? ck.date : "",
+            content: typeof ck.content === "string" ? ck.content : "",
+            note: typeof ck.note === "string" ? ck.note : "",
+            duration: typeof ck.duration === "number" && ck.duration > 0 ? Math.round(ck.duration) : 0,
+            goalText,
+            // 孤儿关联：goalId 指向已不存在的子目标。编辑技能时会清理，
+            // 但旧数据可能还没走那次编辑，这里兜底显示成"目标已删除"比留空白诚实。
+            orphanGoal: !!ck.goalId && !goalText && !!sk
+          });
+        }
+        rows.sort(function(a, b) {
+          if (a.date === b.date) return 0;
+          return a.date > b.date ? -1 : 1;
+        });
+        return rows;
+      }
+      function groupPractice(rows, today) {
+        var list = safeArray(rows);
+        var map = {}, order = [];
+        var i;
+        for (i = 0; i < list.length; i++) {
+          var d = list[i] && list[i].date;
+          if (typeof d !== "string") continue;
+          if (!map[d]) {
+            map[d] = [];
+            order.push(d);
+          }
+          map[d].push(list[i]);
+        }
+        var out = [];
+        for (i = 0; i < order.length; i++) {
+          var date = order[i];
+          var label = date;
+          if (today) {
+            if (date === today) label = "\u4ECA\u5929";
+            else if (date === shiftDate(today, -1)) label = "\u6628\u5929";
+            else {
+              var p = date.split("-");
+              if (p.length === 3) label = parseInt(p[1], 10) + "\u6708" + parseInt(p[2], 10) + "\u65E5";
+            }
+          }
+          var items = map[date].slice().reverse();
+          var mins = 0;
+          for (var j = 0; j < items.length; j++) mins += items[j].duration || 0;
+          out.push({ date, label, count: items.length, minutes: mins, items });
+        }
+        return out;
+      }
+      function practiceSummary(rows) {
+        var list = safeArray(rows);
+        var days = {}, skills = {}, minutes = 0, last = "";
+        var hasGoal = 0, hasNote = 0;
+        for (var i = 0; i < list.length; i++) {
+          var r = list[i];
+          if (!r) continue;
+          if (r.date) {
+            days[r.date] = 1;
+            if (r.date > last) last = r.date;
+          }
+          if (r.skillId) skills[r.skillId] = 1;
+          minutes += r.duration || 0;
+          if (r.goalText) hasGoal++;
+          if (r.note) hasNote++;
+        }
+        return {
+          count: list.length,
+          days: Object.keys(days).length,
+          skills: Object.keys(skills).length,
+          minutes,
+          lastDate: last,
+          withGoal: hasGoal,
+          withNote: hasNote
+        };
+      }
+      var IDLE_DAYS = 3;
+      function daysSince(dateStr, today) {
+        var a = String(dateStr || "").split("-");
+        var b = String(today || "").split("-");
+        if (a.length !== 3 || b.length !== 3) return -1;
+        var da = new Date(+a[0], +a[1] - 1, +a[2]);
+        var db = new Date(+b[0], +b[1] - 1, +b[2]);
+        if (isNaN(da.getTime()) || isNaN(db.getTime())) return -1;
+        return Math.round((db - da) / 864e5);
+      }
+      function welcomeBack(nodes, today) {
+        var list = safeArray(nodes);
+        var end = today;
+        if (!end) {
+          var now = /* @__PURE__ */ new Date();
+          end = now.getFullYear() + "-" + pad2(now.getMonth() + 1) + "-" + pad2(now.getDate());
+        }
+        var best = null, bestIdle = -1;
+        for (var i = 0; i < list.length; i++) {
+          var n = list[i];
+          if (!n || n.isDone || n.isLocked) continue;
+          if (!n.traceCount) continue;
+          var last = lastTraceDate(n.trace);
+          if (!last) continue;
+          var idle = daysSince(last, end);
+          if (idle < IDLE_DAYS || idle > 90) continue;
+          if (idle > bestIdle) {
+            bestIdle = idle;
+            best = n;
+          }
+        }
+        if (!best) return null;
+        return {
+          node: best,
+          idleDays: bestIdle,
+          lastDate: lastTraceDate(best.trace),
+          text: bestIdle + " \u5929\u6CA1\u7EC3\u4E86\uFF0C\u4ECE" + shorten(best.name, 8) + "\u63A5\u7740\u6765"
+        };
+      }
+      function pad2(n) {
+        return n < 10 ? "0" + n : "" + n;
+      }
+      function lastTraceDate(trace) {
+        var list = safeArray(trace);
+        var last = "";
+        for (var i = 0; i < list.length; i++) {
+          if (list[i] && list[i].on && list[i].date > last) last = list[i].date;
+        }
+        return last;
+      }
+      function nextUnlock(nodes) {
+        var list = safeArray(nodes);
+        var best = null;
+        for (var i = 0; i < list.length; i++) {
+          var n = list[i];
+          if (!n || !n.isLocked) continue;
+          var missing = safeArray(n.prereqNames);
+          if (!best || missing.length < best.missing.length) {
+            best = { node: n, missing };
+          }
+        }
+        if (!best) return null;
+        return {
+          node: best.node,
+          missing: best.missing,
+          gap: best.missing.length,
+          text: best.missing.length ? "\u8FD8\u5DEE " + best.missing.length + " \u9879\u524D\u7F6E\uFF1A" + best.missing.join("\u3001") : "\u524D\u7F6E\u5DF2\u6EE1\u8DB3\uFF0C\u53EF\u4EE5\u70B9\u4EAE\u4E86"
+        };
+      }
+      var CJK_RE = /[\u4e00-\u9fa5]/;
+      function glyphOf(name) {
+        var s = typeof name === "string" ? name.trim() : "";
+        if (!s) return "\xB7";
+        var first = s.charAt(0);
+        if (CJK_RE.test(first)) return first;
+        var m = s.match(/[A-Za-z0-9]/);
+        return m ? m[0].toUpperCase() : first;
+      }
+      function sealGlyphs(items) {
+        var list = safeArray(items);
+        var firsts = [], seen = {}, dup = {};
+        var i;
+        for (i = 0; i < list.length; i++) {
+          var g = glyphOf(list[i] && list[i].name);
+          firsts.push(g);
+          if (seen[g]) dup[g] = 1;
+          else seen[g] = 1;
+        }
+        var out = [];
+        for (i = 0; i < list.length; i++) {
+          var name = list[i] && typeof list[i].name === "string" ? list[i].name.trim() : "";
+          var g1 = firsts[i];
+          if (!dup[g1] || name.length < 2) {
+            out.push(g1);
+            continue;
+          }
+          out.push(name.slice(0, 2));
+        }
+        return out;
+      }
+      function headStat(stats, nodes, checkins) {
+        var s = stats || {};
+        var lit = 0;
+        var list = safeArray(nodes);
+        for (var i = 0; i < list.length; i++) if (list[i] && list[i].isDone) lit++;
+        var daySet = {}, days = 0;
+        var cks = safeArray(checkins);
+        for (var j = 0; j < cks.length; j++) {
+          var d = cks[j] && cks[j].date;
+          if (typeof d === "string" && d && !daySet[d]) {
+            daySet[d] = 1;
+            days++;
+          }
+        }
+        return {
+          lit,
+          total: list.length,
+          days,
+          text: lit + " / " + list.length + " \u9879\u5DF2\u70B9\u4EAE",
+          subText: days ? "\u7D2F\u8BA1\u7EC3\u4E60 " + days + " \u5929" : s.totalCheckins ? "" : "\u8FD8\u6CA1\u6709\u7EC3\u4E60\u8BB0\u5F55"
+        };
+      }
+      module.exports = {
+        NAME_LIMIT,
+        TRACE_DAYS,
+        STATUS_MAP,
+        IDLE_DAYS,
+        statusPresentation,
+        guardText,
+        glyphOf,
+        sealGlyphs,
+        deriveNodes,
+        statusCounts,
+        tabsWithCounts,
+        filterNodes,
+        searchNodes,
+        groupNodes,
+        domainDistribution,
+        practiceRows,
+        groupPractice,
+        practiceSummary,
+        motifOf,
+        motifPath,
+        trace49,
+        annotationsOf,
+        shiftDate,
+        daysSince,
+        welcomeBack,
+        nextUnlock,
+        headStat,
+        lastTraceDate
+      };
+    }
+  });
+
+  // ../miniprogram/utils/theme-apply.js
+  var require_theme_apply = __commonJS({
+    "../miniprogram/utils/theme-apply.js"(exports, module) {
+      var store = require_store();
+      var theme = require_theme();
+      var TABS = [
+        { pagePath: "pages/index/index", icon: "atlas" },
+        { pagePath: "pages/plan/plan", icon: "plan" },
+        { pagePath: "pages/badges/badges", icon: "badges" },
+        { pagePath: "pages/timeline/timeline", icon: "timeline" },
+        { pagePath: "pages/profile/profile", icon: "profile" }
+      ];
+      var lastApplied = null;
+      function syncTabBar(id) {
+        if (lastApplied === id) return;
+        var t = theme.tabbarOf(id);
+        try {
+          wx.setTabBarStyle({ selectedColor: t.color, color: theme.NEUTRAL, backgroundColor: "#FCFAF5", borderStyle: "black" });
+          for (var i = 0; i < TABS.length; i++) {
+            wx.setTabBarItem({
+              index: i,
+              iconPath: "assets/tabbar/" + TABS[i].icon + ".png",
+              selectedIconPath: "assets/tabbar/" + TABS[i].icon + "-active" + t.suffix + ".png"
+            });
+          }
+          lastApplied = id;
+        } catch (e) {
+        }
+      }
+      function applyTo(page) {
+        var state = store.getState();
+        var id = theme.normalize(state && state.data ? state.data.theme : "");
+        if (page && page.setData) page.setData({ themeClass: theme.themeClass(id) });
+        syncTabBar(id);
+        return id;
+      }
+      function switchTo(id) {
+        var res = store.setTheme(id);
+        if (res.error) return { ok: false, error: res.error };
+        var key = theme.normalize(id);
+        lastApplied = null;
+        syncTabBar(key);
+        return { ok: true, theme: key };
+      }
+      function confirmColor() {
+        var state = store.getState();
+        var id = theme.normalize(state && state.data ? state.data.theme : "");
+        return theme.accentOf(id);
+      }
+      module.exports = {
+        applyTo,
+        switchTo,
+        syncTabBar,
+        confirmColor,
+        // 测试用：重置缓存，避免用例之间互相影响
+        _reset: function() {
+          lastApplied = null;
+        }
+      };
+    }
+  });
+
+  // ../miniprogram/pages/index/index.js
+  var require_index = __commonJS({
+    "../miniprogram/pages/index/index.js"() {
+      var store = require_store();
+      var view = require_atlas_view();
+      var themeApply = require_theme_apply();
+      Page({
+        data: {
+          profile: {},
+          stats: {},
+          level: {},
+          nextLevel: null,
+          skills: [],
+          filtered: [],
+          domains: [],
+          activeDomain: "all",
+          activeStatus: "all",
+          focus: null,
+          focusTrace: [],
+          statusTabs: [
+            { id: "all", name: "\u5168\u90E8" },
+            { id: "active", name: "\u5B66\u4E60\u4E2D" },
+            { id: "done", name: "\u5DF2\u70B9\u4EAE" },
+            { id: "locked", name: "\u672A\u89E3\u9501" }
+          ],
+          statusCounts: { all: 0, active: 0, done: 0, locked: 0 },
+          head: null,
+          welcome: null,
+          nextStep: null,
+          nextAction: null,
+          // 首次引导：三步。只在新装（没有数据）时出现一次，看完写 onboarded=true。
+          // 不做插图讲情怀——三步之后直接落到"建第一项技能"，所以最后一屏就是入口。
+          showOnboard: false,
+          onboardStep: 0,
+          onboardSteps: [
+            {
+              kicker: "\u7B2C\u4E00\u6B65",
+              title: "\u8FD9\u91CC\u662F\u4F60\u7684\u6280\u80FD\u6863\u6848",
+              text: "\u4E0D\u662F\u5F85\u529E\u6E05\u5355\uFF0C\u4E5F\u4E0D\u662F\u6253\u5361\u6E38\u620F\u3002\u6BCF\u4E00\u9879\u6280\u80FD\u90FD\u662F\u4E00\u4EFD\u72EC\u7ACB\u6863\u6848\uFF1A\u6709\u76EE\u6807\u3001\u6709\u7EC3\u4E60\u3001\u6709\u75D5\u8FF9\uFF0C\u7EC3\u5230\u4F60\u81EA\u5DF1\u6EE1\u610F\u4E86\u624D\u843D\u5370\u3002",
+              note: "\u4E00\u4E2A\u6280\u80FD\u914D\u4E00\u4EF6\u5668\u5177\u2014\u2014\u5668\u5177\u5C31\u662F\u8FD9\u4E2A\u6280\u80FD\u5728\u7EB8\u4E0A\u7684\u6837\u5B50\u3002"
+            },
+            {
+              kicker: "\u7B2C\u4E8C\u6B65",
+              title: "\u4E00\u6761\u6280\u80FD\u8FD9\u6837\u957F\u51FA\u6765",
+              text: "\u5EFA\u6863\u6848 \u2192 \u62C6\u5B50\u76EE\u6807 \u2192 \u5B89\u6392\u8BA1\u5212 \u2192 \u8BB0\u4E0B\u6BCF\u6B21\u7EC3\u4E86\u4EC0\u4E48 \u2192 \u8FBE\u5230\u81EA\u5DF1\u7684\u6807\u51C6 \u2192 \u4E3B\u52A8\u786E\u8BA4\u70B9\u4EAE\uFF0C\u843D\u4E00\u679A\u5370\u3002",
+              note: "\u4E2D\u65AD\u4E0D\u6E05\u96F6\uFF0C49 \u683C\u75D5\u8FF9\u53EA\u8BB0\u5F55\uFF0C\u4E0D\u8BC4\u5224\u3002"
+            },
+            {
+              kicker: "\u7B2C\u4E09\u6B65",
+              title: "\u6570\u636E\u53EA\u5728\u8FD9\u53F0\u624B\u673A\u4E0A",
+              text: "\u4E0D\u6CE8\u518C\u3001\u4E0D\u4E0A\u4E91\u3001\u4E0D\u6392\u884C\u3002\u6362\u624B\u673A\u524D\u8BF7\u5148\u5728\u300C\u6211\u7684\u300D\u91CC\u5BFC\u51FA\u5907\u4EFD\u2014\u2014\u8FD9\u662F\u76EE\u524D\u552F\u4E00\u4F1A\u4E22\u6570\u636E\u7684\u573A\u666F\u3002",
+              note: "\u51C6\u5907\u597D\u5C31\u5EFA\u7B2C\u4E00\u9879\u6280\u80FD\uFF0C\u5668\u5177\u548C\u75D5\u8FF9\u4F1A\u81EA\u5DF1\u957F\u51FA\u6765\u3002"
+            }
+          ],
+          themeClass: "theme-ink"
+        },
+        // 弹层内部空手势的落点：必须是有名字的函数，catchtap="" 拦不住冒泡
+        noop: function() {
+        },
+        onShow: function() {
+          themeApply.applyTo(this);
+          this.refresh();
+          if (!store.isOnboarded() && !this._onboardShown) {
+            this._onboardShown = true;
+            this.setData({ showOnboard: true, onboardStep: 0 });
+          }
+        },
+        onOnboardNext: function() {
+          var next = this.data.onboardStep + 1;
+          if (next >= this.data.onboardSteps.length) {
+            this.finishOnboard();
+            return;
+          }
+          this.setData({ onboardStep: next });
+        },
+        // 跳过只是关掉，不该顺手把你推进新建页——
+        // 用户点「跳过」表达的是"别教我了"，不是"我要马上建技能"。
+        onOnboardSkip: function() {
+          this.finishOnboard(false);
+        },
+        // 看完三步 → 直接进「新建技能」，不留一个空首页让用户自己找按钮
+        finishOnboard: function(goForm) {
+          store.setOnboarded(true);
+          this.setData({ showOnboard: false });
+          if (goForm !== false) this.goForm();
+        },
+        // 最后一屏的主动作：记下已看，再去建技能
+        onOnboardStart: function() {
+          this.finishOnboard(true);
+        },
+        refresh: function() {
+          var res = store.getState();
+          var d = res.data;
+          if (!d) {
+            this.setData({ filtered: [], focus: null, statusCounts: { all: 0, active: 0, done: 0, locked: 0 } });
+            return;
+          }
+          var nodes = view.deriveNodes(d.skills);
+          var counts = view.statusCounts(nodes);
+          var filtered = view.filterNodes(nodes, this.data.activeDomain, this.data.activeStatus);
+          var bySkill = this.groupCheckins(d.checkins);
+          var today = this.todayStr();
+          for (var i = 0; i < nodes.length; i++) {
+            var dates = bySkill[nodes[i].id] || [];
+            nodes[i].trace = view.trace49(dates, today);
+            nodes[i].traceCount = dates.length;
+            nodes[i].rowMeta = nodes[i].domainName + " \xB7 " + nodes[i].levelGoal + (dates.length ? " \xB7 \u7EC3\u8FC7 " + dates.length + " \u6B21" : "");
+          }
+          var focus = this.pickFocus(nodes, filtered);
+          var welcome = view.welcomeBack(nodes, today);
+          var nextStep = view.nextUnlock(nodes);
+          this.setData({
+            profile: d.profile || {},
+            stats: d.stats || {},
+            level: d.stats && d.stats.level || {},
+            nextLevel: d.stats ? d.stats.nextLevel : null,
+            skills: nodes,
+            domains: d.domains || [],
+            filtered,
+            focus,
+            focusTrace: focus ? focus.trace : [],
+            // 主指标收敛成一个：「几项已点亮 / 共几项」+ 累计练习天数。
+            // 原来 exp、等级、完成率、连续天数、徽章同时出现，用户不知道看哪个。
+            head: view.headStat(d.stats || {}, nodes, d.checkins),
+            // 断档之后要有台阶，否则诚实呈现断档就变成了纯粹的挫败。
+            welcome,
+            // 图谱类产品最大的浪费是"画了图却不指路"：给出最快能解锁的那一项。
+            nextStep,
+            // 一屏只留一个动作：接上次优先于下一步（断档的人更需要台阶），两者不并列。
+            nextAction: this.pickAction(welcome, nextStep),
+            statusTabs: view.tabsWithCounts(this.data.statusTabs, counts)
+          });
+        },
+        // 只留一个动作。优先级：接上次 > 下一步。
+        // 理由：已经断档的人，第一步是"回来"而不是"解锁新东西"；同时给两个入口等于让用户做选择。
+        pickAction: function(welcome, nextStep) {
+          if (welcome) {
+            return { kind: "welcome", kicker: "\u63A5\u4E0A\u6B21", text: welcome.text, id: welcome.node.id };
+          }
+          if (nextStep) {
+            return {
+              kind: "next",
+              kicker: "\u4E0B\u4E00\u6B65",
+              text: nextStep.node.name + " \xB7 " + nextStep.text,
+              id: nextStep.node.id
+            };
+          }
+          return null;
+        },
+        // 打开就落在最值得看的那一项：先看最近一次打卡，同一天再比练习次数
+        pickFocus: function(nodes, filtered) {
+          if (!filtered || !filtered.length) return null;
+          var best = null, bestDate = "", bestCount = -1;
+          for (var i = 0; i < filtered.length; i++) {
+            var dates = [];
+            var trace = filtered[i].trace || [];
+            for (var t = 0; t < trace.length; t++) if (trace[t].on) dates.push(trace[t].date);
+            var last = dates.length ? dates[dates.length - 1] : "";
+            var count = filtered[i].traceCount || 0;
+            if (last > bestDate || last === bestDate && last && count > bestCount) {
+              bestDate = last;
+              bestCount = count;
+              best = filtered[i];
+            }
+          }
+          if (best) return this.decorateFocus(best, bestDate);
+          for (var j = 0; j < filtered.length; j++) {
+            if (!filtered[j].isDone) return this.decorateFocus(filtered[j], "");
+          }
+          return this.decorateFocus(filtered[0], "");
+        },
+        decorateFocus: function(node, lastDate) {
+          var parts = [];
+          if (node.traceCount) parts.push("\u7EC3\u4E86 " + node.traceCount + " \u6B21");
+          if (lastDate) parts.push("\u4E0A\u6B21 " + lastDate.slice(5).replace("-", "/"));
+          if (!node.isDone && node.goalTotal) {
+            var left = node.goalTotal - node.goalDone;
+            parts.push(left > 0 ? "\u8FD8\u5DEE " + left + " \u9879\u5B50\u76EE\u6807" : "\u5B50\u76EE\u6807\u5DF2\u5168\u90E8\u5B8C\u6210");
+          }
+          if (node.isLocked && node.prereqCount) parts.push("\u9700\u5148\u5B8C\u6210 " + node.prereqCount + " \u9879\u524D\u7F6E");
+          var out = {};
+          for (var k in node) {
+            if (node.hasOwnProperty(k)) out[k] = node[k];
+          }
+          out.leadText = parts.length ? parts.join("\u3000\xB7\u3000") : "\u8FD8\u6CA1\u6709\u7EC3\u4E60\u8BB0\u5F55";
+          out.traceDone = node.trace ? node.trace.filter(function(c) {
+            return c.on;
+          }).length : 0;
+          return out;
+        },
+        groupCheckins: function(checkins) {
+          var map = {};
+          var list = Array.isArray(checkins) ? checkins : [];
+          for (var i = 0; i < list.length; i++) {
+            var c = list[i];
+            if (!c || !c.skillId || typeof c.date !== "string") continue;
+            if (!map[c.skillId]) map[c.skillId] = [];
+            map[c.skillId].push(c.date);
+          }
+          return map;
+        },
+        todayStr: function() {
+          var d = /* @__PURE__ */ new Date();
+          var m = d.getMonth() + 1, dd = d.getDate();
+          return d.getFullYear() + "-" + (m < 10 ? "0" + m : m) + "-" + (dd < 10 ? "0" + dd : dd);
+        },
+        onDomainTap: function(e) {
+          this.setData({ activeDomain: e.currentTarget.dataset.id }, this.refresh);
+        },
+        onStatusTap: function(e) {
+          this.setData({ activeStatus: e.currentTarget.dataset.id }, this.refresh);
+        },
+        goDetail: function(e) {
+          wx.navigateTo({ url: "/pages/skill-detail/skill-detail?id=" + e.currentTarget.dataset.id });
+        },
+        goFocus: function() {
+          if (!this.data.focus) return;
+          wx.navigateTo({ url: "/pages/skill-detail/skill-detail?id=" + this.data.focus.id });
+        },
+        goForm: function() {
+          wx.navigateTo({ url: "/pages/skill-form/skill-form" });
+        },
+        // 目录独立页：全技能检索 + 领域分组，5 个 tab 结构不变
+        goCatalog: function() {
+          wx.navigateTo({ url: "/pages/catalog/catalog" });
+        },
+        // 断档台阶 / 下一步：都进详情页，打卡与前置说明都在那里
+        goNextAction: function() {
+          var a = this.data.nextAction;
+          if (!a || !a.id) return;
+          wx.navigateTo({ url: "/pages/skill-detail/skill-detail?id=" + a.id });
+        },
+        // 空态可以直接载入示例：入口就在眼前，不用先去「我的」找
+        onLoadSeed: function() {
+          var self = this;
+          wx.showModal({
+            title: "\u8F7D\u5165\u793A\u4F8B",
+            content: "\u4F1A\u7528 13 \u4E2A\u793A\u4F8B\u6280\u80FD\uFF08\u7FBD\u6BDB\u7403\u3001\u7172\u6C64\u3001\u8DD1\u6B65\u7B49\uFF09\u66FF\u6362\u5F53\u524D\u5185\u5BB9\u3002",
+            confirmText: "\u8F7D\u5165",
+            confirmColor: themeApply.confirmColor(),
+            success: function(r) {
+              if (!r.confirm) return;
+              var res = store.resetToSeed();
+              if (res.error) {
+                wx.showToast({ title: "\u8F7D\u5165\u5931\u8D25", icon: "none" });
+                return;
+              }
+              self.refresh();
+              wx.showToast({ title: "\u5DF2\u8F7D\u5165\u793A\u4F8B", icon: "none" });
+            }
+          });
+        },
+        goBadges: function() {
+          wx.switchTab({ url: "/pages/badges/badges" });
+        }
+      });
+    }
+  });
+
+  // .gen/ast/plan.json
+  var require_plan = __commonJS({
+    ".gen/ast/plan.json"(exports, module) {
+      module.exports = { t: "el", tag: "root", attrs: {}, children: [{ t: "el", tag: "view", attrs: { class: "{{themeClass}} page" }, children: [{ t: "el", tag: "view", attrs: { class: "sheet" }, children: [{ t: "el", tag: "view", attrs: { class: "sheet-head" }, children: [{ t: "el", tag: "text", attrs: { class: "sheet-kicker" }, children: [{ t: "txt", v: "\u53F0\u8D26" }], id: 5 }, { t: "el", tag: "text", attrs: { class: "sheet-tag" }, children: [{ t: "txt", v: "{{todayLabel}}" }], id: 6 }], id: 4 }, { t: "el", tag: "view", attrs: { class: "ledger-row" }, children: [{ t: "el", tag: "view", attrs: { class: "ledger-stat" }, children: [{ t: "el", tag: "text", attrs: { class: "ledger-num" }, children: [{ t: "txt", v: "{{todayPlans.length}}" }], id: 9 }, { t: "el", tag: "text", attrs: { class: "ledger-cap" }, children: [{ t: "txt", v: "\u5F85\u529E" }], id: 10 }], id: 8 }, { t: "el", tag: "view", attrs: { class: "ledger-stat" }, children: [{ t: "el", tag: "text", attrs: { class: "ledger-num" }, children: [{ t: "txt", v: "{{donePlans.length}}" }], id: 12 }, { t: "el", tag: "text", attrs: { class: "ledger-cap" }, children: [{ t: "txt", v: "\u5DF2\u5B8C\u6210" }], id: 13 }], id: 11 }, { t: "el", tag: "view", attrs: { class: "ledger-stat" }, children: [{ t: "el", tag: "text", attrs: { class: "ledger-num" }, children: [{ t: "txt", v: "{{weekCount}}" }], id: 15 }, { t: "el", tag: "text", attrs: { class: "ledger-cap" }, children: [{ t: "txt", v: "\u672C\u5468\u8BA1\u5212" }], id: 16 }], id: 14 }], id: 7 }], id: 3 }, { t: "el", tag: "view", attrs: { class: "group" }, children: [{ t: "el", tag: "view", attrs: { class: "group-head" }, children: [{ t: "el", tag: "text", attrs: { class: "group-title" }, children: [{ t: "txt", v: "\u5F85\u529E" }], id: 19 }, { t: "el", tag: "text", attrs: { class: "group-count" }, children: [{ t: "txt", v: "{{todayPlans.length}}" }], id: 20 }, { t: "el", tag: "view", attrs: { class: "group-add", bindtap: "openAdd", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "\uFF0B \u52A0\u4E00\u6761" }], id: 21 }], id: 18 }, { t: "el", tag: "view", attrs: { class: "line", "wx:for": "{{todayPlans}}", "wx:key": "id" }, children: [{ t: "el", tag: "view", attrs: { class: "line-check", "data-id": "{{item.id}}", bindtap: "onTogglePlan", "hover-class": "pressed", "hover-stay-time": "80" }, children: [], id: 23 }, { t: "el", tag: "view", attrs: { class: "line-body", "data-id": "{{item.id}}", bindtap: "onTogglePlan", "hover-class": "pressed-soft", "hover-stay-time": "80" }, children: [{ t: "el", tag: "text", attrs: { class: "line-title" }, children: [{ t: "txt", v: "{{item.title}}" }], id: 25 }, { t: "el", tag: "view", attrs: { class: "line-meta-row" }, children: [{ t: "el", tag: "view", attrs: { class: "line-dot", style: "background:{{item.skillColor}}" }, children: [], id: 27 }, { t: "el", tag: "text", attrs: { class: "line-meta" }, children: [{ t: "txt", v: "{{item.skillName}} \xB7 {{item.dateLabel}}" }], id: 28 }], id: 26 }], id: 24 }, { t: "el", tag: "text", attrs: { class: "line-del", "data-id": "{{item.id}}", catchtap: "onEditPlan", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "\u6539" }], id: 29 }, { t: "el", tag: "text", attrs: { class: "line-del", "data-id": "{{item.id}}", catchtap: "onDelayPlan", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "\u987A\u5EF6" }], id: 30 }, { t: "el", tag: "text", attrs: { class: "line-del", "data-id": "{{item.id}}", catchtap: "onDeletePlan", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "\u5220" }], id: 31 }], id: 22 }, { t: "el", tag: "view", attrs: { class: "empty-inline", "wx:if": "{{todayPlans.length === 0}}" }, children: [{ t: "txt", v: "\u4ECA\u5929\u6CA1\u6709\u5F85\u529E\u3002\u52A0\u4E00\u6761\uFF0C\u7136\u540E\u53BB\u505A\u3002" }], id: 32 }], id: 17 }, { t: "el", tag: "view", attrs: { class: "group", "wx:if": "{{upcomingPlans.length > 0}}" }, children: [{ t: "el", tag: "view", attrs: { class: "group-head" }, children: [{ t: "el", tag: "text", attrs: { class: "group-title" }, children: [{ t: "txt", v: "\u540E\u9762" }], id: 35 }, { t: "el", tag: "text", attrs: { class: "group-count" }, children: [{ t: "txt", v: "{{upcomingPlans.length}}" }], id: 36 }], id: 34 }, { t: "el", tag: "view", attrs: { class: "line", "wx:for": "{{upcomingPlans}}", "wx:key": "id" }, children: [{ t: "el", tag: "view", attrs: { class: "line-check", "data-id": "{{item.id}}", bindtap: "onTogglePlan", "hover-class": "pressed", "hover-stay-time": "80" }, children: [], id: 38 }, { t: "el", tag: "view", attrs: { class: "line-body", "data-id": "{{item.id}}", bindtap: "onTogglePlan", "hover-class": "pressed-soft", "hover-stay-time": "80" }, children: [{ t: "el", tag: "text", attrs: { class: "line-title" }, children: [{ t: "txt", v: "{{item.title}}" }], id: 40 }, { t: "el", tag: "view", attrs: { class: "line-meta-row" }, children: [{ t: "el", tag: "view", attrs: { class: "line-dot", style: "background:{{item.skillColor}}" }, children: [], id: 42 }, { t: "el", tag: "text", attrs: { class: "line-meta" }, children: [{ t: "txt", v: "{{item.skillName}} \xB7 {{item.dateLabel}}" }], id: 43 }], id: 41 }], id: 39 }, { t: "el", tag: "text", attrs: { class: "line-del", "data-id": "{{item.id}}", catchtap: "onEditPlan", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "\u6539" }], id: 44 }, { t: "el", tag: "text", attrs: { class: "line-del", "data-id": "{{item.id}}", catchtap: "onDelayPlan", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "\u987A\u5EF6" }], id: 45 }, { t: "el", tag: "text", attrs: { class: "line-del", "data-id": "{{item.id}}", catchtap: "onDeletePlan", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "\u5220" }], id: 46 }], id: 37 }], id: 33 }, { t: "el", tag: "view", attrs: { class: "group", "wx:if": "{{donePlans.length > 0}}" }, children: [{ t: "el", tag: "view", attrs: { class: "group-head" }, children: [{ t: "el", tag: "text", attrs: { class: "group-title" }, children: [{ t: "txt", v: "\u505A\u5B8C\u4E86" }], id: 49 }, { t: "el", tag: "text", attrs: { class: "group-count" }, children: [{ t: "txt", v: "{{donePlans.length}}" }], id: 50 }], id: 48 }, { t: "el", tag: "view", attrs: { class: "line line-done", "wx:for": "{{donePlans}}", "wx:key": "id" }, children: [{ t: "el", tag: "view", attrs: { class: "line-check checked", "data-id": "{{item.id}}", bindtap: "onTogglePlan", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "\u2713" }], id: 52 }, { t: "el", tag: "view", attrs: { class: "line-body", "data-id": "{{item.id}}", bindtap: "onTogglePlan", "hover-class": "pressed-soft", "hover-stay-time": "80" }, children: [{ t: "el", tag: "text", attrs: { class: "line-title" }, children: [{ t: "txt", v: "{{item.title}}" }], id: 54 }, { t: "el", tag: "view", attrs: { class: "line-meta-row" }, children: [{ t: "el", tag: "view", attrs: { class: "line-dot", style: "background:{{item.skillColor}}" }, children: [], id: 56 }, { t: "el", tag: "text", attrs: { class: "line-meta" }, children: [{ t: "txt", v: "{{item.skillName}} \xB7 {{item.dateLabel}}" }], id: 57 }], id: 55 }], id: 53 }, { t: "el", tag: "text", attrs: { class: "line-del", "data-id": "{{item.id}}", catchtap: "onDeletePlan", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "\u5220" }], id: 58 }], id: 51 }], id: 47 }, { t: "el", tag: "view", attrs: { class: "bottom-space" }, children: [], id: 59 }], id: 2 }, { t: "el", tag: "view", attrs: { class: "{{themeClass}} mask", "wx:if": "{{showAdd}}", bindtap: "closeAdd" }, children: [{ t: "el", tag: "view", attrs: { class: "sheet-panel", catchtap: "noop" }, children: [{ t: "el", tag: "view", attrs: { class: "sheet-grip" }, children: [], id: 62 }, { t: "el", tag: "text", attrs: { class: "sheet-title" }, children: [{ t: "txt", v: "{{editingId ? '\u4FEE\u6539\u8BA1\u5212' : '\u65B0\u589E\u4E00\u6761\u8BA1\u5212'}}" }], id: 63 }, { t: "el", tag: "text", attrs: { class: "sheet-sub" }, children: [{ t: "txt", v: "\u5199\u6E05\u695A\u300C\u505A\u4EC0\u4E48\u300D\uFF0C\u6BD4\u5199\u300C\u8981\u52AA\u529B\u300D\u6709\u7528" }], id: 64 }, { t: "el", tag: "view", attrs: { class: "field" }, children: [{ t: "el", tag: "text", attrs: { class: "field-label" }, children: [{ t: "txt", v: "\u505A\u4EC0\u4E48" }], id: 66 }, { t: "el", tag: "view", attrs: { class: "field-box {{titleFocus ? 'focused' : ''}}" }, children: [{ t: "el", tag: "input", attrs: { class: "field-input", placeholder: "\u4F8B\u5982\uFF1A\u7EC3 20 \u5206\u949F\u6413\u7403", "placeholder-class": "field-ph", value: "{{planTitle}}", bindinput: "onPlanTitle", bindfocus: "onTitleFocus", bindblur: "onTitleBlur", maxlength: "40", "confirm-type": "done", "cursor-spacing": "24" }, children: [], id: 68 }, { t: "el", tag: "text", attrs: { class: "field-count" }, children: [{ t: "txt", v: "{{planTitle.length}}/40" }], id: 69 }], id: 67 }], id: 65 }, { t: "el", tag: "view", attrs: { class: "field" }, children: [{ t: "el", tag: "text", attrs: { class: "field-label" }, children: [{ t: "txt", v: "\u5173\u8054\u6280\u80FD" }], id: 71 }, { t: "el", tag: "picker", attrs: { mode: "selector", range: "{{planSkillNames}}", value: "{{planSkillIndex}}", bindchange: "onPlanSkillChange" }, children: [{ t: "el", tag: "view", attrs: { class: "field-box field-pick" }, children: [{ t: "el", tag: "text", attrs: { class: "field-pick-val" }, children: [{ t: "txt", v: "{{planSkillNames[planSkillIndex]}}" }], id: 74 }, { t: "el", tag: "text", attrs: { class: "field-pick-arrow" }, children: [{ t: "txt", v: "\u25BE" }], id: 75 }], id: 73 }], id: 72 }], id: 70 }, { t: "el", tag: "view", attrs: { class: "field" }, children: [{ t: "el", tag: "text", attrs: { class: "field-label" }, children: [{ t: "txt", v: "\u54EA\u5929" }], id: 77 }, { t: "el", tag: "picker", attrs: { mode: "date", value: "{{planDate}}", bindchange: "onPlanDateChange" }, children: [{ t: "el", tag: "view", attrs: { class: "field-box field-pick" }, children: [{ t: "el", tag: "text", attrs: { class: "field-pick-val" }, children: [{ t: "txt", v: "{{planDate}}" }], id: 80 }, { t: "el", tag: "text", attrs: { class: "field-pick-arrow" }, children: [{ t: "txt", v: "\u25BE" }], id: 81 }], id: 79 }], id: 78 }], id: 76 }, { t: "el", tag: "view", attrs: { class: "sheet-actions" }, children: [{ t: "el", tag: "view", attrs: { class: "sheet-btn ghost", bindtap: "closeAdd", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "\u53D6\u6D88" }], id: 83 }, { t: "el", tag: "view", attrs: { class: "sheet-btn {{planTitle ? 'solid' : 'disabled'}}", bindtap: "confirmAdd", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "{{editingId ? '\u4FDD\u5B58\u4FEE\u6539' : '\u6DFB\u52A0'}}" }], id: 84 }], id: 82 }], id: 61 }], id: 60 }], id: 1 };
+    }
+  });
+
+  // ../miniprogram/pages/plan/plan.js
+  var require_plan2 = __commonJS({
+    "../miniprogram/pages/plan/plan.js"() {
+      var store = require_store();
+      var rules = require_rules();
+      var themeApply = require_theme_apply();
+      Page({
+        data: {
+          plans: [],
+          todayPlans: [],
+          upcomingPlans: [],
+          donePlans: [],
+          skills: [],
+          stats: {},
+          showAdd: false,
+          // 编辑态：复用新增弹层，editingId 为空 = 新增，非空 = 修改这条计划
+          editingId: "",
+          planTitle: "",
+          planSkillIndex: -1,
+          planSkillIds: [],
+          planSkillNames: [],
+          planDate: "",
+          todayLabel: "",
+          weekCount: 0,
+          titleFocus: false,
+          themeClass: "theme-ink"
+        },
+        onShow: function() {
+          themeApply.applyTo(this);
+          this.refresh();
+        },
+        refresh: function() {
+          var d = store.getState().data;
+          var today = store.todayStr();
+          var plans = d.plans || [];
+          var todayArr = [], upcoming = [], done = [];
+          var skillMap = {};
+          for (var i = 0; i < d.skills.length; i++) skillMap[d.skills[i].id] = d.skills[i];
+          for (var j = 0; j < plans.length; j++) {
+            var p = plans[j];
+            p.skillName = skillMap[p.skillId] ? skillMap[p.skillId].name : "\u901A\u7528";
+            p.skillIcon = skillMap[p.skillId] ? skillMap[p.skillId].icon : "\u{1F4CC}";
+            p.skillColor = skillMap[p.skillId] ? skillMap[p.skillId].domainColor || "#7B7669" : "#7B7669";
+            p.isToday = p.date === today;
+            p.dateLabel = this.formatDate(p.date);
+            if (p.done) done.push(p);
+            else if (p.date <= today) todayArr.push(p);
+            else upcoming.push(p);
+          }
+          var names = ["\u901A\u7528"];
+          var ids = [""];
+          for (var k = 0; k < d.skills.length; k++) {
+            ids.push(d.skills[k].id);
+            names.push(d.skills[k].name);
+          }
+          var weekStart = this.weekStart(today);
+          var weekEnd = store.addDays(weekStart, 6);
+          var weekCount = 0;
+          for (var w = 0; w < plans.length; w++) {
+            if (plans[w].date >= weekStart && plans[w].date <= weekEnd) weekCount++;
+          }
+          this.setData({
+            plans,
+            todayPlans: todayArr,
+            upcomingPlans: upcoming,
+            donePlans: done,
+            weekCount,
+            skills: d.skills,
+            stats: d.stats,
+            planSkillIds: ids,
+            planSkillNames: names,
+            todayLabel: today.slice(5).replace("-", " \u6708 ") + " \u65E5"
+          });
+        },
+        formatDate: function(dateStr) {
+          var t = store.todayStr();
+          if (dateStr === t) return "\u4ECA\u5929";
+          if (dateStr === store.addDays(t, -1)) return "\u6628\u5929";
+          if (dateStr === store.addDays(t, 1)) return "\u660E\u5929";
+          var p = dateStr.split("-");
+          return parseInt(p[1], 10) + "/" + parseInt(p[2], 10);
+        },
+        // 本周一（周一为一周起点，符合国内习惯）
+        weekStart: function(todayStr) {
+          var parts = String(todayStr || "").split("-");
+          if (parts.length !== 3) return todayStr;
+          var d = new Date(+parts[0], +parts[1] - 1, +parts[2]);
+          var dow = d.getDay();
+          var back = dow === 0 ? 6 : dow - 1;
+          return store.addDays(todayStr, -back);
+        },
+        // 勾掉计划 → 立刻给「顺手记一笔练习」的入口（蓝图 4.2：完成计划后允许进入练习记录）。
+        // 只在「勾完成」时问，取消勾选不问；计划没关联技能就问不了，因为没有落点。
+        // 不做成强制：计划完成 ≠ 练习记录，两件事本来就不是一回事。
+        onTogglePlan: function(e) {
+          var self = this;
+          var planId = e.currentTarget.dataset.id;
+          var before = null;
+          var plans = this.data.plans || [];
+          for (var i = 0; i < plans.length; i++) if (plans[i].id === planId) before = plans[i];
+          var wasDone = !!(before && before.done);
+          var skillId = before && before.skillId || "";
+          var title = before && before.title || "";
+          var res = store.togglePlan(planId);
+          if (res.error) {
+            wx.showToast({ title: rules.errorText(res.error), icon: "none" });
+            return;
+          }
+          this.applyResult(res);
+          if (wasDone || !skillId) return;
+          wx.showModal({
+            title: "\u8BB0\u4E00\u7B14\u7EC3\u4E60\uFF1F",
+            content: "\u300C" + title + "\u300D\u505A\u5B8C\u4E86\u3002\u53BB\u8BB0\u4E0B\u8FD9\u6B21\u7EC3\u4E86\u4EC0\u4E48\uFF0C\u7EC3\u4E60\u75D5\u8FF9\u624D\u4F1A\u7559\u4E0B\u3002",
+            confirmText: "\u53BB\u8BB0\u5F55",
+            cancelText: "\u4E0D\u7528\u4E86",
+            confirmColor: themeApply.confirmColor(),
+            success: function(r) {
+              if (r.confirm) wx.navigateTo({ url: "/pages/skill-detail/skill-detail?id=" + skillId + "&open=checkin" });
+            }
+          });
+        },
+        // 延期一天：今天做不完不必删掉重写。蓝图 4.2 要求「支持修改、延期和取消」，
+        // 原来只有"删"一条路，那等于逼用户丢掉自己的安排。
+        onDelayPlan: function(e) {
+          var planId = e.currentTarget.dataset.id;
+          var res = store.delayPlan(planId, 1);
+          this.applyResult(res, function() {
+            wx.showToast({ title: "\u5DF2\u987A\u5EF6\u5230\u660E\u5929", icon: "none" });
+          });
+        },
+        onDeletePlan: function(e) {
+          var self = this;
+          var planId = e.currentTarget.dataset.id;
+          wx.showModal({
+            title: "\u5220\u9664\u8BA1\u5212",
+            content: "\u786E\u8BA4\u5220\u9664\u8FD9\u6761\u8BA1\u5212\uFF1F",
+            confirmColor: themeApply.confirmColor(),
+            success: function(r) {
+              if (r.confirm) self.applyResult(store.removePlan(planId));
+            }
+          });
+        },
+        openAdd: function() {
+          this._adding = false;
+          this.setData({ showAdd: true, editingId: "", planTitle: "", planSkillIndex: 0, planDate: store.todayStr(), titleFocus: false });
+        },
+        closeAdd: function() {
+          this.setData({ showAdd: false, editingId: "" });
+        },
+        // 编辑：把已有计划的内容摊回弹层里改。原来写错日期或改主意只能删掉重建，
+        // 历史里会多出一条"制定计划"的流水，也不像"修改"这件事。
+        onEditPlan: function(e) {
+          this._adding = false;
+          var planId = e.currentTarget.dataset.id;
+          var plans = this.data.plans || [];
+          var target = null;
+          for (var i = 0; i < plans.length; i++) if (plans[i].id === planId) target = plans[i];
+          if (!target) {
+            wx.showToast({ title: rules.errorText("NOT_FOUND_OR_FORBIDDEN"), icon: "none" });
+            return;
+          }
+          var idx = 0;
+          for (var k = 0; k < this.data.planSkillIds.length; k++) {
+            if (this.data.planSkillIds[k] === (target.skillId || "")) {
+              idx = k;
+              break;
+            }
+          }
+          this.setData({
+            showAdd: true,
+            editingId: planId,
+            planTitle: target.title || "",
+            planSkillIndex: idx,
+            planDate: target.date || store.todayStr(),
+            titleFocus: false
+          });
+        },
+        // 弹层内部空手势的落点。必须用真实函数名挡住冒泡：
+        // 之前写 catchtap=""（空字符串），实测点了标题/输入框区域弹层就被关掉——
+        // 空处理器在这次运行里没起到 catch 的作用，点击照样冒到遮罩的 closeAdd 上。
+        // 结果就是「想填内容，一点就没了」。
+        noop: function() {
+        },
+        onPlanTitle: function(e) {
+          this.setData({ planTitle: e.detail.value });
+        },
+        onTitleFocus: function() {
+          this.setData({ titleFocus: true });
+        },
+        onTitleBlur: function() {
+          this.setData({ titleFocus: false });
+        },
+        onPlanSkillChange: function(e) {
+          this.setData({ planSkillIndex: e.detail.value });
+        },
+        onPlanDateChange: function(e) {
+          this.setData({ planDate: e.detail.value });
+        },
+        confirmAdd: function() {
+          if (this._adding) return;
+          var title = this.data.planTitle.trim();
+          if (!title) {
+            wx.showToast({ title: "\u8BF7\u8F93\u5165\u8BA1\u5212\u5185\u5BB9", icon: "none" });
+            return;
+          }
+          this._adding = true;
+          var skillId = this.data.planSkillIds[this.data.planSkillIndex];
+          var editing = this.data.editingId;
+          var res = editing ? store.updatePlan(editing, { title, skillId, date: this.data.planDate }) : store.addPlan({ title, skillId, date: this.data.planDate });
+          if (res.error) {
+            this._adding = false;
+            wx.showToast({ title: rules.errorText(res.error), icon: "none" });
+            return;
+          }
+          this.setData({ showAdd: false, editingId: "" });
+          this.applyResult(res, function() {
+            wx.showToast({ title: editing ? "\u5DF2\u4FEE\u6539" : "\u8BA1\u5212\u5DF2\u6DFB\u52A0", icon: "none" });
+          });
+        },
+        applyResult: function(res, cb) {
+          if (res.error) {
+            wx.showToast({ title: rules.errorText(res.error), icon: "none" });
+            return;
+          }
+          this.refresh();
+          if (cb) cb();
+        }
+      });
+    }
+  });
+
+  // .gen/ast/badges.json
+  var require_badges = __commonJS({
+    ".gen/ast/badges.json"(exports, module) {
+      module.exports = { t: "el", tag: "root", attrs: {}, children: [{ t: "el", tag: "view", attrs: { class: "{{themeClass}} page" }, children: [{ t: "el", tag: "view", attrs: { class: "sheet" }, children: [{ t: "el", tag: "view", attrs: { class: "sheet-head" }, children: [{ t: "el", tag: "text", attrs: { class: "sheet-kicker" }, children: [{ t: "txt", v: "\u5370\u8C31" }], id: 5 }, { t: "el", tag: "text", attrs: { class: "sheet-tag" }, children: [{ t: "txt", v: "{{litCount}} / {{skillTotal}} \u679A" }], id: 6 }], id: 4 }, { t: "el", tag: "view", attrs: { class: "seal-row" }, children: [{ t: "el", tag: "view", attrs: { class: "seal-stat" }, children: [{ t: "el", tag: "view", attrs: { class: "seal-figure" }, children: [{ t: "el", tag: "text", attrs: { class: "seal-num" }, children: [{ t: "txt", v: "{{litPercent}}" }], id: 10 }, { t: "el", tag: "text", attrs: { class: "seal-unit" }, children: [{ t: "txt", v: "%" }], id: 11 }], id: 9 }, { t: "el", tag: "text", attrs: { class: "seal-cap" }, children: [{ t: "txt", v: "\u6280\u80FD\u5DF2\u70B9\u4EAE" }], id: 12 }], id: 8 }, { t: "el", tag: "view", attrs: { class: "seal-side" }, children: [{ t: "el", tag: "text", attrs: { class: "seal-side-l" }, children: [{ t: "txt", v: "\u6210\u5C31" }], id: 14 }, { t: "el", tag: "text", attrs: { class: "seal-side-v" }, children: [{ t: "txt", v: "{{achLitCount}} / {{achTotal}}" }], id: 15 }, { t: "el", tag: "text", attrs: { class: "seal-side-l" }, children: [{ t: "txt", v: "\u7D2F\u8BA1\u6253\u5361\u5929\u6570" }], id: 16 }, { t: "el", tag: "text", attrs: { class: "seal-side-v" }, children: [{ t: "txt", v: "{{streakDays}} \u5929" }], id: 17 }], id: 13 }], id: 7 }], id: 3 }, { t: "el", tag: "view", attrs: { class: "seg-bar" }, children: [{ t: "el", tag: "view", attrs: { class: "seg-tab {{activeTab === 'skill' ? 'seg-tab-on' : ''}}", "data-tab": "skill", bindtap: "onTab", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "\u6280\u80FD\u5370" }], id: 19 }, { t: "el", tag: "view", attrs: { class: "seg-tab {{activeTab === 'achievement' ? 'seg-tab-on' : ''}}", "data-tab": "achievement", bindtap: "onTab", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "\u6210\u5C31\u5370" }], id: 20 }], id: 18 }, { t: "el", tag: "view", attrs: { "wx:if": "{{activeTab === 'skill'}}" }, children: [{ t: "el", tag: "view", attrs: { class: "section-note" }, children: [{ t: "txt", v: "{{litCount}} \u679A\u5DF2\u843D\u5370\uFF0C{{skillTotal - litCount}} \u679A\u8FD8\u7A7A\u7740" }], id: 22 }, { t: "el", tag: "view", attrs: { class: "seal-grid" }, children: [{ t: "el", tag: "view", attrs: { class: "seal-item {{item.earned ? '' : 'seal-locked'}}", "wx:for": "{{skillBadges}}", "wx:key": "id", "data-id": "{{item.id}}", bindtap: "goDetail", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "el", tag: "view", attrs: { class: "seal-mark {{item.earned ? 'seal-on' : ''}}" }, children: [{ t: "el", tag: "text", attrs: { class: "seal-glyph", "wx:if": "{{item.earned}}" }, children: [{ t: "txt", v: "{{item.glyph}}" }], id: 26 }], id: 25 }, { t: "el", tag: "text", attrs: { class: "seal-name" }, children: [{ t: "txt", v: "{{item.name}}" }], id: 27 }, { t: "el", tag: "text", attrs: { class: "seal-meta", "wx:if": "{{item.earned && item.reopened}}" }, children: [{ t: "txt", v: "{{item.date ? item.date + ' \u66FE\u843D\u5370' : '\u66FE\u843D\u5370'}}" }], id: 28 }, { t: "el", tag: "text", attrs: { class: "seal-meta", "wx:elif": "{{item.earned}}" }, children: [{ t: "txt", v: "{{item.date ? item.date + ' \u843D\u5370' : '\u5DF2\u843D\u5370'}}" }], id: 29 }, { t: "el", tag: "text", attrs: { class: "seal-meta", "wx:else": true }, children: [{ t: "txt", v: "{{item.domainName}}" }], id: 30 }], id: 24 }], id: 23 }, { t: "el", tag: "view", attrs: { class: "empty-hint", "wx:if": "{{skillBadges.length === 0}}" }, children: [{ t: "txt", v: "\u8FD8\u6CA1\u6709\u6280\u80FD\uFF0C\u53BB\u56FE\u8C31\u9875\u5EFA\u4E00\u4E2A" }], id: 31 }], id: 21 }, { t: "el", tag: "view", attrs: { "wx:else": true }, children: [{ t: "el", tag: "view", attrs: { class: "section-note" }, children: [{ t: "txt", v: "\u5DF2\u843D {{achLitCount}} \u679A\uFF0C\u5171 {{achTotal}} \u679A" }], id: 33 }, { t: "el", tag: "view", attrs: { class: "seal-grid" }, children: [{ t: "el", tag: "view", attrs: { class: "seal-item {{item.earned ? '' : 'seal-locked'}}", "wx:for": "{{achievements}}", "wx:key": "id", "data-id": "{{item.id}}", bindtap: "openAch", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "el", tag: "view", attrs: { class: "seal-mark seal-ach {{item.earned ? 'seal-on' : ''}}" }, children: [{ t: "el", tag: "text", attrs: { class: "seal-glyph", "wx:if": "{{item.earned}}" }, children: [{ t: "txt", v: "{{item.glyph}}" }], id: 37 }], id: 36 }, { t: "el", tag: "text", attrs: { class: "seal-name" }, children: [{ t: "txt", v: "{{item.name}}" }], id: 38 }, { t: "el", tag: "text", attrs: { class: "seal-meta", "wx:if": "{{item.earned && item.dateLabel}}" }, children: [{ t: "txt", v: "{{item.dateLabel}}" }], id: 39 }, { t: "el", tag: "text", attrs: { class: "seal-meta", "wx:else": true }, children: [{ t: "txt", v: "{{item.earned ? item.tier : item.desc}}" }], id: 40 }], id: 35 }], id: 34 }], id: 32 }, { t: "el", tag: "view", attrs: { class: "bottom-space" }, children: [], id: 41 }], id: 2 }, { t: "el", tag: "view", attrs: { class: "{{themeClass}} mask", "wx:if": "{{showAch}}", bindtap: "closeAch" }, children: [{ t: "el", tag: "view", attrs: { class: "sheet-panel", catchtap: "noop" }, children: [{ t: "el", tag: "view", attrs: { class: "sheet-grip" }, children: [], id: 44 }, { t: "el", tag: "view", attrs: { class: "ach-head" }, children: [{ t: "el", tag: "view", attrs: { class: "ach-mark {{achDetail.earned ? 'seal-on' : ''}}" }, children: [{ t: "el", tag: "text", attrs: { class: "ach-glyph", "wx:if": "{{achDetail.earned}}" }, children: [{ t: "txt", v: "{{achDetail.glyph}}" }], id: 47 }], id: 46 }, { t: "el", tag: "view", attrs: { class: "ach-info" }, children: [{ t: "el", tag: "text", attrs: { class: "ach-name" }, children: [{ t: "txt", v: "{{achDetail.name}}" }], id: 49 }, { t: "el", tag: "text", attrs: { class: "ach-tier" }, children: [{ t: "txt", v: "{{achDetail.tier}} \xB7 {{achDetail.categoryName}}\u7C7B" }], id: 50 }], id: 48 }], id: 45 }, { t: "el", tag: "text", attrs: { class: "ach-desc" }, children: [{ t: "txt", v: "{{achDetail.desc}}" }], id: 51 }, { t: "el", tag: "view", attrs: { class: "ach-rows" }, children: [{ t: "el", tag: "view", attrs: { class: "ach-row" }, children: [{ t: "el", tag: "text", attrs: { class: "ach-key" }, children: [{ t: "txt", v: "\u72B6\u6001" }], id: 54 }, { t: "el", tag: "text", attrs: { class: "ach-val" }, children: [{ t: "txt", v: "{{achDetail.earned ? '\u5DF2\u83B7\u5F97' : '\u672A\u83B7\u5F97'}}" }], id: 55 }], id: 53 }, { t: "el", tag: "view", attrs: { class: "ach-row", "wx:if": "{{achDetail.earned && achDetail.dateLabel}}" }, children: [{ t: "el", tag: "text", attrs: { class: "ach-key" }, children: [{ t: "txt", v: "\u83B7\u5F97\u65F6\u95F4" }], id: 57 }, { t: "el", tag: "text", attrs: { class: "ach-val" }, children: [{ t: "txt", v: "{{achDetail.dateLabel}}" }], id: 58 }], id: 56 }], id: 52 }, { t: "el", tag: "view", attrs: { class: "ach-progress", "wx:if": "{{!achDetail.earned && achDetail.target > 0}}" }, children: [{ t: "el", tag: "view", attrs: { class: "ach-progress-head" }, children: [{ t: "el", tag: "text", attrs: { class: "ach-key" }, children: [{ t: "txt", v: "{{achDetail.metricText}}" }], id: 61 }, { t: "el", tag: "text", attrs: { class: "ach-progress-num" }, children: [{ t: "txt", v: "{{achDetail.current}} / {{achDetail.target}}" }], id: 62 }], id: 60 }, { t: "el", tag: "view", attrs: { class: "ach-track" }, children: [{ t: "el", tag: "view", attrs: { class: "ach-fill", style: "width:{{achDetail.progress}}%" }, children: [], id: 64 }], id: 63 }, { t: "el", tag: "text", attrs: { class: "ach-remain" }, children: [{ t: "txt", v: "\u8FD8\u5DEE {{achDetail.remain}}" }], id: 65 }], id: 59 }, { t: "el", tag: "view", attrs: { class: "sheet-actions" }, children: [{ t: "el", tag: "view", attrs: { class: "sheet-btn solid", bindtap: "closeAch", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "\u77E5\u9053\u4E86" }], id: 67 }], id: 66 }], id: 43 }], id: 42 }], id: 1 };
+    }
+  });
+
+  // ../miniprogram/pages/badges/badges.js
+  var require_badges2 = __commonJS({
+    "../miniprogram/pages/badges/badges.js"() {
+      var store = require_store();
+      var view = require_atlas_view();
+      var themeApply = require_theme_apply();
+      Page({
+        data: {
+          stats: {},
+          skillBadges: [],
+          achievements: [],
+          litCount: 0,
+          skillTotal: 0,
+          litPercent: 0,
+          achLitCount: 0,
+          achTotal: 0,
+          streakDays: 0,
+          activeTab: "skill",
+          // 成就印详情：未达成的也要能点开，否则「还差 3 个」这句话没处说。
+          showAch: false,
+          achDetail: null,
+          themeClass: "theme-ink"
+        },
+        onShow: function() {
+          themeApply.applyTo(this);
+          this.refresh();
+        },
+        refresh: function() {
+          var d = store.getState().data;
+          var skillBadges = [];
+          var lit = 0;
+          for (var i = 0; i < d.skills.length; i++) {
+            var s = d.skills[i];
+            var history2 = s.badgeHistory || [];
+            var lastLit = history2.length ? history2[history2.length - 1] : null;
+            var earned = s.isDone || lastLit != null;
+            if (earned) lit++;
+            var sealDate = s.status === "done" ? s.completedAt : lastLit ? lastLit.litAt : "";
+            skillBadges.push({
+              id: s.id,
+              name: s.name,
+              icon: s.icon,
+              color: s.domainColor,
+              domainName: s.domainName,
+              earned,
+              reopened: !s.isDone && lastLit != null,
+              // 落印日期用中文写法；completedAt 可能是兜底文案，先判格式再决定要不要后缀
+              date: this.fmtSealDate(sealDate)
+            });
+          }
+          var achEarned = 0;
+          for (var j = 0; j < d.badges.length; j++) if (d.badges[j].earned) achEarned++;
+          var skillGlyphs = view.sealGlyphs(skillBadges);
+          for (var g = 0; g < skillBadges.length; g++) skillBadges[g].glyph = skillGlyphs[g];
+          var achievements = d.badges || [];
+          var achGlyphs = view.sealGlyphs(achievements);
+          var achList = [];
+          for (var a = 0; a < achievements.length; a++) {
+            var item = {};
+            for (var k in achievements[a]) if (achievements[a].hasOwnProperty(k)) item[k] = achievements[a][k];
+            item.glyph = achGlyphs[a];
+            item.dateLabel = achievements[a].earned && achievements[a].earnedAt ? this.fmtSealDate(achievements[a].earnedAt) + " \u83B7\u5F97" : "";
+            achList.push(item);
+          }
+          var seen = {}, days = 0, checkins = d.checkins || [];
+          for (var c = 0; c < checkins.length; c++) {
+            var dt = checkins[c] && checkins[c].date;
+            if (typeof dt === "string" && !seen[dt]) {
+              seen[dt] = 1;
+              days++;
+            }
+          }
+          this.setData({
+            stats: d.stats,
+            skillBadges,
+            achievements: achList,
+            litCount: lit,
+            skillTotal: skillBadges.length,
+            // 百分比在 JS 侧取整，避免 WXML 内联浮点运算产生 33.33333333333336%
+            litPercent: skillBadges.length ? Math.round(lit * 100 / skillBadges.length) : 0,
+            achLitCount: achEarned,
+            achTotal: achList.length,
+            streakDays: days
+          });
+        },
+        // 把 2026-11-20 压成 11-20；不是日期就原样返回（"已完成"这类兜底文案不加工）
+        fmtSealDate: function(v) {
+          var s = typeof v === "string" ? v : "";
+          if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s.slice(5);
+          return s;
+        },
+        onTab: function(e) {
+          this.setData({ activeTab: e.currentTarget.dataset.tab });
+        },
+        noop: function() {
+        },
+        // 成就印详情：把「还差多少」和「获得日期」说清楚。
+        // 之前成就印只能看，点不动——筛选栏写着「成就印 8」，8 枚里达成几枚、
+        // 差的那几枚差在哪儿，全靠用户自己翻。这是「只做视觉不做业务」的典型。
+        openAch: function(e) {
+          var id = e.currentTarget.dataset.id;
+          var list = this.data.achievements || [];
+          var found = null;
+          for (var i = 0; i < list.length; i++) if (list[i].id === id) found = list[i];
+          if (!found) return;
+          this.setData({
+            showAch: true,
+            achDetail: {
+              id: found.id,
+              name: found.name,
+              tier: found.tier,
+              desc: found.desc,
+              // 稀有度(tier)与印类别(category)是两个正交维度，分别展示——
+              // 「黄金·坚持类」和「黄金·点亮类」不是一回事，别再混成一行。
+              categoryName: found.categoryName || "",
+              glyph: found.glyph,
+              earned: found.earned,
+              earnedAt: found.earnedAt || "",
+              dateLabel: found.dateLabel || "",
+              current: found.current || 0,
+              target: found.target || 0,
+              progress: found.progress || 0,
+              remain: Math.max(0, (found.target || 0) - (found.current || 0)),
+              // 指标名说人话：doneSkills → 点亮技能
+              metricText: this.metricText(found.metric)
+            }
+          });
+        },
+        closeAch: function() {
+          this.setData({ showAch: false });
+        },
+        metricText: function(metric) {
+          var map = {
+            doneSkills: "\u5DF2\u70B9\u4EAE\u6280\u80FD",
+            domainLitCount: "\u70B9\u4EAE\u9886\u57DF\u6570",
+            streak: "\u8FDE\u7EED\u6253\u5361\u5929\u6570",
+            totalCheckins: "\u7D2F\u8BA1\u6253\u5361\u6B21\u6570",
+            doneGoals: "\u5B8C\u6210\u5B50\u76EE\u6807\u6570",
+            totalPlans: "\u5B66\u4E60\u8BA1\u5212\u6570"
+          };
+          return map[metric] || "\u5F53\u524D\u8FDB\u5EA6";
+        },
+        goDetail: function(e) {
+          wx.navigateTo({ url: "/pages/skill-detail/skill-detail?id=" + e.currentTarget.dataset.id });
+        }
+      });
+    }
+  });
+
+  // .gen/ast/timeline.json
+  var require_timeline = __commonJS({
+    ".gen/ast/timeline.json"(exports, module) {
+      module.exports = { t: "el", tag: "root", attrs: {}, children: [{ t: "el", tag: "view", attrs: { class: "{{themeClass}} page" }, children: [{ t: "el", tag: "view", attrs: { class: "sheet" }, children: [{ t: "el", tag: "view", attrs: { class: "sheet-head" }, children: [{ t: "el", tag: "text", attrs: { class: "sheet-kicker" }, children: [{ t: "txt", v: "\u6D41\u6C34" }], id: 5 }, { t: "el", tag: "text", attrs: { class: "sheet-tag" }, children: [{ t: "txt", v: "{{totalEvents}} \u6761\u8BB0\u5F55" }], id: 6 }], id: 4 }, { t: "el", tag: "text", attrs: { class: "sheet-note" }, children: [{ t: "txt", v: "\u5EFA\u6280\u80FD\u3001\u6253\u5361\u3001\u5B8C\u6210\u5B50\u76EE\u6807\u3001\u70B9\u4EAE\u3001\u6392\u8BA1\u5212\u3001\u91CD\u5F00\u3001\u5220\u9664\uFF0C\u90FD\u8BB0\u5728\u8FD9\u91CC\u3002\u6700\u8FD1\u7684\u6392\u6700\u524D\u3002" }], id: 7 }], id: 3 }, { t: "el", tag: "scroll-view", attrs: { class: "chip-row", "scroll-x": true }, children: [{ t: "el", tag: "view", attrs: { class: "chip {{filterType === item.id ? 'chip-active' : ''}}", "wx:for": "{{filterTabs}}", "wx:key": "id", "data-id": "{{item.id}}", bindtap: "onFilter", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "{{item.name}}" }, { t: "el", tag: "text", attrs: { class: "chip-count" }, children: [{ t: "txt", v: "{{item.count}}" }], id: 10 }], id: 9 }], id: 8 }, { t: "el", tag: "view", attrs: { class: "log", "wx:if": "{{groups.length > 0}}" }, children: [{ t: "el", tag: "view", attrs: { class: "log-group", "wx:for": "{{groups}}", "wx:key": "date" }, children: [{ t: "el", tag: "view", attrs: { class: "log-date" }, children: [{ t: "el", tag: "text", attrs: { class: "log-date-main" }, children: [{ t: "txt", v: "{{item.label}}" }], id: 14 }, { t: "el", tag: "text", attrs: { class: "log-date-count" }, children: [{ t: "txt", v: "{{item.items.length}} \u6761" }], id: 15 }], id: 13 }, { t: "el", tag: "view", attrs: { class: "log-items" }, children: [{ t: "el", tag: "view", attrs: { class: "log-item", "wx:for": "{{item.items}}", "wx:for-item": "ev", "wx:key": "id" }, children: [{ t: "el", tag: "view", attrs: { class: "log-mark mark-{{ev.colorName}}" }, children: [{ t: "el", tag: "text", attrs: { class: "log-mark-txt" }, children: [{ t: "txt", v: "{{ev.label}}" }], id: 19 }], id: 18 }, { t: "el", tag: "view", attrs: { class: "log-body" }, children: [{ t: "el", tag: "text", attrs: { class: "log-text" }, children: [{ t: "txt", v: "{{ev.text}}" }], id: 21 }, { t: "el", tag: "text", attrs: { class: "log-context", "wx:if": "{{ev.context}}" }, children: [{ t: "txt", v: "{{ev.context}}" }], id: 22 }], id: 20 }, { t: "el", tag: "text", attrs: { class: "log-time" }, children: [{ t: "txt", v: "{{ev.time}}" }], id: 23 }], id: 17 }], id: 16 }], id: 12 }], id: 11 }, { t: "el", tag: "view", attrs: { class: "empty-card", "wx:else": true }, children: [{ t: "el", tag: "image", attrs: { class: "empty-illu", src: "/assets/empty/empty-no-timeline.png", mode: "aspectFit" }, children: [], id: 25 }, { t: "el", tag: "text", attrs: { class: "empty-title" }, children: [{ t: "txt", v: "\u8FD8\u6CA1\u6709\u8BB0\u5F55" }], id: 26 }, { t: "el", tag: "text", attrs: { class: "empty-desc", "wx:if": "{{totalSkills > 0}}" }, children: [{ t: "txt", v: "\u53BB\u7EC3\u4E00\u6B21\uFF0C\u6216\u8005\u5B8C\u6210\u4E00\u6761\u5B50\u76EE\u6807\u2014\u2014\u8BB0\u5F55\u4F1A\u81EA\u5DF1\u957F\u51FA\u6765" }], id: 27 }, { t: "el", tag: "text", attrs: { class: "empty-desc", "wx:else": true }, children: [{ t: "txt", v: "\u5148\u5728\u56FE\u8C31\u9875\u5EFA\u7B2C\u4E00\u9879\u6280\u80FD\uFF0C\u4E4B\u540E\u6BCF\u4E00\u6B21\u7EC3\u4E60\u90FD\u4F1A\u843D\u5230\u8FD9\u91CC" }], id: 28 }, { t: "el", tag: "view", attrs: { class: "empty-seed", "wx:if": "{{totalSkills === 0}}", bindtap: "goAtlas", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "\u53BB\u56FE\u8C31\u9875" }], id: 29 }], id: 24 }, { t: "el", tag: "view", attrs: { class: "bottom-space" }, children: [], id: 30 }], id: 2 }], id: 1 };
+    }
+  });
+
+  // ../miniprogram/pages/timeline/timeline.js
+  var require_timeline2 = __commonJS({
+    "../miniprogram/pages/timeline/timeline.js"() {
+      var store = require_store();
+      var themeApply = require_theme_apply();
+      var TYPE_META = {
+        complete: { label: "\u70B9\u4EAE", color: "accent" },
+        checkin: { label: "\u6253\u5361", color: "moss" },
+        goal: { label: "\u5B8C\u6210", color: "goal" },
+        create: { label: "\u521B\u5EFA", color: "slate" },
+        plan: { label: "\u8BA1\u5212", color: "ochre" },
+        reopen: { label: "\u91CD\u542F", color: "muted" },
+        remove: { label: "\u5220\u9664", color: "accent" }
+      };
+      Page({
+        data: {
+          groups: [],
+          totalEvents: 0,
+          totalSkills: 0,
+          filterType: "all",
+          filterTabs: [
+            { id: "all", name: "\u5168\u90E8" },
+            { id: "complete", name: "\u70B9\u4EAE" },
+            { id: "checkin", name: "\u6253\u5361" },
+            { id: "goal", name: "\u5B8C\u6210" },
+            { id: "plan", name: "\u8BA1\u5212" }
+          ],
+          themeClass: "theme-ink"
+        },
+        onShow: function() {
+          themeApply.applyTo(this);
+          this.refresh();
+        },
+        refresh: function() {
+          var d = store.getState().data;
+          var events = d.events || [];
+          var self = this;
+          var skillMap = {};
+          for (var s = 0; s < (d.skills || []).length; s++) {
+            skillMap[d.skills[s].id] = d.skills[s];
+          }
+          var counts = { all: events.length };
+          for (var c = 0; c < events.length; c++) {
+            var t = events[c] && events[c].type;
+            if (t) counts[t] = (counts[t] || 0) + 1;
+          }
+          var filterTabs = [];
+          for (var f = 0; f < this.data.filterTabs.length; f++) {
+            var tab = this.data.filterTabs[f];
+            filterTabs.push({ id: tab.id, name: tab.name, count: counts[tab.id] || 0 });
+          }
+          var filtered = events.filter(function(e) {
+            return self.data.filterType === "all" || e.type === self.data.filterType;
+          });
+          var groupMap = {};
+          var order = [];
+          for (var i = 0; i < filtered.length; i++) {
+            var ev = filtered[i];
+            var meta2 = TYPE_META[ev.type] || TYPE_META.create;
+            var sk = skillMap[ev.skillId];
+            var ctx = "";
+            if (sk && sk.name && String(ev.text || "").indexOf(sk.name) === -1) {
+              ctx = (sk.domainName || "\u5176\u4ED6") + " \xB7 " + sk.name;
+            }
+            var item = {
+              id: ev.id,
+              text: ev.text,
+              time: ev.time,
+              type: ev.type,
+              label: meta2.label,
+              colorName: meta2.color,
+              context: ctx
+            };
+            if (!groupMap[ev.date]) {
+              groupMap[ev.date] = [];
+              order.push(ev.date);
+            }
+            groupMap[ev.date].push(item);
+          }
+          var groups = [];
+          order.sort(function(a, b) {
+            return a < b ? 1 : a > b ? -1 : 0;
+          });
+          for (var j = 0; j < order.length; j++) {
+            var items = groupMap[order[j]];
+            items.sort(function(a, b) {
+              var ta = a.time || "", tb = b.time || "";
+              return ta < tb ? 1 : ta > tb ? -1 : 0;
+            });
+            groups.push({ date: order[j], label: this.formatDateLabel(order[j]), items });
+          }
+          this.setData({
+            groups,
+            totalEvents: events.length,
+            filterTabs,
+            // 空态要分「没建技能」和「建了但没练」两种——说错话比不说更糟
+            totalSkills: (d.skills || []).length
+          });
+        },
+        formatDateLabel: function(dateStr) {
+          var t = store.todayStr();
+          var yest = store.addDays(t, -1);
+          if (dateStr === t) return "\u4ECA\u5929";
+          if (dateStr === yest) return "\u6628\u5929";
+          var parts = dateStr.split("-");
+          return parseInt(parts[1], 10) + "\u6708" + parseInt(parts[2], 10) + "\u65E5";
+        },
+        onFilter: function(e) {
+          this.setData({ filterType: e.currentTarget.dataset.id }, this.refresh);
+        },
+        // 空态出口：没建技能时直接送到图谱页（tab，用 switchTab）
+        goAtlas: function() {
+          wx.switchTab({ url: "/pages/index/index" });
+        }
+      });
+    }
+  });
+
+  // .gen/ast/profile.json
+  var require_profile = __commonJS({
+    ".gen/ast/profile.json"(exports, module) {
+      module.exports = { t: "el", tag: "root", attrs: {}, children: [{ t: "el", tag: "view", attrs: { class: "{{themeClass}} page" }, children: [{ t: "el", tag: "view", attrs: { class: "colophon" }, children: [{ t: "el", tag: "view", attrs: { class: "sheet-head" }, children: [{ t: "el", tag: "text", attrs: { class: "sheet-kicker" }, children: [{ t: "txt", v: "\u7248\u6743\u9875" }], id: 5 }, { t: "el", tag: "text", attrs: { class: "sheet-tag" }, children: [{ t: "txt", v: "v{{version}}" }], id: 6 }], id: 4 }, { t: "el", tag: "view", attrs: { class: "sign-row" }, children: [{ t: "el", tag: "view", attrs: { class: "avatar" }, children: [{ t: "txt", v: "{{profile.name ? profile.name[0] : '\u5B66'}}" }], id: 8 }, { t: "el", tag: "view", attrs: { class: "sign-info" }, children: [{ t: "el", tag: "text", attrs: { class: "sign-name" }, children: [{ t: "txt", v: "{{profile.name}}" }], id: 10 }, { t: "el", tag: "text", attrs: { class: "sign-title" }, children: [{ t: "txt", v: "{{profile.title}}" }], id: 11 }], id: 9 }, { t: "el", tag: "view", attrs: { class: "sign-edit", bindtap: "openEdit", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "\u6539" }], id: 12 }], id: 7 }, { t: "el", tag: "view", attrs: { class: "impressum" }, children: [{ t: "el", tag: "view", attrs: { class: "imp-row" }, children: [{ t: "el", tag: "text", attrs: { class: "imp-key" }, children: [{ t: "txt", v: "\u7B49\u7EA7" }], id: 15 }, { t: "el", tag: "view", attrs: { class: "imp-val-row" }, children: [{ t: "el", tag: "text", attrs: { class: "imp-val" }, children: [{ t: "txt", v: "{{levelText}}" }], id: 17 }, { t: "el", tag: "text", attrs: { class: "imp-more", bindtap: "toggleLevels", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "{{showLevels ? '\u6536\u8D77' : '\u600E\u4E48\u5347'}}" }], id: 18 }], id: 16 }], id: 14 }, { t: "el", tag: "view", attrs: { class: "imp-row" }, children: [{ t: "el", tag: "text", attrs: { class: "imp-key" }, children: [{ t: "txt", v: "\u7D2F\u8BA1\u7ECF\u9A8C" }], id: 20 }, { t: "el", tag: "text", attrs: { class: "imp-val" }, children: [{ t: "txt", v: "{{stats.exp}}" }], id: 21 }], id: 19 }, { t: "el", tag: "view", attrs: { class: "imp-row" }, children: [{ t: "el", tag: "text", attrs: { class: "imp-key" }, children: [{ t: "txt", v: "\u4E0B\u4E00\u7EA7\u5DEE" }], id: 23 }, { t: "el", tag: "text", attrs: { class: "imp-val" }, children: [{ t: "txt", v: "{{nextLevel ? (nextLevel.min - stats.exp) : '\u5DF2\u8FBE\u6700\u9AD8'}}" }], id: 24 }], id: 22 }], id: 13 }, { t: "el", tag: "view", attrs: { class: "exp-track" }, children: [{ t: "el", tag: "view", attrs: { class: "exp-fill", style: "width:{{stats.levelProgress}}%" }, children: [], id: 26 }], id: 25 }, { t: "el", tag: "view", attrs: { class: "level-help", "wx:if": "{{showLevels}}" }, children: [{ t: "el", tag: "view", attrs: { class: "lv-row", "wx:for": "{{levelRows}}", "wx:key": "key" }, children: [{ t: "el", tag: "text", attrs: { class: "lv-name lv-{{item.state}}" }, children: [{ t: "txt", v: "{{item.ordinal}} {{item.name}}" }], id: 29 }, { t: "el", tag: "text", attrs: { class: "lv-range" }, children: [{ t: "txt", v: "{{item.range}}" }], id: 30 }, { t: "el", tag: "text", attrs: { class: "lv-state lv-{{item.state}}" }, children: [{ t: "txt", v: "{{item.stateText}}" }], id: 31 }], id: 28 }, { t: "el", tag: "view", attrs: { class: "lv-rule" }, children: [{ t: "el", tag: "text", attrs: { class: "lv-rule-title" }, children: [{ t: "txt", v: "\u7ECF\u9A8C\u600E\u4E48\u6765" }], id: 33 }, { t: "el", tag: "view", attrs: { class: "lv-rule-row", "wx:for": "{{expRules}}", "wx:key": "key" }, children: [{ t: "el", tag: "text", attrs: { class: "lv-rule-text" }, children: [{ t: "txt", v: "{{item.text}}" }], id: 35 }, { t: "el", tag: "text", attrs: { class: "lv-rule-val" }, children: [{ t: "txt", v: "{{item.val}}" }], id: 36 }], id: 34 }], id: 32 }], id: 27 }], id: 3 }, { t: "el", tag: "view", attrs: { class: "block", "wx:if": "{{head && head.total > 0}}" }, children: [{ t: "el", tag: "view", attrs: { class: "head-stat" }, children: [{ t: "el", tag: "view", attrs: { class: "hs-main" }, children: [{ t: "el", tag: "text", attrs: { class: "hs-num" }, children: [{ t: "txt", v: "{{head.lit}}" }], id: 40 }, { t: "el", tag: "text", attrs: { class: "hs-of" }, children: [{ t: "txt", v: "/ {{head.total}}" }], id: 41 }, { t: "el", tag: "text", attrs: { class: "hs-cap" }, children: [{ t: "txt", v: "\u9879\u5DF2\u70B9\u4EAE" }], id: 42 }], id: 39 }, { t: "el", tag: "text", attrs: { class: "hs-sub" }, children: [{ t: "txt", v: "{{head.subText}}" }], id: 43 }], id: 38 }], id: 37 }, { t: "el", tag: "view", attrs: { class: "block" }, children: [{ t: "el", tag: "text", attrs: { class: "block-title" }, children: [{ t: "txt", v: "\u5176\u4ED6" }], id: 45 }, { t: "el", tag: "view", attrs: { class: "table" }, children: [{ t: "el", tag: "view", attrs: { class: "t-row" }, children: [{ t: "el", tag: "text", attrs: { class: "t-key" }, children: [{ t: "txt", v: "\u5B8C\u6210\u5B50\u76EE\u6807" }], id: 48 }, { t: "el", tag: "text", attrs: { class: "t-val" }, children: [{ t: "txt", v: "{{stats.doneGoals}} / {{stats.totalGoals}}" }], id: 49 }], id: 47 }, { t: "el", tag: "view", attrs: { class: "t-row" }, children: [{ t: "el", tag: "text", attrs: { class: "t-key" }, children: [{ t: "txt", v: "\u6D3B\u8DC3\u5468\u6570" }], id: 51 }, { t: "el", tag: "text", attrs: { class: "t-val" }, children: [{ t: "txt", v: "{{stats.activeWeeks}} \u5468" }], id: 52 }], id: 50 }, { t: "el", tag: "view", attrs: { class: "t-row" }, children: [{ t: "el", tag: "text", attrs: { class: "t-key" }, children: [{ t: "txt", v: "\u70B9\u4EAE\u9886\u57DF" }], id: 54 }, { t: "el", tag: "text", attrs: { class: "t-val" }, children: [{ t: "txt", v: "{{stats.domainLitCount}}" }], id: 55 }], id: 53 }, { t: "el", tag: "view", attrs: { class: "t-row" }, children: [{ t: "el", tag: "text", attrs: { class: "t-key" }, children: [{ t: "txt", v: "\u5B66\u4E60\u8BA1\u5212" }], id: 57 }, { t: "el", tag: "text", attrs: { class: "t-val" }, children: [{ t: "txt", v: "{{stats.totalPlans}}" }], id: 58 }], id: 56 }], id: 46 }], id: 44 }, { t: "el", tag: "view", attrs: { class: "block", "wx:if": "{{domainDist && domainDist.total > 0}}" }, children: [{ t: "el", tag: "text", attrs: { class: "block-title" }, children: [{ t: "txt", v: "\u5206\u7EC4\u5206\u5E03" }], id: 60 }, { t: "el", tag: "view", attrs: { class: "dist-list" }, children: [{ t: "el", tag: "view", attrs: { class: "dist-row", "wx:for": "{{domainDist.list}}", "wx:key": "group" }, children: [{ t: "el", tag: "text", attrs: { class: "dist-name {{item.empty ? 'dist-name-empty' : ''}}" }, children: [{ t: "txt", v: "{{item.name}}" }], id: 63 }, { t: "el", tag: "view", attrs: { class: "dist-bar" }, children: [{ t: "el", tag: "view", attrs: { class: "dist-fill", style: "width:{{item.litPercent}}%; background:{{item.color}}" }, children: [], id: 65 }], id: 64 }, { t: "el", tag: "text", attrs: { class: "dist-num" }, children: [{ t: "txt", v: "{{item.count ? item.lit + '/' + item.count : '\u2014'}}" }], id: 66 }], id: 62 }], id: 61 }, { t: "el", tag: "text", attrs: { class: "dist-note" }, children: [{ t: "txt", v: "{{domainDist.touchedGroups}} \u4E2A\u5206\u7EC4\u6709\u6280\u80FD\uFF0C{{domainDist.practice}} \u6B21\u7EC3\u4E60\u5206\u5E03\u5728 {{domainDist.list.length}} \u7C7B\u91CC" }], id: 67 }], id: 59 }, { t: "el", tag: "view", attrs: { class: "block" }, children: [{ t: "el", tag: "text", attrs: { class: "block-title" }, children: [{ t: "txt", v: "\u5916\u89C2" }], id: 69 }, { t: "el", tag: "view", attrs: { class: "theme-row" }, children: [{ t: "el", tag: "view", attrs: { class: "theme-cell {{themeId === item.id ? 'theme-cell-on' : ''}}", "wx:for": "{{themes}}", "wx:key": "id", "data-id": "{{item.id}}", bindtap: "onThemeTap", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "el", tag: "view", attrs: { class: "theme-swatch", style: "background:{{item.accent}}" }, children: [], id: 72 }, { t: "el", tag: "text", attrs: { class: "theme-name" }, children: [{ t: "txt", v: "{{item.name}}" }], id: 73 }, { t: "el", tag: "text", attrs: { class: "theme-note" }, children: [{ t: "txt", v: "{{item.note}}" }], id: 74 }], id: 71 }], id: 70 }, { t: "el", tag: "text", attrs: { class: "data-note" }, children: [{ t: "txt", v: "\u53EA\u6362\u5F3A\u8C03\u8272\uFF0C\u7EB8\u4E0E\u58A8\u4E0D\u52A8\u3002\u9009\u4E2D\u8272\u4F1A\u540C\u6B65\u5230\u5E95\u90E8\u5BFC\u822A\u3002" }], id: 75 }], id: 68 }, { t: "el", tag: "view", attrs: { class: "block" }, children: [{ t: "el", tag: "text", attrs: { class: "block-title" }, children: [{ t: "txt", v: "\u53BB\u522B\u5904\u770B" }], id: 77 }, { t: "el", tag: "view", attrs: { class: "table" }, children: [{ t: "el", tag: "view", attrs: { class: "t-row t-link", bindtap: "goBadges", "hover-class": "pressed-soft", "hover-stay-time": "80" }, children: [{ t: "el", tag: "text", attrs: { class: "t-key" }, children: [{ t: "txt", v: "\u5FBD\u7AE0\u5370\u8C31" }], id: 80 }, { t: "el", tag: "text", attrs: { class: "t-arrow" }, children: [{ t: "txt", v: "\u203A" }], id: 81 }], id: 79 }, { t: "el", tag: "view", attrs: { class: "t-row t-link", bindtap: "goPractice", "hover-class": "pressed-soft", "hover-stay-time": "80" }, children: [{ t: "el", tag: "text", attrs: { class: "t-key" }, children: [{ t: "txt", v: "\u7EC3\u4E60\u8BB0\u5F55" }], id: 83 }, { t: "el", tag: "text", attrs: { class: "t-arrow" }, children: [{ t: "txt", v: "\u203A" }], id: 84 }], id: 82 }, { t: "el", tag: "view", attrs: { class: "t-row t-link", bindtap: "goTimeline", "hover-class": "pressed-soft", "hover-stay-time": "80" }, children: [{ t: "el", tag: "text", attrs: { class: "t-key" }, children: [{ t: "txt", v: "\u6210\u957F\u6D41\u6C34" }], id: 86 }, { t: "el", tag: "text", attrs: { class: "t-arrow" }, children: [{ t: "txt", v: "\u203A" }], id: 87 }], id: 85 }], id: 78 }], id: 76 }, { t: "el", tag: "view", attrs: { class: "block" }, children: [{ t: "el", tag: "text", attrs: { class: "block-title" }, children: [{ t: "txt", v: "\u6570\u636E" }], id: 89 }, { t: "el", tag: "view", attrs: { class: "table" }, children: [{ t: "el", tag: "view", attrs: { class: "t-row t-link", bindtap: "onExport", "hover-class": "pressed-soft", "hover-stay-time": "80" }, children: [{ t: "el", tag: "text", attrs: { class: "t-key" }, children: [{ t: "txt", v: "\u5BFC\u51FA\u5907\u4EFD" }], id: 92 }, { t: "el", tag: "text", attrs: { class: "t-arrow" }, children: [{ t: "txt", v: "\u203A" }], id: 93 }], id: 91 }, { t: "el", tag: "view", attrs: { class: "t-row t-link", bindtap: "openImport", "hover-class": "pressed-soft", "hover-stay-time": "80" }, children: [{ t: "el", tag: "text", attrs: { class: "t-key" }, children: [{ t: "txt", v: "\u5BFC\u5165\u5907\u4EFD" }], id: 95 }, { t: "el", tag: "text", attrs: { class: "t-arrow" }, children: [{ t: "txt", v: "\u203A" }], id: 96 }], id: 94 }, { t: "el", tag: "view", attrs: { class: "t-row t-link", bindtap: "onReset", "hover-class": "pressed-soft", "hover-stay-time": "80" }, children: [{ t: "el", tag: "text", attrs: { class: "t-key" }, children: [{ t: "txt", v: "\u6062\u590D\u793A\u4F8B" }], id: 98 }, { t: "el", tag: "text", attrs: { class: "t-arrow" }, children: [{ t: "txt", v: "\u203A" }], id: 99 }], id: 97 }, { t: "el", tag: "view", attrs: { class: "t-row t-link", bindtap: "onClear", "hover-class": "pressed-soft", "hover-stay-time": "80" }, children: [{ t: "el", tag: "text", attrs: { class: "t-key t-danger" }, children: [{ t: "txt", v: "\u6E05\u7A7A\u5168\u90E8" }], id: 101 }, { t: "el", tag: "text", attrs: { class: "t-arrow" }, children: [{ t: "txt", v: "\u203A" }], id: 102 }], id: 100 }], id: 90 }, { t: "el", tag: "text", attrs: { class: "data-note", "wx:if": "{{mirrorOn}}" }, children: [{ t: "txt", v: "\u5DF2\u5F00\u542F\u672C\u673A\u515C\u5E95\uFF1A\u5FAE\u4FE1\u300C\u6E05\u7406\u7F13\u5B58\u300D\u4E0D\u4F1A\u4E22\u6570\u636E\u3002" }], id: 103 }, { t: "el", tag: "text", attrs: { class: "data-note", "wx:if": "{{stats.exportCount > 0}}" }, children: [{ t: "txt", v: "\u5DF2\u5BFC\u51FA\u5907\u4EFD {{stats.exportCount}} \u6B21\u3002\u5BFC\u51FA\u4E0D\u4F1A\u81EA\u52A8\u4E0A\u4F20\uFF0C\u5907\u4EFD\u53EA\u5728\u4F60\u590D\u5236\u5230\u7684\u5730\u65B9\u3002" }], id: 104 }, { t: "el", tag: "text", attrs: { class: "data-warn {{storage.over ? 'data-warn-over' : ''}}", "wx:if": "{{storage}}" }, children: [{ t: "txt", v: "{{storage.text}}" }], id: 105 }, { t: "el", tag: "text", attrs: { class: "data-note" }, children: [{ t: "txt", v: "\u5220\u6389\u5C0F\u7A0B\u5E8F\u3001\u6362\u624B\u673A\u3001\u5378\u8F7D\u5FAE\u4FE1\u4ECD\u4F1A\u4E22\u3002\u6362\u8BBE\u5907\u524D\u8BF7\u5148\u5BFC\u51FA\u5907\u4EFD\u3002" }], id: 106 }], id: 88 }, { t: "el", tag: "view", attrs: { class: "colophon-foot" }, children: [{ t: "el", tag: "text", attrs: {}, children: [{ t: "txt", v: "\u6570\u636E\u53EA\u5B58\u5728\u8FD9\u53F0\u624B\u673A\u4E0A\uFF0C\u4E0D\u4E0A\u4F20\u4EFB\u4F55\u670D\u52A1\u5668\u3002" }], id: 108 }], id: 107 }, { t: "el", tag: "view", attrs: { class: "bottom-space" }, children: [], id: 109 }], id: 2 }, { t: "el", tag: "view", attrs: { class: "{{themeClass}} mask", "wx:if": "{{showEdit}}", bindtap: "closeEdit" }, children: [{ t: "el", tag: "view", attrs: { class: "sheet-panel", catchtap: "noop" }, children: [{ t: "el", tag: "view", attrs: { class: "sheet-grip" }, children: [], id: 112 }, { t: "el", tag: "text", attrs: { class: "sheet-title" }, children: [{ t: "txt", v: "\u7F16\u8F91\u7F72\u540D" }], id: 113 }, { t: "el", tag: "text", attrs: { class: "sheet-sub" }, children: [{ t: "txt", v: "\u8FD9\u4E00\u9875\u5199\u7ED9\u81EA\u5DF1\u7684\uFF0C\u4E0D\u5BF9\u5916" }], id: 114 }, { t: "el", tag: "view", attrs: { class: "field" }, children: [{ t: "el", tag: "text", attrs: { class: "field-label" }, children: [{ t: "txt", v: "\u6635\u79F0" }], id: 116 }, { t: "el", tag: "view", attrs: { class: "field-box {{nameFocus ? 'focused' : ''}}" }, children: [{ t: "el", tag: "input", attrs: { class: "field-input", value: "{{editName}}", bindinput: "onEditName", bindfocus: "onNameFocus", bindblur: "onNameBlur", maxlength: "12", placeholder: "\u4F60\u7684\u6635\u79F0", "placeholder-class": "field-ph", "cursor-spacing": "24" }, children: [], id: 118 }, { t: "el", tag: "text", attrs: { class: "field-count" }, children: [{ t: "txt", v: "{{editName.length}}/12" }], id: 119 }], id: 117 }], id: 115 }, { t: "el", tag: "view", attrs: { class: "field" }, children: [{ t: "el", tag: "text", attrs: { class: "field-label" }, children: [{ t: "txt", v: "\u4E00\u53E5\u8BDD" }], id: 121 }, { t: "el", tag: "view", attrs: { class: "field-box {{titleFocus ? 'focused' : ''}}" }, children: [{ t: "el", tag: "input", attrs: { class: "field-input", value: "{{editTitle}}", bindinput: "onEditTitle", bindfocus: "onTitleFocus", bindblur: "onTitleBlur", maxlength: "40", placeholder: "\u5199\u7ED9\u81EA\u5DF1\u7684\u4E00\u53E5\u8BDD", "placeholder-class": "field-ph", "cursor-spacing": "24" }, children: [], id: 123 }, { t: "el", tag: "text", attrs: { class: "field-count" }, children: [{ t: "txt", v: "{{editTitle.length}}/40" }], id: 124 }], id: 122 }], id: 120 }, { t: "el", tag: "view", attrs: { class: "sheet-actions" }, children: [{ t: "el", tag: "view", attrs: { class: "sheet-btn ghost", bindtap: "closeEdit", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "\u53D6\u6D88" }], id: 126 }, { t: "el", tag: "view", attrs: { class: "sheet-btn {{editName ? 'solid' : 'disabled'}}", bindtap: "saveProfile", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "\u4FDD\u5B58" }], id: 127 }], id: 125 }], id: 111 }], id: 110 }, { t: "el", tag: "view", attrs: { class: "{{themeClass}} mask", "wx:if": "{{showImport}}", bindtap: "closeImport" }, children: [{ t: "el", tag: "view", attrs: { class: "sheet-panel", catchtap: "noop" }, children: [{ t: "el", tag: "view", attrs: { class: "sheet-grip" }, children: [], id: 130 }, { t: "el", tag: "text", attrs: { class: "sheet-title" }, children: [{ t: "txt", v: "\u5BFC\u5165\u5907\u4EFD" }], id: 131 }, { t: "el", tag: "text", attrs: { class: "sheet-sub" }, children: [{ t: "txt", v: "\u7C98\u8D34\u4E4B\u524D\u5BFC\u51FA\u7684\u6574\u6BB5\u5185\u5BB9\uFF0C\u4F1A\u8986\u76D6\u5F53\u524D\u6570\u636E" }], id: 132 }, { t: "el", tag: "view", attrs: { class: "field" }, children: [{ t: "el", tag: "text", attrs: { class: "field-label" }, children: [{ t: "txt", v: "\u5907\u4EFD\u5185\u5BB9" }], id: 134 }, { t: "el", tag: "view", attrs: { class: "field-box field-area-box {{importFocus ? 'focused' : ''}}" }, children: [{ t: "el", tag: "textarea", attrs: { class: "field-area", placeholder: "\u7C98\u8D34 JSON \u5185\u5BB9", "placeholder-class": "field-ph", value: "{{importText}}", bindinput: "onImportInput", bindfocus: "onImportFocus", bindblur: "onImportBlur", maxlength: "-1", "cursor-spacing": "24" }, children: [], id: 136 }], id: 135 }], id: 133 }, { t: "el", tag: "view", attrs: { class: "sheet-actions" }, children: [{ t: "el", tag: "view", attrs: { class: "sheet-btn ghost", bindtap: "closeImport", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "\u53D6\u6D88" }], id: 138 }, { t: "el", tag: "view", attrs: { class: "sheet-btn {{importText ? 'solid' : 'disabled'}}", bindtap: "confirmImport", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "\u5BFC\u5165\u5E76\u8986\u76D6" }], id: 139 }], id: 137 }], id: 129 }], id: 128 }], id: 1 };
+    }
+  });
+
+  // ../miniprogram/pages/profile/profile.js
+  var require_profile2 = __commonJS({
+    "../miniprogram/pages/profile/profile.js"() {
+      var store = require_store();
+      var rules = require_rules();
+      var view = require_atlas_view();
+      var themeApply = require_theme_apply();
+      var theme = require_theme();
+      var ORDINALS = ["\u4E00\u7EA7", "\u4E8C\u7EA7", "\u4E09\u7EA7", "\u56DB\u7EA7", "\u4E94\u7EA7", "\u516D\u7EA7"];
+      Page({
+        data: {
+          profile: {},
+          stats: {},
+          level: {},
+          nextLevel: null,
+          showEdit: false,
+          editName: "",
+          editTitle: "",
+          showImport: false,
+          importText: "",
+          version: "1.0",
+          head: null,
+          mirrorOn: false,
+          themes: [],
+          themeId: "ink",
+          showLevels: false,
+          levelText: "",
+          levelRows: [],
+          expRules: [],
+          domainDist: null,
+          // 容量：只在接近微信单 key 1MB 上限时才说。平时不显示——
+          // "已用 3%" 是纯噪音，用户既不关心也无从行动。
+          storage: null,
+          nameFocus: false,
+          titleFocus: false,
+          importFocus: false,
+          themeClass: "theme-ink"
+        },
+        onShow: function() {
+          themeApply.applyTo(this);
+          this.refresh();
+        },
+        refresh: function() {
+          var d = store.getState().data;
+          var nodes = view.deriveNodes(d.skills);
+          this.setData({
+            profile: d.profile,
+            stats: d.stats,
+            level: d.stats.level,
+            nextLevel: d.stats.nextLevel,
+            // 等级行：不再渲染 emoji，改成「见习者 · 二级」
+            levelText: this.levelLine(d.stats.level, d.stats.levelIndex || 0),
+            // 主指标收敛：这里不再重复一遍所有数字，只给一个"我在变强"的答案
+            head: view.headStat(d.stats, d.skills, d.checkins),
+            // 领域分布：8 组摊开，空的那块也留着——它本身就是信息
+            domainDist: view.domainDistribution(nodes, d.groups, d.checkins),
+            // 镜像是否真的在：不打空头支票，能显示才说"已开启自动兜底"
+            mirrorOn: store.hasMirror(),
+            // 主题：两套强调色，切换即时生效
+            themes: theme.THEMES,
+            themeId: d.theme || theme.DEFAULT_THEME,
+            // 等级：把"怎么升级"讲清楚，否则等级只是个看不懂的标签
+            levelRows: this.buildLevelRows(d.levels, d.stats),
+            // 容量预警：接近 80% 才提示，平时不占位置
+            storage: this.storageWarn()
+          });
+        },
+        // 存储容量：微信单 key 上限 1MB，接近时提前说，别等到写入失败才报错。
+        // 换算成人能理解的说法（KB / 已用百分比），而不是甩一串字节数。
+        storageWarn: function() {
+          var res = store.getStorageInfo();
+          if (res.error || !res.data) return null;
+          var s = res.data;
+          if (!s.warn) return null;
+          return {
+            over: !!s.overLimit,
+            usedKB: Math.round(s.bytes / 1024),
+            limitKB: Math.round(s.limit / 1024),
+            percent: Math.min(100, Math.round(s.bytes / s.limit * 100)),
+            text: s.overLimit ? "\u6570\u636E\u5DF2\u8D85\u51FA\u5355\u4E2A\u5B58\u50A8\u4E0A\u9650\uFF0C\u65B0\u7684\u8BB0\u5F55\u53EF\u80FD\u5B58\u4E0D\u8FDB\u53BB\u3002\u8BF7\u5148\u5BFC\u51FA\u5907\u4EFD\u3002" : "\u6570\u636E\u91CF\u5DF2\u63A5\u8FD1\u4E0A\u9650\uFF08" + Math.round(s.bytes / 1024) + "KB / " + Math.round(s.limit / 1024) + "KB\uFF09\uFF0C\u5EFA\u8BAE\u5BFC\u51FA\u5907\u4EFD\u3002"
+          };
+        },
+        // 等级表：每一级要多少经验、还差多少、当前在哪一级。
+        // 经验规则也一并列出——用户看到"275"时应该能自己算出它怎么来的。
+        // 图标不再渲染 emoji：六级用「一级…六级」的中文序数说话，
+        // 它比 🌱🌿🌳 更准确（emoji 谁大谁小全靠猜），也符合「墨与纸」不用彩色图形的约定。
+        buildLevelRows: function(levels, stats) {
+          var list = Array.isArray(levels) ? levels : [];
+          var exp = stats && stats.exp || 0;
+          var curIdx = stats && stats.levelIndex || 0;
+          var rows = [];
+          for (var i = 0; i < list.length; i++) {
+            var lv = list[i];
+            var nextMin = i + 1 < list.length ? list[i + 1].min : null;
+            rows.push({
+              key: "lv" + i,
+              ordinal: ORDINALS[i] || i + 1 + " \u7EA7",
+              name: lv.name,
+              range: nextMin === null ? lv.min + " \u7ECF\u9A8C\u4EE5\u4E0A" : lv.min + " \u2013 " + (nextMin - 1) + " \u7ECF\u9A8C",
+              state: i < curIdx ? "past" : i === curIdx ? "now" : "next",
+              stateText: i < curIdx ? "\u5DF2\u8FC7" : i === curIdx ? "\u5F53\u524D" : "\u8FD8\u5DEE " + (lv.min - exp)
+            });
+          }
+          return rows;
+        },
+        // 当前等级的一行文字：「见习者 · 二级」
+        levelLine: function(level, idx) {
+          var name = level && level.name || "\u521D\u5B66\u8005";
+          return name + " \xB7 " + (ORDINALS[idx] || "\u4E00\u7EA7");
+        },
+        // 经验规则：写死不如从代码里来，但规则本身是常量，这里明确列出便于用户理解
+        buildExpRules: function() {
+          return [
+            { key: "e1", text: "\u5B8C\u6210\u4E00\u4E2A\u5B50\u76EE\u6807", val: "+10" },
+            { key: "e2", text: "\u70B9\u4EAE\u4E00\u4E2A\u6280\u80FD", val: "+50" },
+            { key: "e3", text: "\u6253\u5361\u4E00\u6B21", val: "+5" }
+          ];
+        },
+        toggleLevels: function() {
+          this.setData({ showLevels: !this.data.showLevels, expRules: this.buildExpRules() });
+        },
+        // 切主题：写库 + 立即同步 tabBar；失败要说人话而不是静默
+        onThemeTap: function(e) {
+          var id = e.currentTarget.dataset.id;
+          if (id === this.data.themeId) return;
+          var res = themeApply.switchTo(id);
+          if (!res.ok) {
+            wx.showToast({ title: "\u5207\u6362\u5931\u8D25", icon: "none" });
+            return;
+          }
+          themeApply.applyTo(this);
+          this.setData({ themeId: res.theme });
+        },
+        openEdit: function() {
+          this.setData({ showEdit: true, editName: this.data.profile.name || "", editTitle: this.data.profile.title || "", nameFocus: false, titleFocus: false });
+        },
+        closeEdit: function() {
+          this.setData({ showEdit: false });
+        },
+        // 弹层内部空手势的落点，也是 chip 的「点掉选中」入口之外唯一的空处理器。
+        // 必须是有名字的函数：catchtap="" 是空字符串，实测拦不住冒泡，
+        // 点弹层里的空白/文字就会直接关掉弹层。
+        noop: function() {
+        },
+        onEditName: function(e) {
+          this.setData({ editName: e.detail.value });
+        },
+        onEditTitle: function(e) {
+          this.setData({ editTitle: e.detail.value });
+        },
+        onNameFocus: function() {
+          this.setData({ nameFocus: true });
+        },
+        onNameBlur: function() {
+          this.setData({ nameFocus: false });
+        },
+        onTitleFocus: function() {
+          this.setData({ titleFocus: true });
+        },
+        onTitleBlur: function() {
+          this.setData({ titleFocus: false });
+        },
+        onImportFocus: function() {
+          this.setData({ importFocus: true });
+        },
+        onImportBlur: function() {
+          this.setData({ importFocus: false });
+        },
+        saveProfile: function() {
+          if (!this.data.editName.trim()) {
+            wx.showToast({ title: "\u8BF7\u8F93\u5165\u6635\u79F0", icon: "none" });
+            return;
+          }
+          store.updateProfile({ name: this.data.editName.trim(), title: this.data.editTitle.trim() });
+          this.setData({ showEdit: false });
+          this.refresh();
+          wx.showToast({ title: "\u5DF2\u4FDD\u5B58", icon: "none" });
+        },
+        // 导出备份：复制 JSON 到剪贴板。
+        // 只有复制真的成功才记一次导出（M3 备份意识指标）——用户取消或复制失败不算备份过。
+        onExport: function() {
+          var res = store.exportData();
+          wx.setClipboardData({
+            data: res.data,
+            success: function() {
+              store.recordExport();
+              wx.showModal({ title: "\u5DF2\u590D\u5236\u5907\u4EFD\u6570\u636E", content: "\u5907\u4EFD\u5185\u5BB9\u5DF2\u590D\u5236\u5230\u526A\u8D34\u677F\uFF0C\u8BF7\u7C98\u8D34\u4FDD\u5B58\u5230\u5907\u5FD8\u5F55\u6216\u6587\u4EF6\uFF0C\u4EE5\u4FBF\u65E5\u540E\u6062\u590D\u3002", showCancel: false });
+            }
+          });
+        },
+        openImport: function() {
+          this.setData({ showImport: true, importText: "", importFocus: false });
+        },
+        closeImport: function() {
+          this.setData({ showImport: false });
+        },
+        onImportInput: function(e) {
+          this.setData({ importText: e.detail.value });
+        },
+        confirmImport: function() {
+          var self = this;
+          if (!this.data.importText.trim()) {
+            wx.showToast({ title: "\u8BF7\u7C98\u8D34\u5907\u4EFD\u5185\u5BB9", icon: "none" });
+            return;
+          }
+          wx.showModal({
+            title: "\u5BFC\u5165\u6570\u636E",
+            content: "\u5BFC\u5165\u5C06\u8986\u76D6\u5F53\u524D\u6240\u6709\u6570\u636E\uFF0C\u786E\u8BA4\u7EE7\u7EED\uFF1F",
+            confirmColor: themeApply.confirmColor(),
+            success: function(r) {
+              if (!r.confirm) return;
+              var res = store.importData(self.data.importText);
+              if (res.error) {
+                wx.showToast({ title: rules.errorText(res.error), icon: "none" });
+                return;
+              }
+              self.setData({ showImport: false });
+              self.refresh();
+              wx.showToast({ title: "\u5BFC\u5165\u6210\u529F", icon: "none" });
+            }
+          });
+        },
+        onReset: function() {
+          var self = this;
+          wx.showModal({
+            title: "\u6062\u590D\u793A\u4F8B\u6570\u636E",
+            content: "\u5C06\u6E05\u7A7A\u5F53\u524D\u6570\u636E\u5E76\u6062\u590D\u4E3A\u5185\u7F6E\u793A\u4F8B\uFF0C\u786E\u8BA4\u7EE7\u7EED\uFF1F",
+            confirmColor: themeApply.confirmColor(),
+            success: function(r) {
+              if (r.confirm) {
+                store.resetToSeed();
+                self.refresh();
+                wx.showToast({ title: "\u5DF2\u6062\u590D\u793A\u4F8B", icon: "none" });
+              }
+            }
+          });
+        },
+        onClear: function() {
+          var self = this;
+          wx.showModal({
+            title: "\u6E05\u7A7A\u6240\u6709\u6570\u636E",
+            content: "\u6B64\u64CD\u4F5C\u4E0D\u53EF\u6062\u590D\uFF0C\u786E\u8BA4\u6E05\u7A7A\u5168\u90E8\u6280\u80FD\u4E0E\u8BB0\u5F55\uFF1F",
+            confirmColor: themeApply.confirmColor(),
+            success: function(r) {
+              if (r.confirm) {
+                store.clearAll();
+                self.refresh();
+                wx.showToast({ title: "\u5DF2\u6E05\u7A7A", icon: "none" });
+              }
+            }
+          });
+        },
+        goBadges: function() {
+          wx.switchTab({ url: "/pages/badges/badges" });
+        },
+        // 练习记录是全屏页（非 tab），从「我的」进去看全部技能的历史
+        goPractice: function() {
+          wx.navigateTo({ url: "/pages/practice/practice" });
+        },
+        goTimeline: function() {
+          wx.switchTab({ url: "/pages/timeline/timeline" });
+        }
+      });
+    }
+  });
+
+  // .gen/ast/catalog.json
+  var require_catalog = __commonJS({
+    ".gen/ast/catalog.json"(exports, module) {
+      module.exports = { t: "el", tag: "root", attrs: {}, children: [{ t: "el", tag: "view", attrs: { class: "{{themeClass}} page" }, children: [{ t: "el", tag: "view", attrs: { class: "catalog-head" }, children: [{ t: "el", tag: "text", attrs: { class: "catalog-title" }, children: [{ t: "txt", v: "\u6280\u80FD\u76EE\u5F55" }], id: 4 }, { t: "el", tag: "text", attrs: { class: "catalog-count" }, children: [{ t: "txt", v: "\u5171 {{totalCount}} \u9879" }], id: 5 }], id: 3 }, { t: "el", tag: "view", attrs: { class: "field" }, children: [{ t: "el", tag: "view", attrs: { class: "field-box field-pick" }, children: [{ t: "el", tag: "input", attrs: { class: "field-input", type: "text", value: "{{keyword}}", bindinput: "onSearch", placeholder: "\u641C\u6280\u80FD\u540D\u3001\u76EE\u6807\u6216\u9886\u57DF\uFF089 \u7C7B\uFF09", "placeholder-class": "field-ph", "confirm-type": "search" }, children: [], id: 8 }, { t: "el", tag: "text", attrs: { class: "field-clear", "wx:if": "{{keyword}}", bindtap: "onClearSearch", "hover-class": "pressed" }, children: [{ t: "txt", v: "\u2715" }], id: 9 }], id: 7 }], id: 6 }, { t: "el", tag: "view", attrs: { class: "seg-bar" }, children: [{ t: "el", tag: "view", attrs: { class: "seg-tab {{activeStatus === item.id ? 'seg-tab-on' : ''}}", "wx:for": "{{statusTabs}}", "wx:key": "id", "data-id": "{{item.id}}", bindtap: "onStatusTap", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "{{item.name}}" }, { t: "el", tag: "text", attrs: { class: "seg-count" }, children: [{ t: "txt", v: "{{item.count}}" }], id: 12 }], id: 11 }], id: 10 }, { t: "el", tag: "scroll-view", attrs: { class: "chip-row", "scroll-x": true }, children: [{ t: "el", tag: "view", attrs: { class: "chip {{activeGroup === 'all' ? 'chip-active' : ''}}", "data-id": "all", bindtap: "onGroupTap", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "\u5168\u90E8\u5206\u7EC4" }], id: 14 }, { t: "el", tag: "view", attrs: { class: "chip {{activeGroup === item.id ? 'chip-active' : ''}}", "wx:for": "{{groups}}", "wx:key": "id", "data-id": "{{item.id}}", bindtap: "onGroupTap", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "{{item.name}}" }], id: 15 }], id: 13 }, { t: "el", tag: "view", attrs: { class: "result-head", "wx:if": "{{totalCount > 0}}" }, children: [{ t: "el", tag: "text", attrs: { class: "result-count" }, children: [{ t: "txt", v: "\u627E\u5230 {{resultCount}} \u9879" }], id: 17 }, { t: "el", tag: "text", attrs: { class: "result-reset", "wx:if": "{{hasFilter}}", bindtap: "onReset", "hover-class": "pressed" }, children: [{ t: "txt", v: "\u6E05\u9664\u7B5B\u9009" }], id: 18 }], id: 16 }, { t: "el", tag: "view", attrs: { class: "group", "wx:for": "{{sections}}", "wx:for-item": "section", "wx:key": "group" }, children: [{ t: "el", tag: "view", attrs: { class: "group-head" }, children: [{ t: "el", tag: "view", attrs: { class: "group-dot", style: "background:{{section.color}}" }, children: [], id: 21 }, { t: "el", tag: "text", attrs: { class: "group-name" }, children: [{ t: "txt", v: "{{section.name}}" }], id: 22 }, { t: "el", tag: "text", attrs: { class: "group-count" }, children: [{ t: "txt", v: "{{section.items.length}}" }], id: 23 }], id: 20 }, { t: "el", tag: "view", attrs: { class: "row", "wx:for": "{{section.items}}", "wx:for-item": "item", "wx:key": "id", "data-id": "{{item.id}}", bindtap: "goDetail", "hover-class": "pressed-soft", "hover-stay-time": "80" }, children: [{ t: "el", tag: "view", attrs: { class: "row-figure" }, children: [{ t: "el", tag: "image", attrs: { class: "row-motif", src: "{{item.motifSrc}}", mode: "aspectFit" }, children: [], id: 26 }], id: 25 }, { t: "el", tag: "view", attrs: { class: "row-body" }, children: [{ t: "el", tag: "view", attrs: { class: "row-head" }, children: [{ t: "el", tag: "text", attrs: { class: "row-name" }, children: [{ t: "txt", v: "{{item.name}}" }], id: 29 }, { t: "el", tag: "text", attrs: { class: "state-chip state-{{item.presentation.kind}}" }, children: [{ t: "txt", v: "{{item.presentation.label}}" }], id: 30 }], id: 28 }, { t: "el", tag: "text", attrs: { class: "row-meta" }, children: [{ t: "txt", v: "{{item.domainName}} \xB7 {{item.levelGoal}} \xB7 {{item.goalDone}}/{{item.goalTotal}} \u76EE\u6807" }], id: 31 }], id: 27 }, { t: "el", tag: "text", attrs: { class: "row-arrow" }, children: [{ t: "txt", v: "\u203A" }], id: 32 }], id: 24 }], id: 19 }, { t: "el", tag: "view", attrs: { class: "empty-card", "wx:if": "{{totalCount > 0 && resultCount === 0}}" }, children: [{ t: "el", tag: "text", attrs: { class: "empty-title" }, children: [{ t: "txt", v: "\u6CA1\u6709\u5339\u914D\u7684\u6280\u80FD" }], id: 34 }, { t: "el", tag: "text", attrs: { class: "empty-desc" }, children: [{ t: "txt", v: "\u6362\u4E2A\u5173\u952E\u8BCD\uFF0C\u6216\u6E05\u9664\u7B5B\u9009\u6761\u4EF6" }], id: 35 }, { t: "el", tag: "view", attrs: { class: "state-chip state-active empty-reset", bindtap: "onReset", "hover-class": "pressed" }, children: [{ t: "txt", v: "\u6E05\u9664\u7B5B\u9009" }], id: 36 }], id: 33 }, { t: "el", tag: "view", attrs: { class: "empty-card", "wx:if": "{{totalCount === 0}}" }, children: [{ t: "el", tag: "text", attrs: { class: "empty-title" }, children: [{ t: "txt", v: "\u76EE\u5F55\u8FD8\u662F\u7A7A\u7684" }], id: 38 }, { t: "el", tag: "text", attrs: { class: "empty-desc" }, children: [{ t: "txt", v: "\u53BB\u5EFA\u7B2C\u4E00\u9879\u6280\u80FD\uFF0C\u5B83\u4F1A\u51FA\u73B0\u5728\u8FD9\u91CC" }], id: 39 }, { t: "el", tag: "view", attrs: { class: "empty-seed", bindtap: "goForm", "hover-class": "pressed" }, children: [{ t: "txt", v: "\u65B0\u5EFA\u6280\u80FD" }], id: 40 }], id: 37 }, { t: "el", tag: "view", attrs: { class: "bottom-space" }, children: [], id: 41 }], id: 2 }], id: 1 };
+    }
+  });
+
+  // ../miniprogram/pages/catalog/catalog.js
+  var require_catalog2 = __commonJS({
+    "../miniprogram/pages/catalog/catalog.js"() {
+      var store = require_store();
+      var view = require_atlas_view();
+      var themeApply = require_theme_apply();
+      Page({
+        data: {
+          themeClass: "theme-ink",
+          keyword: "",
+          activeGroup: "all",
+          activeStatus: "all",
+          groups: [],
+          statusTabs: [],
+          sections: [],
+          resultCount: 0,
+          totalCount: 0,
+          hasFilter: false
+        },
+        onLoad: function() {
+          themeApply.applyTo(this);
+        },
+        onShow: function() {
+          themeApply.applyTo(this);
+          this.refresh();
+        },
+        // 所有派生纯函数集中在这里，输入只有 store 状态 + 三个筛选条件
+        refresh: function() {
+          var d = store.getState().data;
+          var nodes = view.deriveNodes(d.skills);
+          var groups = d.groups || store.GROUPS;
+          var searched = view.searchNodes(nodes, this.data.keyword);
+          var statusFiltered = view.filterNodes(searched, "all", this.data.activeStatus);
+          var activeGroup = this.data.activeGroup;
+          var groupFiltered = [];
+          for (var gi = 0; gi < statusFiltered.length; gi++) {
+            var node = statusFiltered[gi];
+            if (activeGroup === "all" || node.group === activeGroup) groupFiltered.push(node);
+          }
+          var sections = view.groupNodes(groupFiltered, groups);
+          var counts = view.statusCounts(nodes);
+          var statusTabs = view.tabsWithCounts([
+            { id: "all", name: "\u5168\u90E8" },
+            { id: "active", name: "\u5B66\u4E60\u4E2D" },
+            { id: "done", name: "\u5DF2\u70B9\u4EAE" },
+            { id: "locked", name: "\u672A\u89E3\u9501" }
+          ], counts);
+          this.setData({
+            groups,
+            statusTabs,
+            sections,
+            resultCount: groupFiltered.length,
+            totalCount: nodes.length,
+            hasFilter: !!(this.data.keyword || this.data.activeGroup !== "all" || this.data.activeStatus !== "all")
+          });
+        },
+        onSearch: function(e) {
+          this.setData({ keyword: e.detail && e.detail.value || "" }, this.refresh);
+        },
+        onClearSearch: function() {
+          this.setData({ keyword: "" }, this.refresh);
+        },
+        onGroupTap: function(e) {
+          this.setData({ activeGroup: e.currentTarget.dataset.id || "all" }, this.refresh);
+        },
+        onStatusTap: function(e) {
+          this.setData({ activeStatus: e.currentTarget.dataset.id || "all" }, this.refresh);
+        },
+        onReset: function() {
+          this.setData({ keyword: "", activeGroup: "all", activeStatus: "all" }, this.refresh);
+        },
+        goDetail: function(e) {
+          var id = e.currentTarget.dataset.id;
+          if (!id) return;
+          wx.navigateTo({ url: "/pages/skill-detail/skill-detail?id=" + id });
+        },
+        goForm: function() {
+          wx.navigateTo({ url: "/pages/skill-form/skill-form" });
+        },
+        goBack: function() {
+          navBack();
+        }
+      });
+      function navBack() {
+        var pages = typeof getCurrentPages === "function" ? getCurrentPages() : [];
+        if (pages.length > 1) wx.navigateBack();
+        else wx.switchTab({ url: "/pages/index/index" });
+      }
+    }
+  });
+
+  // .gen/ast/practice.json
+  var require_practice = __commonJS({
+    ".gen/ast/practice.json"(exports, module) {
+      module.exports = { t: "el", tag: "root", attrs: {}, children: [{ t: "el", tag: "view", attrs: { class: "{{themeClass}} page" }, children: [{ t: "el", tag: "view", attrs: { class: "sheet" }, children: [{ t: "el", tag: "view", attrs: { class: "sheet-head" }, children: [{ t: "el", tag: "text", attrs: { class: "sheet-kicker" }, children: [{ t: "txt", v: "\u7EC3\u4E60\u8BB0\u5F55" }], id: 5 }, { t: "el", tag: "text", attrs: { class: "sheet-tag" }, children: [{ t: "txt", v: "{{skillName}}" }], id: 6 }], id: 4 }, { t: "el", tag: "view", attrs: { class: "pr-stat-row" }, children: [{ t: "el", tag: "view", attrs: { class: "pr-stat" }, children: [{ t: "el", tag: "text", attrs: { class: "pr-num" }, children: [{ t: "txt", v: "{{summary.count}}" }], id: 9 }, { t: "el", tag: "text", attrs: { class: "pr-cap" }, children: [{ t: "txt", v: "\u6B21\u7EC3\u4E60" }], id: 10 }], id: 8 }, { t: "el", tag: "view", attrs: { class: "pr-stat" }, children: [{ t: "el", tag: "text", attrs: { class: "pr-num" }, children: [{ t: "txt", v: "{{summary.days}}" }], id: 12 }, { t: "el", tag: "text", attrs: { class: "pr-cap" }, children: [{ t: "txt", v: "\u5929\u6709\u7EC3\u4E60" }], id: 13 }], id: 11 }, { t: "el", tag: "view", attrs: { class: "pr-stat" }, children: [{ t: "el", tag: "text", attrs: { class: "pr-num" }, children: [{ t: "txt", v: "{{summary.minutes}}" }], id: 15 }, { t: "el", tag: "text", attrs: { class: "pr-cap" }, children: [{ t: "txt", v: "{{summary.minutesLabel}}" }], id: 16 }], id: 14 }], id: 7 }, { t: "el", tag: "text", attrs: { class: "pr-last", "wx:if": "{{summary.lastDate}}" }, children: [{ t: "txt", v: "\u6700\u8FD1\u4E00\u6B21 {{summary.lastDate}}" }], id: 17 }], id: 3 }, { t: "el", tag: "scroll-view", attrs: { class: "chip-row", "scroll-x": true }, children: [{ t: "el", tag: "view", attrs: { class: "chip {{skillId === item.id ? 'chip-active' : ''}}", "wx:for": "{{skillTabs}}", "wx:key": "id", "data-id": "{{item.id}}", bindtap: "onSkillTap", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "{{item.name}}" }], id: 19 }], id: 18 }, { t: "el", tag: "view", attrs: { class: "pr-log", "wx:if": "{{groups.length > 0}}" }, children: [{ t: "el", tag: "view", attrs: { class: "pr-group", "wx:for": "{{groups}}", "wx:key": "date" }, children: [{ t: "el", tag: "view", attrs: { class: "pr-date" }, children: [{ t: "el", tag: "text", attrs: { class: "pr-date-label" }, children: [{ t: "txt", v: "{{item.label}}" }], id: 23 }, { t: "el", tag: "text", attrs: { class: "pr-date-count" }, children: [{ t: "txt", v: "{{item.count}} \u6761{{item.minutes ? ' \xB7 ' + item.minutes + ' \u5206\u949F' : ''}}" }], id: 24 }], id: 22 }, { t: "el", tag: "view", attrs: { class: "pr-row", "wx:for": "{{item.items}}", "wx:for-item": "rec", "wx:key": "id" }, children: [{ t: "el", tag: "image", attrs: { class: "pr-motif", src: "{{rec.motifSrc}}", mode: "aspectFit" }, children: [], id: 26 }, { t: "el", tag: "view", attrs: { class: "pr-body" }, children: [{ t: "el", tag: "view", attrs: { class: "pr-row-head" }, children: [{ t: "el", tag: "text", attrs: { class: "pr-skill", "data-id": "{{rec.skillId}}", bindtap: "goDetail", "hover-class": "pressed-soft", "hover-stay-time": "80" }, children: [{ t: "txt", v: "{{rec.skillName}}" }], id: 29 }, { t: "el", tag: "text", attrs: { class: "pr-duration", "wx:if": "{{rec.duration}}" }, children: [{ t: "txt", v: "{{rec.duration}} \u5206" }], id: 30 }], id: 28 }, { t: "el", tag: "text", attrs: { class: "pr-content" }, children: [{ t: "txt", v: "{{rec.content || '\u5B8C\u6210\u4E00\u6B21\u7EC3\u4E60'}}" }], id: 31 }, { t: "el", tag: "text", attrs: { class: "pr-goal", "wx:if": "{{rec.goalText}}" }, children: [{ t: "txt", v: "\u5B50\u76EE\u6807 \xB7 {{rec.goalText}}" }], id: 32 }, { t: "el", tag: "text", attrs: { class: "pr-goal pr-goal-orphan", "wx:elif": "{{rec.orphanGoal}}" }, children: [{ t: "txt", v: "\u539F\u5B50\u76EE\u6807\u5DF2\u5220\u9664" }], id: 33 }, { t: "el", tag: "text", attrs: { class: "pr-note", "wx:if": "{{rec.note}}" }, children: [{ t: "txt", v: "{{rec.note}}" }], id: 34 }], id: 27 }], id: 25 }], id: 21 }, { t: "el", tag: "view", attrs: { class: "pr-more", "wx:if": "{{hasMore}}", bindtap: "loadMore", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "el", tag: "text", attrs: {}, children: [{ t: "txt", v: "\u518D\u770B {{pageSize}} \u6761" }], id: 36 }, { t: "el", tag: "text", attrs: { class: "pr-more-meta" }, children: [{ t: "txt", v: "\u5DF2\u770B {{visibleCount" }], id: 37 }], id: 35 }, { t: "el", tag: "view", attrs: { class: "empty-card", "wx:elif": "{{totalCount === 0 && summary.count > 0}}" }, children: [{ t: "el", tag: "text", attrs: { class: "empty-title" }, children: [{ t: "txt", v: "\u8FD9\u4E2A\u7B5B\u9009\u4E0B\u6CA1\u6709\u8BB0\u5F55" }], id: 39 }, { t: "el", tag: "text", attrs: { class: "empty-desc" }, children: [{ t: "txt", v: "\u6362\u56DE\u300C\u5168\u90E8\u300D\u770B\u770B" }], id: 40 }], id: 38 }, { t: "el", tag: "view", attrs: { class: "empty-card", "wx:else": true }, children: [{ t: "el", tag: "image", attrs: { class: "empty-illu", src: "/assets/empty/empty-no-practice.png", mode: "aspectFit" }, children: [], id: 42 }, { t: "el", tag: "text", attrs: { class: "empty-title", "wx:if": "{{skillId === 'all'}}" }, children: [{ t: "txt", v: "\u8FD8\u6CA1\u6709\u7EC3\u4E60\u8BB0\u5F55" }], id: 43 }, { t: "el", tag: "text", attrs: { class: "empty-title", "wx:else": true }, children: [{ t: "txt", v: "\u300C{{skillName}}\u300D\u8FD8\u6CA1\u6709\u7EC3\u4E60\u8BB0\u5F55" }], id: 44 }, { t: "el", tag: "text", attrs: { class: "empty-desc" }, children: [{ t: "txt", v: "\u6BCF\u6B21\u7EC3\u5B8C\u8BB0\u4E00\u7B14\uFF0C\u8FD9\u91CC\u4F1A\u6309\u65E5\u671F\u6512\u8D77\u6765\u3002\u4E2D\u65AD\u4E0D\u6E05\u96F6\u3002" }], id: 45 }], id: 41 }, { t: "el", tag: "view", attrs: { class: "bottom-space" }, children: [], id: 46 }], id: 20 }, { t: "el", tag: "view", attrs: { class: "pr-add-bar" }, children: [{ t: "el", tag: "view", attrs: { class: "pr-add-btn", bindtap: "openAdd", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "\uFF0B \u8BB0\u4E00\u7B14\u7EC3\u4E60" }], id: 48 }], id: 47 }, { t: "el", tag: "view", attrs: { class: "{{themeClass}} mask", "wx:if": "{{showAdd}}", bindtap: "closeAdd" }, children: [{ t: "el", tag: "view", attrs: { class: "sheet-panel", catchtap: "noop" }, children: [{ t: "el", tag: "view", attrs: { class: "sheet-grip" }, children: [], id: 51 }, { t: "el", tag: "text", attrs: { class: "sheet-title" }, children: [{ t: "txt", v: "\u8BB0\u4E00\u7B14\u7EC3\u4E60" }], id: 52 }, { t: "el", tag: "text", attrs: { class: "sheet-sub" }, children: [{ t: "txt", v: "\u7EC3\u4E86\u4EC0\u4E48\u7559\u4E0B\u6765\uFF0C\u75D5\u8FF9\u624D\u4F1A\u957F\u51FA\u6765 \xB7 +5 \u7ECF\u9A8C" }], id: 53 }, { t: "el", tag: "view", attrs: { class: "field", "wx:if": "{{skillId === 'all'}}" }, children: [{ t: "el", tag: "text", attrs: { class: "field-label" }, children: [{ t: "txt", v: "\u6280\u80FD" }], id: 55 }, { t: "el", tag: "picker", attrs: { mode: "selector", range: "{{formSkillNames}}", value: "{{formSkillIndex}}", bindchange: "onFormSkillChange" }, children: [{ t: "el", tag: "view", attrs: { class: "field-box field-pick" }, children: [{ t: "el", tag: "text", attrs: { class: "field-pick-val" }, children: [{ t: "txt", v: "{{formSkillNames[formSkillIndex]}}" }], id: 58 }, { t: "el", tag: "text", attrs: { class: "field-pick-arrow" }, children: [{ t: "txt", v: "\u25BE" }], id: 59 }], id: 57 }], id: 56 }], id: 54 }, { t: "el", tag: "view", attrs: { class: "field" }, children: [{ t: "el", tag: "text", attrs: { class: "field-label" }, children: [{ t: "txt", v: "\u7EC3\u4E86\u4EC0\u4E48" }], id: 61 }, { t: "el", tag: "view", attrs: { class: "field-box {{contentFocus ? 'focused' : ''}}" }, children: [{ t: "el", tag: "input", attrs: { class: "field-input", placeholder: "\u4E00\u53E5\u8BDD\u8BF4\u6E05\u8FD9\u6B21\u7EC3\u4E86\u4EC0\u4E48", "placeholder-class": "field-ph", value: "{{formContent}}", bindinput: "onFormContent", bindfocus: "onContentFocus", bindblur: "onContentBlur", maxlength: "80", "confirm-type": "done", "cursor-spacing": "24" }, children: [], id: 63 }], id: 62 }], id: 60 }, { t: "el", tag: "view", attrs: { class: "field" }, children: [{ t: "el", tag: "text", attrs: { class: "field-label" }, children: [{ t: "txt", v: "\u65F6\u957F\uFF08\u5206\u949F\uFF0C\u53EF\u4E0D\u586B\uFF09" }], id: 65 }, { t: "el", tag: "view", attrs: { class: "field-box {{formFocus ? 'focused' : ''}}" }, children: [{ t: "el", tag: "input", attrs: { class: "field-input", type: "number", placeholder: "\u4F8B\u5982 30", "placeholder-class": "field-ph", value: "{{formDuration}}", bindinput: "onFormDuration", bindfocus: "onFormFocus", bindblur: "onFormBlur", "cursor-spacing": "24" }, children: [], id: 67 }], id: 66 }], id: 64 }, { t: "el", tag: "view", attrs: { class: "field", "wx:if": "{{formGoals.length > 0}}" }, children: [{ t: "el", tag: "text", attrs: { class: "field-label" }, children: [{ t: "txt", v: "\u5173\u8054\u5B50\u76EE\u6807" }], id: 69 }, { t: "el", tag: "picker", attrs: { mode: "selector", range: "{{formGoals}}", "range-key": "text", bindchange: "onFormGoal" }, children: [{ t: "el", tag: "view", attrs: { class: "field-box field-pick" }, children: [{ t: "el", tag: "text", attrs: { class: "field-pick-val" }, children: [{ t: "txt", v: "{{formGoalLabel}}" }], id: 72 }, { t: "el", tag: "text", attrs: { class: "field-pick-arrow" }, children: [{ t: "txt", v: "\u203A" }], id: 73 }], id: 71 }], id: 70 }], id: 68 }, { t: "el", tag: "view", attrs: { class: "field" }, children: [{ t: "el", tag: "text", attrs: { class: "field-label" }, children: [{ t: "txt", v: "\u5FC3\u5F97\uFF08\u53EF\u4E0D\u586B\uFF09" }], id: 75 }, { t: "el", tag: "view", attrs: { class: "field-box {{noteFocus ? 'focused' : ''}}" }, children: [{ t: "el", tag: "input", attrs: { class: "field-input", placeholder: "\u8FD9\u6B21\u6709\u4EC0\u4E48\u4F53\u4F1A", "placeholder-class": "field-ph", value: "{{formNote}}", bindinput: "onFormNote", bindfocus: "onNoteFocus", bindblur: "onNoteBlur", maxlength: "120", "confirm-type": "done", "cursor-spacing": "24" }, children: [], id: 77 }], id: 76 }], id: 74 }, { t: "el", tag: "view", attrs: { class: "sheet-actions" }, children: [{ t: "el", tag: "view", attrs: { class: "sheet-btn ghost", bindtap: "closeAdd", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "\u53D6\u6D88" }], id: 79 }, { t: "el", tag: "view", attrs: { class: "sheet-btn solid", bindtap: "confirmAdd", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "\u8BB0\u4E0B\u6765" }], id: 80 }], id: 78 }], id: 50 }], id: 49 }], id: 2 }], id: 1 };
+    }
+  });
+
+  // ../miniprogram/pages/practice/practice.js
+  var require_practice2 = __commonJS({
+    "../miniprogram/pages/practice/practice.js"() {
+      var store = require_store();
+      var view = require_atlas_view();
+      var rules = require_rules();
+      var themeApply = require_theme_apply();
+      Page({
+        data: {
+          themeClass: "theme-ink",
+          // 'all' = 全部技能；否则是某个技能的 id
+          skillId: "all",
+          skillName: "\u5168\u90E8\u6280\u80FD",
+          // 技能切换 chip（第一个是全部）
+          skillTabs: [],
+          groups: [],
+          summary: null,
+          totalCount: 0,
+          // 长列表分页：记录多了不能一次性渲染几百上千行（小程序长列表会卡）。
+          // 首屏只渲染 30 条，点「再看 30 条」累加；汇总始终基于全量，不受截断影响。
+          visibleCount: 30,
+          pageSize: 30,
+          hasMore: false,
+          // 新增记录弹层
+          showAdd: false,
+          formSkillIndex: 0,
+          formSkillIds: [],
+          formSkillNames: [],
+          formGoals: [],
+          formGoalLabel: "\u4E0D\u5173\u8054\u5B50\u76EE\u6807",
+          formGoalId: "",
+          formContent: "",
+          formDuration: "",
+          formNote: "",
+          formFocus: false,
+          contentFocus: false,
+          noteFocus: false,
+          // 筛选：有心得 / 关联子目标
+          activeFilter: "all"
+        },
+        onLoad: function(options) {
+          var id = options && options.id || "all";
+          this.setData({ skillId: id });
+        },
+        onShow: function() {
+          themeApply.applyTo(this);
+          this.refresh();
+        },
+        refresh: function() {
+          var d = store.getState().data;
+          var skills = d.skills || [];
+          var self = this;
+          var tabs = [{ id: "all", name: "\u5168\u90E8" }];
+          var ids = [""];
+          var names = ["\u5168\u90E8\u6280\u80FD"];
+          for (var i = 0; i < skills.length; i++) {
+            tabs.push({ id: skills[i].id, name: skills[i].name });
+            ids.push(skills[i].id);
+            names.push(skills[i].name);
+          }
+          var currentName = "\u5168\u90E8\u6280\u80FD";
+          var currentSkill = null;
+          for (var k = 0; k < skills.length; k++) {
+            if (skills[k].id === this.data.skillId) {
+              currentSkill = skills[k];
+              currentName = skills[k].name;
+              break;
+            }
+          }
+          var want = this.data.skillId === "all" ? "" : this.data.skillId;
+          var rows = view.practiceRows(d.checkins, skills, want);
+          var filtered = rows;
+          var f = this.data.activeFilter;
+          if (f === "note") {
+            filtered = rows.filter(function(r) {
+              return !!r.note;
+            });
+          } else if (f === "goal") {
+            filtered = rows.filter(function(r) {
+              return !!r.goalText;
+            });
+          }
+          var visible = filtered.slice(0, this.data.visibleCount);
+          var groups = view.groupPractice(visible, store.todayStr());
+          var summary = view.practiceSummary(rows);
+          summary.minutesLabel = summary.minutes > 0 ? "\u603B\u5206\u949F" : "\u672A\u8BA1\u65F6";
+          this.setData({
+            skillTabs: tabs,
+            formSkillIds: ids,
+            formSkillNames: names,
+            skillName: currentName,
+            groups,
+            hasMore: filtered.length > visible.length,
+            summary,
+            totalCount: filtered.length
+          });
+        },
+        onSkillTap: function(e) {
+          this.setData({ skillId: e.currentTarget.dataset.id, activeFilter: "all", visibleCount: this.data.pageSize }, this.refresh);
+        },
+        onFilter: function(e) {
+          this.setData({ activeFilter: e.currentTarget.dataset.id, visibleCount: this.data.pageSize }, this.refresh);
+        },
+        loadMore: function() {
+          this.setData({ visibleCount: this.data.visibleCount + this.data.pageSize }, this.refresh);
+        },
+        // 新增记录：弹层打开时把技能预选到当前正在看的那个
+        openAdd: function() {
+          this._adding = false;
+          var idx = 0;
+          for (var i = 0; i < this.data.formSkillIds.length; i++) {
+            if (this.data.formSkillIds[i] === this.data.skillId) {
+              idx = i;
+              break;
+            }
+          }
+          this.setData({
+            showAdd: true,
+            formSkillIndex: idx,
+            formGoals: [],
+            formGoalId: "",
+            formGoalLabel: "\u4E0D\u5173\u8054\u5B50\u76EE\u6807",
+            formContent: "",
+            formDuration: "",
+            formNote: "",
+            formFocus: false,
+            contentFocus: false,
+            noteFocus: false
+          });
+          this.syncGoals(idx);
+        },
+        closeAdd: function() {
+          this.setData({ showAdd: false });
+        },
+        // 弹层内部空手势落点：catchtap="" 拦不住冒泡，点标题就关弹层
+        noop: function() {
+        },
+        // 换技能时联动子目标：子目标属于技能，不属于记录
+        onFormSkillChange: function(e) {
+          var idx = parseInt(e.detail.value, 10);
+          if (isNaN(idx) || idx < 0) idx = 0;
+          this.setData({ formSkillIndex: idx, formGoalId: "", formGoalLabel: "\u4E0D\u5173\u8054\u5B50\u76EE\u6807" });
+          this.syncGoals(idx);
+        },
+        syncGoals: function(idx) {
+          var d = store.getState().data;
+          var sid = this.data.formSkillIds[idx];
+          var goals = [];
+          if (sid) {
+            for (var i = 0; i < d.skills.length; i++) {
+              if (d.skills[i].id !== sid) continue;
+              var gs = d.skills[i].goals || [];
+              for (var j = 0; j < gs.length; j++) {
+                goals.push({ id: gs[j].id, text: gs[j].text || "\uFF08\u672A\u586B\u5199\uFF09" });
+              }
+              break;
+            }
+          }
+          this.setData({ formGoals: goals });
+        },
+        onFormGoal: function(e) {
+          var idx = parseInt(e.detail.value, 10);
+          var opts = [{ id: "", text: "\u4E0D\u5173\u8054\u5B50\u76EE\u6807" }].concat(this.data.formGoals || []);
+          var picked = opts[idx] || opts[0];
+          this.setData({ formGoalId: picked.id || "", formGoalLabel: picked.id ? picked.text : "\u4E0D\u5173\u8054\u5B50\u76EE\u6807" });
+        },
+        onFormContent: function(e) {
+          this.setData({ formContent: e.detail.value });
+        },
+        onFormDuration: function(e) {
+          this.setData({ formDuration: e.detail.value });
+        },
+        onFormNote: function(e) {
+          this.setData({ formNote: e.detail.value });
+        },
+        onContentFocus: function() {
+          this.setData({ contentFocus: true });
+        },
+        onContentBlur: function() {
+          this.setData({ contentFocus: false });
+        },
+        onFormFocus: function() {
+          this.setData({ formFocus: true });
+        },
+        onFormBlur: function() {
+          this.setData({ formFocus: false });
+        },
+        onNoteFocus: function() {
+          this.setData({ noteFocus: true });
+        },
+        onNoteBlur: function() {
+          this.setData({ noteFocus: false });
+        },
+        confirmAdd: function() {
+          if (this._adding) return;
+          var sid = this.data.formSkillIds[this.data.formSkillIndex];
+          if (!sid) {
+            wx.showToast({ title: "\u5148\u9009\u4E00\u9879\u6280\u80FD", icon: "none" });
+            return;
+          }
+          var wroteContent = this.data.formContent.trim();
+          var wroteNote = this.data.formNote.trim();
+          if (!wroteContent && !wroteNote) {
+            wx.showToast({ title: "\u5199\u4E00\u53E5\u7EC3\u4E86\u4EC0\u4E48", icon: "none" });
+            return;
+          }
+          this._adding = true;
+          var minutes = parseInt(this.data.formDuration, 10);
+          if (isNaN(minutes) || minutes < 0) minutes = 0;
+          var res = store.checkin(sid, {
+            content: wroteContent || wroteNote,
+            note: wroteContent ? wroteNote : "",
+            duration: minutes,
+            goalId: this.data.formGoalId
+          });
+          this.setData({ showAdd: false });
+          if (res.error) {
+            this._adding = false;
+            wx.showToast({ title: rules.errorText(res.error), icon: "none" });
+            return;
+          }
+          this.refresh();
+          wx.showToast({ title: "\u5DF2\u8BB0\u5F55 \xB7 +5\u7ECF\u9A8C", icon: "none" });
+        },
+        goDetail: function(e) {
+          wx.navigateTo({ url: "/pages/skill-detail/skill-detail?id=" + e.currentTarget.dataset.id });
+        }
+      });
+    }
+  });
+
+  // .gen/ast/skill-form.json
+  var require_skill_form = __commonJS({
+    ".gen/ast/skill-form.json"(exports, module) {
+      module.exports = { t: "el", tag: "root", attrs: {}, children: [{ t: "el", tag: "view", attrs: { class: "{{themeClass}} page" }, children: [{ t: "el", tag: "view", attrs: { class: "form-card" }, children: [{ t: "el", tag: "view", attrs: { class: "field field-first" }, children: [{ t: "el", tag: "view", attrs: { class: "field-label-row" }, children: [{ t: "el", tag: "text", attrs: { class: "field-label" }, children: [{ t: "txt", v: "\u6280\u80FD\u540D\u79F0" }], id: 6 }, { t: "el", tag: "text", attrs: { class: "field-req" }, children: [{ t: "txt", v: "\u5FC5\u586B" }], id: 7 }], id: 5 }, { t: "el", tag: "view", attrs: { class: "field-box {{nameFocus ? 'focused' : ''}}" }, children: [{ t: "el", tag: "input", attrs: { class: "field-input", placeholder: "\u4F8B\u5982\uFF1A\u6B63\u624B\u9AD8\u8FDC\u7403", "placeholder-class": "field-ph", value: "{{name}}", bindinput: "onNameInput", bindfocus: "onNameFocus", bindblur: "onNameBlur", maxlength: "20", "cursor-spacing": "24" }, children: [], id: 9 }, { t: "el", tag: "text", attrs: { class: "field-count" }, children: [{ t: "txt", v: "{{name.length}}/20" }], id: 10 }], id: 8 }], id: 4 }, { t: "el", tag: "view", attrs: { class: "field" }, children: [{ t: "el", tag: "view", attrs: { class: "field-label-row" }, children: [{ t: "el", tag: "text", attrs: { class: "field-label" }, children: [{ t: "txt", v: "\u56FE\u8C31\u4E0A\u7684\u5668\u5177" }], id: 13 }, { t: "el", tag: "text", attrs: { class: "motif-hint" }, children: [{ t: "txt", v: "{{motifChosen ? '\u4F60\u9009\u7684 \xB7 \u8986\u76D6\u81EA\u52A8' : '\u81EA\u52A8\uFF1A' + motifAutoName}}" }], id: 14 }], id: 12 }, { t: "el", tag: "text", attrs: { class: "field-note" }, children: [{ t: "txt", v: "\u6280\u80FD\u662F\u7528\u4E00\u4EF6\u4E1C\u897F\u7684\u65B9\u5F0F\u3002\u81EA\u52A8\u731C\u9519\u65F6\u53EF\u4EE5\u6362\uFF0C\u518D\u70B9\u4E00\u6B21\u6062\u590D\u81EA\u52A8\u3002" }], id: 15 }, { t: "el", tag: "scroll-view", attrs: { class: "motif-bar", "scroll-x": true, "scroll-into-view": "{{motifScrollTo}}", "scroll-with-animation": true }, children: [{ t: "el", tag: "view", attrs: { id: "m-{{item.id}}", class: "motif-cell {{(motifChosen ? motif : motifAuto) === item.id ? 'motif-selected' : ''}}", "wx:for": "{{motifs}}", "wx:key": "id", "data-id": "{{item.id}}", bindtap: "onMotifTap", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "el", tag: "image", attrs: { class: "motif-thumb", src: "/assets/motifs/{{item.id}}.png", mode: "aspectFit" }, children: [], id: 18 }, { t: "el", tag: "text", attrs: { class: "motif-name" }, children: [{ t: "txt", v: "{{item.name}}" }], id: 19 }], id: 17 }], id: 16 }], id: 11 }, { t: "el", tag: "view", attrs: { class: "field" }, children: [{ t: "el", tag: "text", attrs: { class: "field-label" }, children: [{ t: "txt", v: "\u6240\u5C5E\u9886\u57DF" }], id: 21 }, { t: "el", tag: "picker", attrs: { mode: "selector", range: "{{domains}}", "range-key": "name", value: "{{domainIndex}}", bindchange: "onDomainChange" }, children: [{ t: "el", tag: "view", attrs: { class: "field-box field-pick" }, children: [{ t: "el", tag: "view", attrs: { class: "pick-val-wrap" }, children: [{ t: "el", tag: "view", attrs: { class: "prereq-dot", style: "background:{{domains[domainIndex].color}}" }, children: [], id: 25 }, { t: "el", tag: "text", attrs: { class: "field-pick-val" }, children: [{ t: "txt", v: "{{domains[domainIndex].name}}" }], id: 26 }], id: 24 }, { t: "el", tag: "text", attrs: { class: "field-pick-arrow" }, children: [{ t: "txt", v: "\u25BE" }], id: 27 }], id: 23 }], id: 22 }], id: 20 }, { t: "el", tag: "view", attrs: { class: "field" }, children: [{ t: "el", tag: "text", attrs: { class: "field-label" }, children: [{ t: "txt", v: "\u76EE\u6807\u7B49\u7EA7" }], id: 29 }, { t: "el", tag: "view", attrs: { class: "level-row" }, children: [{ t: "el", tag: "view", attrs: { class: "level-chip {{levelGoal === item ? 'level-selected' : ''}}", "wx:for": "{{levelGoals}}", "wx:key": "*this", "data-level": "{{item}}", bindtap: "onLevelTap", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "{{item}}" }], id: 31 }], id: 30 }], id: 28 }, { t: "el", tag: "view", attrs: { class: "field" }, children: [{ t: "el", tag: "view", attrs: { class: "field-label-row" }, children: [{ t: "el", tag: "text", attrs: { class: "field-label" }, children: [{ t: "txt", v: "\u4ECE\u9AA8\u67B6\u5F00\u59CB" }], id: 34 }, { t: "el", tag: "text", attrs: { class: "field-opt" }, children: [{ t: "txt", v: "\u9009\u586B \xB7 \u53EF\u6539" }], id: 35 }], id: 33 }, { t: "el", tag: "text", attrs: { class: "field-note" }, children: [{ t: "txt", v: "\u4E0D\u77E5\u9053\u5B50\u76EE\u6807\u5199\u4EC0\u4E48\u5C31\u5148\u6311\u4E00\u4E2A\uFF0C\u56DB\u6761\u90FD\u80FD\u6539\u3002\u4E0D\u9009\u4E5F\u884C\u3002" }], id: 36 }, { t: "el", tag: "text", attrs: { class: "tpl-why", "wx:if": "{{!tplId && tplSuggestId && tplSuggestWhy}}" }, children: [{ t: "txt", v: "\u63A8\u8350\u300C{{tplSuggestName}}\u300D\xB7 {{tplSuggestWhy}}" }], id: 37 }, { t: "el", tag: "view", attrs: { class: "tpl-grid" }, children: [{ t: "el", tag: "view", attrs: { class: "tpl-cell {{tplId === item.id ? 'tpl-selected' : ''}}", "wx:for": "{{templates}}", "wx:key": "id", "data-id": "{{item.id}}", bindtap: "onTplTap", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "el", tag: "view", attrs: { class: "tpl-head" }, children: [{ t: "el", tag: "text", attrs: { class: "tpl-name" }, children: [{ t: "txt", v: "{{item.name}}" }], id: 41 }, { t: "el", tag: "text", attrs: { class: "tpl-badge", "wx:if": "{{!tplId && tplSuggestId === item.id}}" }, children: [{ t: "txt", v: "\u63A8\u8350" }], id: 42 }], id: 40 }, { t: "el", tag: "text", attrs: { class: "tpl-hint" }, children: [{ t: "txt", v: "{{item.hint}}" }], id: 43 }, { t: "el", tag: "text", attrs: { class: "tpl-count" }, children: [{ t: "txt", v: "{{item.goals.length}} \u6761\u5B50\u76EE\u6807" }], id: 44 }], id: 39 }], id: 38 }], id: 32 }, { t: "el", tag: "view", attrs: { class: "field" }, children: [{ t: "el", tag: "view", attrs: { class: "field-label-row" }, children: [{ t: "el", tag: "text", attrs: { class: "field-label" }, children: [{ t: "txt", v: "\u5B66\u4E60\u76EE\u6807" }], id: 47 }, { t: "el", tag: "text", attrs: { class: "field-count {{goal.length > 100 ? 'warn' : ''}}" }, children: [{ t: "txt", v: "{{goal.length}}/120" }], id: 48 }], id: 46 }, { t: "el", tag: "view", attrs: { class: "field-box field-area-box {{goalFocus ? 'focused' : ''}}" }, children: [{ t: "el", tag: "textarea", attrs: { class: "field-area", placeholder: "\u5230\u4EC0\u4E48\u7A0B\u5EA6\u7B97\u5B66\u4F1A\uFF1F\u5199\u53EF\u9A8C\u8BC1\u7684", "placeholder-class": "field-ph", value: "{{goal}}", bindinput: "onGoalInput", bindfocus: "onGoalFocus", bindblur: "onGoalBlur", maxlength: "120", "auto-height": true, "cursor-spacing": "24" }, children: [], id: 50 }], id: 49 }], id: 45 }, { t: "el", tag: "view", attrs: { class: "field" }, children: [{ t: "el", tag: "view", attrs: { class: "field-label-row" }, children: [{ t: "el", tag: "text", attrs: { class: "field-label" }, children: [{ t: "txt", v: "\u4E3A\u4EC0\u4E48\u5B66" }], id: 53 }, { t: "el", tag: "text", attrs: { class: "field-opt" }, children: [{ t: "txt", v: "\u9009\u586B" }], id: 54 }], id: 52 }, { t: "el", tag: "text", attrs: { class: "field-note" }, children: [{ t: "txt", v: "\u5FBD\u7AE0\u53EA\u662F\u63D0\u9192\uFF0C\u4E0D\u66FF\u4EE3\u4F60\u4E3A\u4EC0\u4E48\u51FA\u53D1\u3002" }], id: 55 }, { t: "el", tag: "view", attrs: { class: "field-box field-area-box {{whyFocus ? 'focused' : ''}}" }, children: [{ t: "el", tag: "textarea", attrs: { class: "field-area", placeholder: "\u5199\u7ED9\u81EA\u5DF1\u7684\u4E00\u53E5\u8BDD", "placeholder-class": "field-ph", value: "{{whyLearn}}", bindinput: "onWhyLearnInput", bindfocus: "onWhyFocus", bindblur: "onWhyBlur", maxlength: "120", "auto-height": true, "cursor-spacing": "24" }, children: [], id: 57 }], id: 56 }], id: 51 }, { t: "el", tag: "view", attrs: { class: "field" }, children: [{ t: "el", tag: "view", attrs: { class: "field-label-row" }, children: [{ t: "el", tag: "text", attrs: { class: "field-label" }, children: [{ t: "txt", v: "\u5B50\u76EE\u6807" }], id: 60 }, { t: "el", tag: "text", attrs: { class: "field-opt" }, children: [{ t: "txt", v: "{{goalInputs.length}} \u6761 \xB7 \u6700\u591A 12" }], id: 61 }], id: 59 }, { t: "el", tag: "text", attrs: { class: "field-note" }, children: [{ t: "txt", v: "\u6BCF\u6761\u90FD\u8981\u80FD\u5F53\u573A\u5224\u65AD\u300C\u505A\u5230\u4E86 / \u6CA1\u505A\u5230\u300D\u3002\u6700\u540E\u4E00\u6761\u5EFA\u8BAE\u662F\u80FD\u62FF\u7ED9\u522B\u4EBA\u770B\u7684\u6210\u54C1\u6216\u8868\u73B0\u3002" }], id: 62 }, { t: "el", tag: "view", attrs: { class: "goal-input-row", "wx:for": "{{goalInputs}}", "wx:key": "index" }, children: [{ t: "el", tag: "text", attrs: { class: "goal-num" }, children: [{ t: "txt", v: "{{index + 1}}" }], id: 64 }, { t: "el", tag: "view", attrs: { class: "goal-box" }, children: [{ t: "el", tag: "input", attrs: { class: "goal-input", placeholder: "\u4E00\u6761\u53EF\u52FE\u6389\u7684\u5B50\u76EE\u6807", "placeholder-class": "field-ph", value: "{{item}}", "data-index": "{{index}}", bindinput: "onGoalTextInput", maxlength: "40", "cursor-spacing": "24" }, children: [], id: 66 }], id: 65 }, { t: "el", tag: "view", attrs: { class: "goal-remove", "data-index": "{{index}}", bindtap: "removeGoalInput", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "\xD7" }], id: 67 }], id: 63 }, { t: "el", tag: "view", attrs: { class: "add-goal", bindtap: "addGoalInput", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "\uFF0B \u6DFB\u52A0\u4E00\u6761" }], id: 68 }], id: 58 }, { t: "el", tag: "view", attrs: { class: "prereq-section", "wx:if": "{{prereqOptions.length > 0}}" }, children: [{ t: "el", tag: "view", attrs: { class: "field-label-row" }, children: [{ t: "el", tag: "text", attrs: { class: "field-label" }, children: [{ t: "txt", v: "\u524D\u7F6E\u6280\u80FD" }], id: 71 }, { t: "el", tag: "text", attrs: { class: "field-opt" }, children: [{ t: "txt", v: "\u9009\u586B" }], id: 72 }], id: 70 }, { t: "el", tag: "text", attrs: { class: "field-note" }, children: [{ t: "txt", v: "\u9009\u4E86\u4E4B\u540E\uFF0C\u8981\u5148\u70B9\u4EAE\u8FD9\u4E9B\u624D\u80FD\u89E3\u9501\u5F53\u524D\u6280\u80FD\u3002" }], id: 73 }, { t: "el", tag: "view", attrs: { class: "prereq-grid" }, children: [{ t: "el", tag: "view", attrs: { class: "prereq-cell {{item.checked ? 'prereq-selected' : ''}}", "wx:for": "{{prereqOptions}}", "wx:key": "id", "data-index": "{{index}}", bindtap: "togglePrereq", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "el", tag: "view", attrs: { class: "prereq-dot", style: "background:{{item.color}}" }, children: [], id: 76 }, { t: "el", tag: "text", attrs: { class: "prereq-name" }, children: [{ t: "txt", v: "{{item.name}}" }], id: 77 }, { t: "el", tag: "text", attrs: { class: "prereq-tick", "wx:if": "{{item.checked}}" }, children: [{ t: "txt", v: "\u2713" }], id: 78 }], id: 75 }], id: 74 }], id: 69 }, { t: "el", tag: "view", attrs: { class: "bottom-space" }, children: [], id: 79 }], id: 3 }, { t: "el", tag: "view", attrs: { class: "save-bar" }, children: [{ t: "el", tag: "view", attrs: { class: "save-btn {{name ? '' : 'save-disabled'}}", bindtap: "onSave", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "{{isEdit ? '\u4FDD\u5B58\u4FEE\u6539' : '\u521B\u5EFA\u6280\u80FD'}}" }], id: 81 }], id: 80 }], id: 2 }], id: 1 };
+    }
+  });
+
+  // ../miniprogram/utils/templates.js
+  var require_templates = __commonJS({
+    "../miniprogram/utils/templates.js"(exports, module) {
+      var TEMPLATES = [
+        {
+          id: "craft",
+          name: "\u6280\u6CD5\u7EC3\u4E60",
+          hint: "\u7403\u7C7B\u3001\u4E50\u5668\u3001\u4E66\u6CD5\u3001\u624B\u6CD5\u3001\u70F9\u996A",
+          goal: "\u52A8\u4F5C\u7A33\u5B9A\u5230\u4E0D\u7528\u60F3\uFF0C\u80FD\u91CD\u590D\u505A\u51FA\u6807\u51C6\u7684\u6837\u5B50",
+          levelGoal: "\u5165\u95E8",
+          goals: [
+            "\u627E\u4E00\u4E2A\u80FD\u7167\u7740\u7EC3\u7684\u6807\u51C6\u793A\u8303",
+            "\u62C6\u6210 3 \u6B65\uFF0C\u6BCF\u6B65\u5355\u72EC\u7EC3\u5230\u80FD\u505A\u5BF9",
+            "\u8FDE\u8D77\u6765\u505A\u5B8C\u6574\u4E00\u904D\uFF0C\u770B\u5F97\u51FA\u6807\u51C6\u5728\u54EA",
+            "\u5728\u771F\u5B9E\u573A\u666F\u91CC\u7528\u51FA\u6765\u4E00\u6B21"
+          ]
+        },
+        {
+          id: "concept",
+          name: "\u6982\u5FF5\u5230\u4EA7\u51FA",
+          hint: "\u7F16\u7A0B\u3001\u8BED\u8A00\u3001\u7406\u8BBA\u3001\u5DE5\u5177",
+          goal: "\u80FD\u7528\u5B83\u72EC\u7ACB\u505A\u51FA\u4E00\u4EF6\u5C0F\u4E8B\uFF0C\u800C\u4E0D\u53EA\u662F\u770B\u61C2",
+          levelGoal: "\u8FDB\u9636",
+          goals: [
+            "\u4E0D\u770B\u8D44\u6599\uFF0C\u8BF4\u51FA 3 \u4E2A\u6838\u5FC3\u6982\u5FF5",
+            "\u7167\u7740\u6559\u7A0B\u505A\u4E00\u904D\u6700\u5C0F\u4F8B\u5B50",
+            "\u8131\u79BB\u6559\u7A0B\uFF0C\u72EC\u7ACB\u505A\u4E00\u4E2A\u81EA\u5DF1\u7684",
+            "\u8BB2\u7ED9\u522B\u4EBA\u542C\u4E00\u6B21\uFF0C\u80FD\u7B54\u4E0A\u8FFD\u95EE"
+          ]
+        },
+        {
+          id: "work",
+          name: "\u4F5C\u54C1\u4EA4\u4ED8",
+          hint: "\u8BBE\u8BA1\u3001\u5199\u4F5C\u3001\u7ED8\u753B\u3001\u5F71\u50CF",
+          goal: "\u80FD\u72EC\u7ACB\u4EA4\u51FA\u4E00\u4EF6\u62FF\u5F97\u51FA\u624B\u7684\u4E1C\u897F",
+          levelGoal: "\u8FDB\u9636",
+          goals: [
+            "\u62C6 3 \u4E2A\u540C\u7C7B\u597D\u4F5C\u54C1\uFF0C\u8BF4\u6E05\u597D\u5728\u54EA",
+            "\u590D\u523B\u5176\u4E2D\u4E00\u4EF6\uFF0C\u505A\u5230\u5927\u4F53\u50CF",
+            "\u72EC\u7ACB\u505A\u4E00\u4EF6\uFF0C\u53EA\u7559\u81EA\u5DF1\u7684\u5224\u65AD",
+            "\u7ED9 3 \u4E2A\u4EBA\u770B\uFF0C\u6536\u4E0B\u53CD\u9988\u6539\u4E00\u7248"
+          ]
+        },
+        {
+          id: "habit",
+          name: "\u4E60\u60EF\u517B\u6210",
+          hint: "\u8DD1\u6B65\u3001\u5065\u8EAB\u3001\u51A5\u60F3\u3001\u80CC\u5355\u8BCD\u3001\u65E9\u7761",
+          goal: "\u628A\u5B83\u53D8\u6210\u4E0D\u7528\u4E0B\u51B3\u5FC3\u5C31\u4F1A\u505A\u7684\u4E8B",
+          levelGoal: "\u5165\u95E8",
+          goals: [
+            "\u5B9A\u4E00\u4E2A\u4F4E\u5230\u4E0D\u4F1A\u5931\u8D25\u7684\u95E8\u69DB",
+            "\u8FDE\u7EED 7 \u5929\u505A\u5230\uFF0C\u65AD\u4E86\u5F53\u5929\u8865",
+            "\u8FDE\u7EED 21 \u5929\u505A\u5230\uFF0C\u81F3\u5C11 18 \u5929\u8FBE\u6807",
+            "\u95E8\u69DB\u63D0\u9AD8\u4E00\u6863\uFF0C\u4ECD\u7136\u7A33\u5B9A\u505A\u5230"
+          ]
+        }
+      ];
+      var DOMAIN_DEFAULT = {
+        frontend: "concept",
+        backend: "concept",
+        language: "concept",
+        softskill: "concept",
+        design: "work",
+        art: "craft",
+        sports: "craft",
+        life: "habit",
+        other: "concept"
+      };
+      var NAME_HINTS = [
+        {
+          id: "craft",
+          words: [
+            "\u53D1\u7403",
+            "\u6325\u62CD",
+            "\u51FB\u7403",
+            "\u6413\u7403",
+            "\u62BD\u7403",
+            "\u9AD8\u8FDC\u7403",
+            "\u53CD\u624B",
+            "\u6B63\u624B",
+            "\u4E0A\u65CB",
+            "\u4E0B\u65CB",
+            "\u62C9\u7403",
+            "\u6295\u7BEE",
+            "\u8FD0\u7403",
+            "\u5C04\u95E8",
+            "\u8DD1\u59FF",
+            "\u6CF3\u59FF",
+            "\u7172\u6C64",
+            "\u8001\u706B",
+            "\u7092\u83DC",
+            "\u505A\u83DC",
+            "\u70E7\u83DC",
+            "\u505A\u996D",
+            "\u7CA4\u83DC",
+            "\u5DDD\u83DC",
+            "\u5BB6\u5E38\u83DC",
+            "\u70F9\u996A",
+            "\u53A8\u827A",
+            "\u5200\u5DE5",
+            "\u70D8\u7119",
+            "\u63C9\u9762",
+            "\u9762\u70B9",
+            "\u70E4\u8089",
+            "\u706B\u9505",
+            "\u62C9\u82B1",
+            "\u624B\u51B2",
+            "\u6CE1\u8336",
+            "\u5409\u4ED6",
+            "\u94A2\u7434",
+            "\u5C24\u514B\u91CC\u91CC",
+            "\u5C0F\u63D0\u7434",
+            "\u67B6\u5B50\u9F13",
+            "\u4E66\u6CD5",
+            "\u786C\u7B14",
+            "\u7D20\u63CF",
+            "\u6C34\u5F69",
+            "\u6CB9\u753B",
+            "\u5531\u6B4C",
+            "\u53D1\u58F0",
+            "\u8DF3\u821E",
+            "\u526A\u7EB8",
+            "\u7F1D\u7EAB"
+          ]
+        },
+        {
+          id: "concept",
+          words: [
+            "\u7F16\u7A0B",
+            "\u4EE3\u7801",
+            "\u8BED\u6CD5",
+            "\u7B97\u6CD5",
+            "\u6570\u636E\u7ED3\u6784",
+            "\u6846\u67B6",
+            "\u539F\u7406",
+            "\u6570\u636E\u5E93",
+            "\u7F51\u7EDC",
+            "\u534F\u8BAE",
+            "\u7CFB\u7EDF\u8BBE\u8BA1",
+            "\u82F1\u8BED",
+            "\u65E5\u8BED",
+            "\u97E9\u8BED",
+            "\u6CD5\u8BED",
+            "\u5FB7\u8BED",
+            "\u7FFB\u8BD1",
+            "\u53E3\u8BED",
+            "\u9605\u8BFB",
+            "\u6570\u5B66",
+            "\u7EDF\u8BA1",
+            "\u6982\u7387",
+            "\u903B\u8F91",
+            "\u7406\u8BBA",
+            "\u9762\u8BD5",
+            "\u8003\u8BC1",
+            "\u8003\u8BD5",
+            "\u8FD0\u8425",
+            "\u4EA7\u54C1",
+            "\u8D22\u52A1",
+            "\u4F1A\u8BA1",
+            "\u6CD5\u5F8B"
+          ]
+        },
+        {
+          id: "work",
+          words: [
+            "\u4F5C\u54C1\u96C6",
+            "\u6D77\u62A5",
+            "\u63D2\u753B",
+            "\u5C0F\u8BF4",
+            "\u77ED\u7BC7",
+            "\u6563\u6587",
+            "\u6587\u7AE0",
+            "\u5267\u672C",
+            "\u89C6\u9891",
+            "\u526A\u8F91",
+            "\u6444\u5F71",
+            "\u62CD\u7167",
+            "\u4E13\u8F91",
+            "\u54C1\u724C",
+            "\u539F\u578B",
+            "\u754C\u9762",
+            "\u6392\u7248",
+            "\u5C01\u9762",
+            "\u6F2B\u753B",
+            "\u52A8\u753B"
+          ]
+        },
+        {
+          id: "habit",
+          words: [
+            "\u4E60\u60EF",
+            "\u65E9\u7761",
+            "\u65E9\u8D77",
+            "\u51A5\u60F3",
+            "\u80CC\u5355\u8BCD",
+            "\u5355\u8BCD",
+            "\u5065\u8EAB",
+            "\u8DD1\u6B65",
+            "\u6162\u8DD1",
+            "\u4FEF\u5367\u6491",
+            "\u5F15\u4F53\u5411\u4E0A",
+            "\u62C9\u4F38",
+            "\u559D\u6C34",
+            "\u8BB0\u8D26",
+            "\u65E5\u8BB0",
+            "\u590D\u76D8"
+          ]
+        }
+      ];
+      function list() {
+        return TEMPLATES;
+      }
+      function findById(id) {
+        for (var i = 0; i < TEMPLATES.length; i++) {
+          if (TEMPLATES[i].id === id) return TEMPLATES[i];
+        }
+        return null;
+      }
+      function matchName(name) {
+        if (typeof name !== "string") return null;
+        var s = name.toLowerCase();
+        if (!s.trim()) return null;
+        var best = null;
+        for (var i = 0; i < NAME_HINTS.length; i++) {
+          var group = NAME_HINTS[i];
+          for (var j = 0; j < group.words.length; j++) {
+            var w = group.words[j];
+            var at = s.indexOf(w.toLowerCase());
+            if (at < 0) continue;
+            var end = at + w.length;
+            if (!best || w.length > best.keyword.length || w.length === best.keyword.length && end > best.end) {
+              best = { id: group.id, keyword: w, end };
+            }
+          }
+        }
+        return best ? { id: best.id, keyword: best.keyword } : null;
+      }
+      function suggestDetail(domainId, name) {
+        var hit = matchName(name);
+        if (hit) return { id: hit.id, from: "name", keyword: hit.keyword };
+        var d = domainId ? DOMAIN_DEFAULT[domainId] : null;
+        if (d) return { id: d, from: "domain", keyword: "" };
+        return null;
+      }
+      function suggestFor(domainId, name) {
+        var d = suggestDetail(domainId, name);
+        return d ? d.id : null;
+      }
+      function build(id) {
+        var t = findById(id);
+        if (!t) return null;
+        return {
+          id: t.id,
+          name: t.name,
+          hint: t.hint,
+          levelGoal: t.levelGoal,
+          // goal 字段是整段放进"学习目标"输入框的，必须是能独立成句的一句话
+          goal: t.goal,
+          // goals 复制一份，避免调用方 push/splice 改到模板本体
+          goals: t.goals.slice()
+        };
+      }
+      module.exports = {
+        list,
+        findById,
+        matchName,
+        suggestDetail,
+        suggestFor,
+        build,
+        // 导出仅用于测试做卫生检查（关键词表不能有重复、不能有单字词）
+        NAME_HINTS,
+        DOMAIN_DEFAULT
+      };
+    }
+  });
+
+  // ../miniprogram/utils/nav.js
+  var require_nav = __commonJS({
+    "../miniprogram/utils/nav.js"(exports, module) {
+      function back(fallbackTab) {
+        var stack = [];
+        try {
+          stack = getCurrentPages() || [];
+        } catch (e) {
+          stack = [];
+        }
+        if (stack.length > 1) {
+          wx.navigateBack();
+          return;
+        }
+        wx.switchTab({ url: "/" + (fallbackTab || "pages/index/index") });
+      }
+      function backLater(fallbackTab, delay) {
+        var wait = typeof delay === "number" ? delay : 600;
+        setTimeout(function() {
+          back(fallbackTab);
+        }, wait);
+      }
+      module.exports = {
+        back,
+        backLater
+      };
+    }
+  });
+
+  // ../miniprogram/pages/skill-form/skill-form.js
+  var require_skill_form2 = __commonJS({
+    "../miniprogram/pages/skill-form/skill-form.js"() {
+      var store = require_store();
+      var view = require_atlas_view();
+      var rules = require_rules();
+      var themeApply = require_theme_apply();
+      var tpl = require_templates();
+      var nav = require_nav();
+      var DEFAULT_ICON = "\u2B50";
+      var MOTIFS = [
+        { id: "badminton", name: "\u7FBD\u6BDB\u7403\u62CD" },
+        { id: "pingpong", name: "\u4E52\u4E53\u7403\u62CD" },
+        { id: "tennis", name: "\u7F51\u7403\u62CD" },
+        { id: "pot", name: "\u7802\u9505" },
+        { id: "cleaver", name: "\u83DC\u5200" },
+        { id: "brush", name: "\u753B\u7B14" },
+        { id: "shoe", name: "\u8DD1\u978B" },
+        { id: "book", name: "\u4E66" },
+        { id: "brace", name: "\u4EE3\u7801" },
+        { id: "steps", name: "\u53F0\u9636" },
+        { id: "generic", name: "\u901A\u7528" }
+      ];
+      Page({
+        data: {
+          id: "",
+          isEdit: false,
+          name: "",
+          icon: DEFAULT_ICON,
+          domain: "frontend",
+          domains: [],
+          levelGoal: "\u5165\u95E8",
+          levelGoals: ["\u5165\u95E8", "\u8FDB\u9636", "\u7CBE\u901A"],
+          goal: "",
+          whyLearn: "",
+          motif: "",
+          motifAuto: "generic",
+          motifAutoName: "\u901A\u7528",
+          motifChosen: false,
+          motifs: MOTIFS,
+          // 选中的器具可能排在很后面（默认领域=前端 → 代码在第 9 个），自动滚到可见位置
+          motifScrollTo: "",
+          nameFocus: false,
+          goalFocus: false,
+          whyFocus: false,
+          goalInputs: ["", "", ""],
+          // 起步骨架：首次建技能的人不知道子目标该写几条、写到什么颗粒度。
+          // 模板只填骨架，四条全能改——不是替用户想，是给一个能改的起点。
+          templates: tpl.list(),
+          tplId: "",
+          tplSuggestId: "",
+          tplSuggestName: "",
+          tplSuggestWhy: "",
+          prereqOptions: [],
+          selectedPrereqs: [],
+          domainIndex: 0,
+          themeClass: "theme-ink"
+        },
+        onShow: function() {
+          themeApply.applyTo(this);
+        },
+        onLoad: function(options) {
+          themeApply.applyTo(this);
+          var state = store.getState().data;
+          wx.setNavigationBarTitle({ title: options.id ? "\u7F16\u8F91\u6280\u80FD" : "\u65B0\u5EFA\u6280\u80FD" });
+          var domains = state.domains;
+          var id = options.id || "";
+          var self = this;
+          var prereqOptions = [];
+          for (var i = 0; i < state.skills.length; i++) {
+            var s = state.skills[i];
+            if (s.id === id) continue;
+            prereqOptions.push({ id: s.id, name: s.name, color: s.domainColor || "#7B7669", checked: false });
+          }
+          if (id) {
+            var found = null;
+            for (var j = 0; j < state.skills.length; j++) if (state.skills[j].id === id) found = state.skills[j];
+            if (found) {
+              var inputs = [];
+              for (var g = 0; g < found.goals.length; g++) inputs.push(found.goals[g].text);
+              if (inputs.length === 0) inputs = [""];
+              var selected = [];
+              for (var p = 0; p < found.prereqIds.length; p++) selected.push(found.prereqIds[p]);
+              for (var k = 0; k < prereqOptions.length; k++) {
+                if (selected.indexOf(prereqOptions[k].id) >= 0) prereqOptions[k].checked = true;
+              }
+              var dIdx = 0;
+              for (var m = 0; m < domains.length; m++) if (domains[m].id === found.domain) dIdx = m;
+              this.setData({
+                id,
+                isEdit: true,
+                name: found.name,
+                icon: found.icon,
+                domain: found.domain,
+                domainIndex: dIdx,
+                levelGoal: found.levelGoal,
+                goal: found.goal,
+                whyLearn: found.whyLearn || "",
+                goalInputs: inputs,
+                prereqOptions,
+                selectedPrereqs: selected,
+                domains,
+                motif: found.motif || "",
+                motifChosen: !!found.motif,
+                motifAuto: found.motif || view.motifOf(found),
+                motifAutoName: this.motifName(found.motif || view.motifOf(found)),
+                motifScrollTo: "m-" + (found.motif || view.motifOf(found))
+              });
+              return;
+            }
+          }
+          var auto = view.motifOf({ name: "", icon: this.data.icon, domain: this.data.domain });
+          this.setData({
+            domains,
+            prereqOptions,
+            motifAuto: auto,
+            motifAutoName: this.motifName(auto),
+            motifScrollTo: "m-" + auto
+          });
+          this.syncTplSuggest();
+        },
+        // 推荐位随「名字 + 领域」一起变。名字命中的关键词比领域准得多，所以名字优先。
+        // 有依据就把依据说出来（"名字里有「煲汤」"），没有依据就只说推荐、不编理由。
+        syncTplSuggest: function(patch) {
+          var name = patch && patch.name !== void 0 ? patch.name : this.data.name;
+          var domain = patch && patch.domain !== void 0 ? patch.domain : this.data.domain;
+          var d = tpl.suggestDetail(domain, name);
+          var why = "";
+          if (d && d.from === "name") why = "\u540D\u5B57\u91CC\u6709\u300C" + d.keyword + "\u300D";
+          else if (d) why = "\u6309\u300C" + this.domainName(domain) + "\u300D\u9886\u57DF\u731C\u7684";
+          this.setData({
+            tplSuggestId: d ? d.id : "",
+            tplSuggestName: d ? (tpl.findById(d.id) || {}).name || "" : "",
+            tplSuggestWhy: why
+          });
+        },
+        domainName: function(id) {
+          var list = this.data.domains || [];
+          for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i].name;
+          return "\u5F53\u524D";
+        },
+        // 器具 id → 中文名，界面上不出现英文 id
+        motifName: function(id) {
+          for (var i = 0; i < MOTIFS.length; i++) if (MOTIFS[i].id === id) return MOTIFS[i].name;
+          return "\u901A\u7528";
+        },
+        // 名称/图标/领域变了，重新算一次"系统会给你派什么"
+        syncAutoMotif: function(patch) {
+          var draft = {
+            name: patch.name !== void 0 ? patch.name : this.data.name,
+            icon: patch.icon !== void 0 ? patch.icon : this.data.icon,
+            domain: patch.domain !== void 0 ? patch.domain : this.data.domain
+          };
+          var auto = view.motifOf(draft);
+          this.setData({ motifAuto: auto, motifAutoName: this.motifName(auto), motifScrollTo: "m-" + (this.data.motifChosen ? this.data.motif : auto) });
+        },
+        onMotifTap: function(e) {
+          var id = e.currentTarget.dataset.id;
+          var same = this.data.motif === id;
+          this.setData({ motif: same ? "" : id, motifChosen: !same, motifScrollTo: "m-" + (same ? this.data.motifAuto : id) });
+        },
+        onNameInput: function(e) {
+          this.setData({ name: e.detail.value });
+          this.syncAutoMotif({ name: e.detail.value });
+          this.syncTplSuggest({ name: e.detail.value });
+        },
+        onNameFocus: function() {
+          this.setData({ nameFocus: true });
+        },
+        onNameBlur: function() {
+          this.setData({ nameFocus: false });
+        },
+        onGoalFocus: function() {
+          this.setData({ goalFocus: true });
+        },
+        onGoalBlur: function() {
+          this.setData({ goalFocus: false });
+        },
+        onWhyFocus: function() {
+          this.setData({ whyFocus: true });
+        },
+        onWhyBlur: function() {
+          this.setData({ whyFocus: false });
+        },
+        onGoalInput: function(e) {
+          this.setData({ goal: e.detail.value });
+        },
+        onWhyLearnInput: function(e) {
+          this.setData({ whyLearn: e.detail.value });
+        },
+        onDomainChange: function(e) {
+          var idx = e.detail.value;
+          var d = this.data.domains[idx].id;
+          this.setData({ domainIndex: idx, domain: d });
+          this.syncTplSuggest({ domain: d });
+          this.syncAutoMotif({ domain: d });
+        },
+        onLevelTap: function(e) {
+          this.setData({ levelGoal: e.currentTarget.dataset.level });
+        },
+        // 用户已经手写了内容，再套模板就是覆盖。先问一句，别把人写的东西默默冲掉。
+        // 但"当前内容就是上一步模板原样"不算手写——那样在四个骨架之间来回比，
+        // 每点一次都要确认一次，等于把探索成本抬到没人愿意试。
+        hasOwnContent: function() {
+          if (this.data.tplId) {
+            var cur = tpl.build(this.data.tplId);
+            if (cur && cur.goal === (this.data.goal || "").trim() && JSON.stringify(cur.goals) === JSON.stringify(this.data.goalInputs)) {
+              return false;
+            }
+          }
+          if ((this.data.goal || "").trim()) return true;
+          for (var i = 0; i < this.data.goalInputs.length; i++) {
+            if ((this.data.goalInputs[i] || "").trim()) return true;
+          }
+          return false;
+        },
+        applyTemplate: function(id) {
+          var built = tpl.build(id);
+          if (!built) return;
+          this.setData({
+            tplId: id,
+            goal: built.goal,
+            levelGoal: built.levelGoal,
+            // 模板给的每一行都进输入框，用户逐条改；不直接落库，保存前还能删。
+            goalInputs: built.goals
+          });
+        },
+        onTplTap: function(e) {
+          var id = e.currentTarget.dataset.id;
+          var self = this;
+          if (!this.hasOwnContent()) {
+            this.applyTemplate(id);
+            return;
+          }
+          wx.showModal({
+            title: "\u5957\u7528\u8FD9\u4E2A\u9AA8\u67B6\uFF1F",
+            content: "\u4F1A\u66FF\u6362\u5DF2\u586B\u7684\u5B66\u4E60\u76EE\u6807\u548C\u5B50\u76EE\u6807\uFF0C\u5176\u4ED6\u5B57\u6BB5\u4E0D\u52A8\u3002",
+            confirmText: "\u66FF\u6362",
+            success: function(res) {
+              if (res.confirm) self.applyTemplate(id);
+            }
+          });
+        },
+        onGoalTextInput: function(e) {
+          var idx = e.currentTarget.dataset.index;
+          var inputs = this.data.goalInputs.slice();
+          inputs[idx] = e.detail.value;
+          this.setData({ goalInputs: inputs });
+        },
+        addGoalInput: function() {
+          if (this.data.goalInputs.length >= 12) {
+            wx.showToast({ title: "\u6700\u591A 12 \u4E2A\u5B50\u76EE\u6807", icon: "none" });
+            return;
+          }
+          this.setData({ goalInputs: this.data.goalInputs.concat([""]) });
+        },
+        removeGoalInput: function(e) {
+          var idx = e.currentTarget.dataset.index;
+          var inputs = this.data.goalInputs.slice();
+          inputs.splice(idx, 1);
+          if (inputs.length === 0) inputs = [""];
+          this.setData({ goalInputs: inputs });
+        },
+        togglePrereq: function(e) {
+          var idx = e.currentTarget.dataset.index;
+          var opts = this.data.prereqOptions.slice();
+          var id = opts[idx].id;
+          var selected = this.data.selectedPrereqs.slice();
+          if (opts[idx].checked) {
+            opts[idx].checked = false;
+            selected = selected.filter(function(x) {
+              return x !== id;
+            });
+          } else {
+            opts[idx].checked = true;
+            selected.push(id);
+          }
+          this.setData({ prereqOptions: opts, selectedPrereqs: selected });
+        },
+        validate: function() {
+          if (!this.data.name.trim()) {
+            wx.showToast({ title: "\u8BF7\u8F93\u5165\u6280\u80FD\u540D\u79F0", icon: "none" });
+            return false;
+          }
+          return true;
+        },
+        onSave: function() {
+          var self = this;
+          if (this._saving) return;
+          if (!this.validate()) return;
+          this._saving = true;
+          var goals = [];
+          for (var i = 0; i < this.data.goalInputs.length; i++) {
+            var t = self.data.goalInputs[i].trim();
+            if (t) goals.push(t);
+          }
+          var payload = {
+            name: this.data.name.trim(),
+            icon: this.data.icon,
+            domain: this.data.domain,
+            levelGoal: this.data.levelGoal,
+            goal: this.data.goal.trim(),
+            whyLearn: (this.data.whyLearn || "").trim(),
+            motif: this.data.motif || "",
+            goals,
+            prereqIds: this.data.selectedPrereqs
+          };
+          var res;
+          if (this.data.isEdit) res = store.updateSkill(this.data.id, payload);
+          else res = store.addSkill(payload);
+          if (res.error) {
+            this._saving = false;
+            wx.showToast({ title: rules.errorText(res.error), icon: "none" });
+            return;
+          }
+          wx.showToast({ title: this.data.isEdit ? "\u5DF2\u4FDD\u5B58" : "\u6280\u80FD\u5DF2\u521B\u5EFA", icon: "none" });
+          nav.backLater("pages/index/index");
+        }
+      });
+    }
+  });
+
+  // .gen/ast/skill-detail.json
+  var require_skill_detail = __commonJS({
+    ".gen/ast/skill-detail.json"(exports, module) {
+      module.exports = { t: "el", tag: "root", attrs: {}, children: [{ t: "el", tag: "view", attrs: { class: "{{themeClass}} page", "wx:if": "{{skill}}" }, children: [{ t: "el", tag: "view", attrs: { class: "sheet" }, children: [{ t: "el", tag: "view", attrs: { class: "sheet-head" }, children: [{ t: "el", tag: "text", attrs: { class: "sheet-kicker" }, children: [{ t: "txt", v: "\u5668\u6750" }], id: 5 }, { t: "el", tag: "text", attrs: { class: "sheet-tag" }, children: [{ t: "txt", v: "{{skill.domainName}} \xB7 {{skill.levelGoal}}" }], id: 6 }], id: 4 }, { t: "el", tag: "view", attrs: { class: "sheet-figure" }, children: [{ t: "el", tag: "image", attrs: { class: "sheet-motif", src: "{{skill.motifSrc}}", mode: "aspectFit" }, children: [], id: 8 }], id: 7 }, { t: "el", tag: "text", attrs: { class: "sheet-name" }, children: [{ t: "txt", v: "{{skill.name}}" }], id: 9 }, { t: "el", tag: "view", attrs: { class: "sheet-tags" }, children: [{ t: "el", tag: "text", attrs: { class: "state-chip state-{{skill.viewStatus === 'done' ? 'done' : (skill.viewStatus === 'locked' ? 'locked' : 'active')}}" }, children: [{ t: "txt", v: "{{skill.isDone ? '\u5DF2\u70B9\u4EAE' : (skill.isLocked ? '\u672A\u89E3\u9501' : '\u5B66\u4E60\u4E2D')}}" }], id: 11 }], id: 10 }, { t: "el", tag: "view", attrs: { class: "param-list" }, children: [{ t: "el", tag: "view", attrs: { class: "param", "wx:for": "{{annotations}}", "wx:key": "key" }, children: [{ t: "el", tag: "text", attrs: { class: "param-key" }, children: [{ t: "txt", v: "{{item.label}}" }], id: 14 }, { t: "el", tag: "text", attrs: { class: "param-val" }, children: [{ t: "txt", v: "{{item.text}}" }], id: 15 }], id: 13 }], id: 12 }], id: 3 }, { t: "el", tag: "view", attrs: { class: "card" }, children: [{ t: "el", tag: "text", attrs: { class: "card-label" }, children: [{ t: "txt", v: "\u76EE\u6807" }], id: 17 }, { t: "el", tag: "text", attrs: { class: "goal-text" }, children: [{ t: "txt", v: "{{skill.goal || '\u8FD8\u6CA1\u6709\u5199\u76EE\u6807'}}" }], id: 18 }, { t: "el", tag: "view", attrs: { class: "why-learn", "wx:if": "{{skill.whyLearn}}" }, children: [{ t: "el", tag: "text", attrs: { class: "why-label" }, children: [{ t: "txt", v: "\u4E3A\u4EC0\u4E48\u5B66" }], id: 20 }, { t: "el", tag: "text", attrs: { class: "why-text" }, children: [{ t: "txt", v: "{{skill.whyLearn}}" }], id: 21 }], id: 19 }, { t: "el", tag: "view", attrs: { class: "evidence-entry", "wx:if": "{{skill.isDone}}", bindtap: "onViewEvidence", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "el", tag: "text", attrs: {}, children: [{ t: "txt", v: "\u67E5\u770B\u70B9\u4EAE\u4F9D\u636E" }], id: 23 }, { t: "el", tag: "text", attrs: { class: "evidence-entry-arrow" }, children: [{ t: "txt", v: "\u203A" }], id: 24 }], id: 22 }], id: 16 }, { t: "el", tag: "view", attrs: { class: "card" }, children: [{ t: "el", tag: "view", attrs: { class: "trace-head" }, children: [{ t: "el", tag: "text", attrs: { class: "card-label" }, children: [{ t: "txt", v: "\u7EC3\u4E60\u75D5\u8FF9" }], id: 27 }, { t: "el", tag: "text", attrs: { class: "trace-num" }, children: [{ t: "txt", v: "{{traceDone}} \u5929 / \u8FD1 7 \u5468" }], id: 28 }], id: 26 }, { t: "el", tag: "view", attrs: { class: "trace-grid" }, children: [{ t: "el", tag: "view", attrs: { class: "trace-cell", "wx:for": "{{trace}}", "wx:for-item": "cell", "wx:key": "date" }, children: [{ t: "el", tag: "view", attrs: { class: "trace-dot {{cell.on ? 'on' : ''}}" }, children: [], id: 31 }], id: 30 }], id: 29 }, { t: "el", tag: "view", attrs: { class: "trace-more", bindtap: "goPractice", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "el", tag: "text", attrs: {}, children: [{ t: "txt", v: "{{practiceTotal > 5 ? '\u67E5\u770B\u5168\u90E8 ' + practiceTotal + ' \u6761\u7EC3\u4E60' : '\u67E5\u770B\u7EC3\u4E60\u8BB0\u5F55'}}" }], id: 33 }, { t: "el", tag: "text", attrs: { class: "trace-more-arrow" }, children: [{ t: "txt", v: "\u203A" }], id: 34 }], id: 32 }, { t: "el", tag: "view", attrs: { class: "practice-list", "wx:if": "{{practiceList.length > 0}}" }, children: [{ t: "el", tag: "view", attrs: { class: "practice-row", "wx:for": "{{practiceList}}", "wx:key": "id" }, children: [{ t: "el", tag: "text", attrs: { class: "practice-date" }, children: [{ t: "txt", v: "{{item.date}}" }], id: 37 }, { t: "el", tag: "view", attrs: { class: "practice-body" }, children: [{ t: "el", tag: "text", attrs: { class: "practice-content" }, children: [{ t: "txt", v: "{{item.content}}" }], id: 39 }, { t: "el", tag: "text", attrs: { class: "practice-extra", "wx:if": "{{item.duration || item.goalText}}" }, children: [{ t: "txt", v: "{{item.duration ? item.duration + ' \u5206\u949F' : ''}}{{item.duration && item.goalText ? ' \xB7 ' : ''}}{{item.goalText}}" }], id: 40 }, { t: "el", tag: "text", attrs: { class: "practice-note", "wx:if": "{{item.note}}" }, children: [{ t: "txt", v: "{{item.note}}" }], id: 41 }], id: 38 }], id: 36 }], id: 35 }], id: 25 }, { t: "el", tag: "view", attrs: { class: "card" }, children: [{ t: "el", tag: "view", attrs: { class: "trace-head" }, children: [{ t: "el", tag: "text", attrs: { class: "card-label" }, children: [{ t: "txt", v: "\u5B50\u76EE\u6807" }], id: 44 }, { t: "el", tag: "text", attrs: { class: "trace-num" }, children: [{ t: "txt", v: "{{skill.goalDone}} / {{skill.goalTotal}}" }], id: 45 }], id: 43 }, { t: "el", tag: "view", attrs: { class: "goal-item", "wx:for": "{{skill.goals}}", "wx:key": "id", "data-gid": "{{item.id}}", bindtap: "onToggleGoal", "hover-class": "pressed-soft", "hover-stay-time": "80" }, children: [{ t: "el", tag: "view", attrs: { class: "checkbox {{item.done ? 'checked' : ''}}" }, children: [{ t: "el", tag: "text", attrs: { "wx:if": "{{item.done}}" }, children: [{ t: "txt", v: "\u2713" }], id: 48 }], id: 47 }, { t: "el", tag: "text", attrs: { class: "goal-item-text {{item.done ? 'done' : ''}}" }, children: [{ t: "txt", v: "{{item.text}}" }], id: 49 }], id: 46 }, { t: "el", tag: "view", attrs: { class: "empty-goal", "wx:if": "{{skill.goals.length === 0}}", bindtap: "onEdit", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "el", tag: "text", attrs: { class: "empty-goal-text" }, children: [{ t: "txt", v: "\u8FD8\u6CA1\u6709\u5B50\u76EE\u6807\uFF0C\u70B9\u4EAE\u540E\u4F9D\u636E\u4F1A\u662F\u7A7A\u7684\u3002" }], id: 51 }, { t: "el", tag: "text", attrs: { class: "empty-goal-act" }, children: [{ t: "txt", v: "\u53BB\u8865\u51E0\u6761 \u203A" }], id: 52 }], id: 50 }], id: 42 }, { t: "el", tag: "view", attrs: { class: "card", "wx:if": "{{skill.prereqNames.length > 0}}" }, children: [{ t: "el", tag: "text", attrs: { class: "card-label" }, children: [{ t: "txt", v: "\u524D\u7F6E" }], id: 54 }, { t: "el", tag: "view", attrs: { class: "prereq-list" }, children: [{ t: "el", tag: "text", attrs: { class: "prereq-chip", "wx:for": "{{skill.prereqNames}}", "wx:key": "index" }, children: [{ t: "txt", v: "{{item}}" }], id: 56 }], id: 55 }, { t: "el", tag: "text", attrs: { class: "prereq-hint", "wx:if": "{{skill.isLocked}}" }, children: [{ t: "txt", v: "\u5B8C\u6210\u4EE5\u4E0A\u6280\u80FD\u540E\u5373\u53EF\u89E3\u9501" }], id: 57 }], id: 53 }, { t: "el", tag: "view", attrs: { class: "card", "wx:if": "{{relatedEvents.length > 0}}" }, children: [{ t: "el", tag: "text", attrs: { class: "card-label" }, children: [{ t: "txt", v: "\u6700\u8FD1" }], id: 59 }, { t: "el", tag: "view", attrs: { class: "mini-event", "wx:for": "{{relatedEvents}}", "wx:key": "id" }, children: [{ t: "el", tag: "text", attrs: { class: "mini-event-text" }, children: [{ t: "txt", v: "{{item.text}}" }], id: 61 }, { t: "el", tag: "text", attrs: { class: "mini-event-date" }, children: [{ t: "txt", v: "{{item.date}}" }], id: 62 }], id: 60 }], id: 58 }, { t: "el", tag: "view", attrs: { class: "bottom-space" }, children: [], id: 63 }], id: 2 }, { t: "el", tag: "view", attrs: { class: "{{themeClass}} action-bar", "wx:if": "{{skill}}" }, children: [{ t: "el", tag: "view", attrs: { class: "act-btn act-ghost", bindtap: "onCheckin", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "\u6253\u5361" }], id: 65 }, { t: "el", tag: "view", attrs: { class: "act-btn act-ghost", bindtap: "onEdit", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "\u7F16\u8F91" }], id: 66 }, { t: "el", tag: "view", attrs: { class: "act-btn act-primary", "wx:if": "{{!skill.isDone && !skill.isLocked}}", bindtap: "onComplete", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "\u70B9\u4EAE" }], id: 67 }, { t: "el", tag: "view", attrs: { class: "act-btn act-primary", "wx:if": "{{skill.isDone}}", bindtap: "onReopen", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "\u91CD\u65B0\u5F00\u542F" }], id: 68 }, { t: "el", tag: "view", attrs: { class: "act-btn act-quiet", bindtap: "onDelete", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "\u5220\u9664" }], id: 69 }], id: 64 }, { t: "el", tag: "view", attrs: { class: "{{themeClass}} mask", "wx:if": "{{showNoteModal}}", bindtap: "closeNote" }, children: [{ t: "el", tag: "view", attrs: { class: "sheet-panel", catchtap: "noop" }, children: [{ t: "el", tag: "view", attrs: { class: "sheet-grip" }, children: [], id: 72 }, { t: "el", tag: "text", attrs: { class: "sheet-title" }, children: [{ t: "txt", v: "\u8BB0\u5F55\u8FD9\u6B21\u7EC3\u4E60" }], id: 73 }, { t: "el", tag: "text", attrs: { class: "sheet-sub" }, children: [{ t: "txt", v: "{{skill.name}} \xB7 \u8BB0\u5F55\u4E00\u6B21\u7EC3\u4E60 +5 \u7ECF\u9A8C" }], id: 74 }, { t: "el", tag: "view", attrs: { class: "field" }, children: [{ t: "el", tag: "text", attrs: { class: "field-label" }, children: [{ t: "txt", v: "\u7EC3\u4E86\u4EC0\u4E48" }], id: 76 }, { t: "el", tag: "view", attrs: { class: "field-box {{noteFocus ? 'focused' : ''}}" }, children: [{ t: "el", tag: "input", attrs: { class: "field-input", placeholder: "\u4E00\u53E5\u8BDD\u8BF4\u6E05\u8FD9\u6B21\u7EC3\u4E86\u4EC0\u4E48", "placeholder-class": "field-ph", value: "{{practiceContent}}", bindinput: "onPracticeContent", maxlength: "80", "confirm-type": "done", "cursor-spacing": "24" }, children: [], id: 78 }], id: 77 }], id: 75 }, { t: "el", tag: "view", attrs: { class: "field" }, children: [{ t: "el", tag: "text", attrs: { class: "field-label" }, children: [{ t: "txt", v: "\u65F6\u957F\uFF08\u5206\u949F\uFF0C\u53EF\u4E0D\u586B\uFF09" }], id: 80 }, { t: "el", tag: "view", attrs: { class: "field-box" }, children: [{ t: "el", tag: "input", attrs: { class: "field-input", type: "number", placeholder: "\u4F8B\u5982 30", "placeholder-class": "field-ph", value: "{{practiceDuration}}", bindinput: "onPracticeDuration", "cursor-spacing": "24" }, children: [], id: 82 }], id: 81 }], id: 79 }, { t: "el", tag: "view", attrs: { class: "field" }, children: [{ t: "el", tag: "text", attrs: { class: "field-label" }, children: [{ t: "txt", v: "\u5173\u8054\u5B50\u76EE\u6807" }], id: 84 }, { t: "el", tag: "picker", attrs: { mode: "selector", range: "{{practiceGoals}}", "range-key": "text", bindchange: "onPracticeGoal" }, children: [{ t: "el", tag: "view", attrs: { class: "field-box field-pick" }, children: [{ t: "el", tag: "text", attrs: { class: "field-pick-val" }, children: [{ t: "txt", v: "{{practiceGoalLabel}}" }], id: 87 }, { t: "el", tag: "text", attrs: { class: "field-pick-arrow" }, children: [{ t: "txt", v: "\u203A" }], id: 88 }], id: 86 }], id: 85 }], id: 83 }, { t: "el", tag: "view", attrs: { class: "field" }, children: [{ t: "el", tag: "text", attrs: { class: "field-label" }, children: [{ t: "txt", v: "\u5FC3\u5F97\uFF08\u53EF\u4E0D\u586B\uFF09" }], id: 90 }, { t: "el", tag: "view", attrs: { class: "field-box {{noteFocus ? 'focused' : ''}}" }, children: [{ t: "el", tag: "input", attrs: { class: "field-input", placeholder: "\u8FD9\u6B21\u6709\u4EC0\u4E48\u4F53\u4F1A", "placeholder-class": "field-ph", value: "{{noteValue}}", bindinput: "onNoteInput", bindfocus: "onNoteFocus", bindblur: "onNoteBlur", maxlength: "120", "confirm-type": "done", "cursor-spacing": "24" }, children: [], id: 92 }, { t: "el", tag: "text", attrs: { class: "field-count" }, children: [{ t: "txt", v: "{{noteValue.length}}/120" }], id: 93 }], id: 91 }], id: 89 }, { t: "el", tag: "view", attrs: { class: "sheet-actions" }, children: [{ t: "el", tag: "view", attrs: { class: "sheet-btn ghost", bindtap: "closeNote", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "\u53D6\u6D88" }], id: 95 }, { t: "el", tag: "view", attrs: { class: "sheet-btn solid", bindtap: "confirmCheckin", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "\u6253\u5361" }], id: 96 }], id: 94 }], id: 71 }], id: 70 }, { t: "el", tag: "view", attrs: { class: "{{themeClass}} mask", "wx:if": "{{showLight}}", bindtap: "closeLight" }, children: [{ t: "el", tag: "view", attrs: { class: "sheet-panel light-panel", catchtap: "noop" }, children: [{ t: "el", tag: "block", attrs: { "wx:if": "{{lightPhase === 'confirm'}}" }, children: [{ t: "el", tag: "view", attrs: { class: "sheet-grip" }, children: [], id: 100 }, { t: "el", tag: "text", attrs: { class: "sheet-kicker" }, children: [{ t: "txt", v: "\u70B9\u4EAE\u786E\u8BA4" }], id: 101 }, { t: "el", tag: "text", attrs: { class: "light-name" }, children: [{ t: "txt", v: "{{lightSummary.name}}" }], id: 102 }, { t: "el", tag: "text", attrs: { class: "light-goal", "wx:if": "{{lightSummary.goal}}" }, children: [{ t: "txt", v: "{{lightSummary.goal}}" }], id: 103 }, { t: "el", tag: "view", attrs: { class: "light-block" }, children: [{ t: "el", tag: "text", attrs: { class: "light-key" }, children: [{ t: "txt", v: "\u638C\u63E1\u6807\u51C6" }], id: 105 }, { t: "el", tag: "view", attrs: { class: "light-goals" }, children: [{ t: "el", tag: "view", attrs: { class: "light-goal-row", "wx:for": "{{lightSummary.goals}}", "wx:key": "id" }, children: [{ t: "el", tag: "text", attrs: { class: "light-tick {{item.done ? 'on' : ''}}" }, children: [{ t: "txt", v: "{{item.done ? '\u2713' : '\u25CB'}}" }], id: 108 }, { t: "el", tag: "text", attrs: { class: "light-goal-text {{item.done ? 'done' : ''}}" }, children: [{ t: "txt", v: "{{item.text || '\uFF08\u672A\u586B\u5199\uFF09'}}" }], id: 109 }], id: 107 }, { t: "el", tag: "text", attrs: { class: "light-empty", "wx:if": "{{lightSummary.goalTotal === 0}}" }, children: [{ t: "txt", v: "\u8FD9\u9879\u6280\u80FD\u6CA1\u6709\u5B50\u76EE\u6807\uFF0C\u70B9\u4EAE\u540E\u4F9D\u636E\u91CC\u6CA1\u6709\u53EF\u6838\u5BF9\u7684\u6761\u76EE" }], id: 110 }], id: 106 }], id: 104 }, { t: "el", tag: "view", attrs: { class: "light-block" }, children: [{ t: "el", tag: "text", attrs: { class: "light-key" }, children: [{ t: "txt", v: "\u7EC3\u4E60\u8BC1\u636E" }], id: 112 }, { t: "el", tag: "view", attrs: { class: "light-proof" }, children: [{ t: "el", tag: "text", attrs: { class: "light-proof-num" }, children: [{ t: "txt", v: "{{lightSummary.practiceCount}}" }], id: 114 }, { t: "el", tag: "text", attrs: { class: "light-proof-cap" }, children: [{ t: "txt", v: "\u6B21\u7EC3\u4E60 \xB7 {{lightSummary.practiceDays}} \u5929" }], id: 115 }], id: 113 }, { t: "el", tag: "text", attrs: { class: "light-proof-last", "wx:if": "{{lightSummary.lastPractice}}" }, children: [{ t: "txt", v: "\u6700\u540E\u4E00\u6B21 {{lightSummary.lastPractice}}" }], id: 116 }, { t: "el", tag: "text", attrs: { class: "light-proof-warn", "wx:if": "{{!lightSummary.hasEvidence}}" }, children: [{ t: "txt", v: "\u8FD8\u6CA1\u6709\u7EC3\u4E60\u8BB0\u5F55\uFF0C\u5B50\u76EE\u6807\u4E5F\u6CA1\u52FE\u3002\u70B9\u4EAE\u540E\u8FD9\u679A\u5370\u80CC\u540E\u6CA1\u6709\u4EFB\u4F55\u53EF\u8FFD\u6EAF\u7684\u4E1C\u897F\u3002" }], id: 117 }], id: 111 }, { t: "el", tag: "text", attrs: { class: "light-foot" }, children: [{ t: "txt", v: "\u70B9\u4EAE\u540E\uFF0C\u8FD9\u4E00\u523B\u7684\u5B50\u76EE\u6807\u4E0E\u524D\u7F6E\u4F1A\u88AB\u56FA\u5316\u6210\u5FEB\u7167\uFF0C\u4E8B\u540E\u4E0D\u4F1A\u88AB\u6539\u5199\u3002" }], id: 118 }, { t: "el", tag: "view", attrs: { class: "sheet-actions" }, children: [{ t: "el", tag: "view", attrs: { class: "sheet-btn ghost", bindtap: "closeLight", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "\u518D\u7EC3\u7EC3" }], id: 120 }, { t: "el", tag: "view", attrs: { class: "sheet-btn solid", bindtap: "confirmLight", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "{{lightSummary.hasEvidence ? '\u786E\u8BA4\u70B9\u4EAE' : '\u4ECD\u7136\u70B9\u4EAE'}}" }], id: 121 }], id: 119 }], id: 99 }, { t: "el", tag: "block", attrs: { "wx:else": true }, children: [{ t: "el", tag: "view", attrs: { class: "seal-stage" }, children: [{ t: "el", tag: "view", attrs: { class: "seal-stamp" }, children: [{ t: "el", tag: "text", attrs: { class: "seal-stamp-glyph" }, children: [{ t: "txt", v: "{{lightSealGlyph}}" }], id: 125 }], id: 124 }, { t: "el", tag: "text", attrs: { class: "seal-stamp-name" }, children: [{ t: "txt", v: "{{lightSummary.name}}" }], id: 126 }, { t: "el", tag: "text", attrs: { class: "seal-stamp-date" }, children: [{ t: "txt", v: "{{lightDate}} \u843D\u5370" }], id: 127 }, { t: "el", tag: "text", attrs: { class: "seal-stamp-note" }, children: [{ t: "txt", v: "\u5DF2\u6536\u85CF\u8FDB\u5370\u8C31 \xB7 \u70B9\u4EFB\u610F\u5904\u7EE7\u7EED" }], id: 128 }], id: 123 }], id: 122 }], id: 98 }], id: 97 }, { t: "el", tag: "view", attrs: { class: "{{themeClass}} mask", "wx:if": "{{showEvidence}}", bindtap: "closeEvidence" }, children: [{ t: "el", tag: "view", attrs: { class: "sheet-panel", catchtap: "noop" }, children: [{ t: "el", tag: "view", attrs: { class: "sheet-grip" }, children: [], id: 131 }, { t: "el", tag: "text", attrs: { class: "sheet-title" }, children: [{ t: "txt", v: "\u70B9\u4EAE\u4F9D\u636E" }], id: 132 }, { t: "el", tag: "text", attrs: { class: "sheet-sub" }, children: [{ t: "txt", v: "\u70B9\u4EAE\u90A3\u4E00\u523B\u7684\u5B50\u76EE\u6807\u4E0E\u524D\u7F6E\u5FEB\u7167\uFF0C\u4E8B\u540E\u4E0D\u4F1A\u88AB\u6539\u5199" }], id: 133 }, { t: "el", tag: "text", attrs: { class: "ev-headline", "wx:if": "{{evidence.headline}}" }, children: [{ t: "txt", v: "{{evidence.headline}}" }], id: 134 }, { t: "el", tag: "text", attrs: { class: "ev-history", "wx:if": "{{evidence.isHistory}}" }, children: [{ t: "txt", v: "\u8FD9\u9879\u6280\u80FD\u5F53\u524D\u5728\u91CD\u65B0\u5B66\u4E60\u4E2D\uFF0C\u4E0B\u9762\u662F\u4E0A\u4E00\u6B21\u843D\u5370\u65F6\u7559\u4E0B\u7684\u4F9D\u636E\u3002" }], id: 135 }, { t: "el", tag: "view", attrs: { class: "ev-list" }, children: [{ t: "el", tag: "view", attrs: { class: "ev-row" }, children: [{ t: "el", tag: "text", attrs: { class: "ev-key" }, children: [{ t: "txt", v: "\u70B9\u4EAE\u65F6\u95F4" }], id: 138 }, { t: "el", tag: "text", attrs: { class: "ev-val" }, children: [{ t: "txt", v: "{{evidence.litAt}}" }], id: 139 }], id: 137 }, { t: "el", tag: "view", attrs: { class: "ev-row", "wx:if": "{{evidence.whyLearn}}" }, children: [{ t: "el", tag: "text", attrs: { class: "ev-key" }, children: [{ t: "txt", v: "\u4E3A\u4EC0\u4E48\u5B66" }], id: 141 }, { t: "el", tag: "text", attrs: { class: "ev-val" }, children: [{ t: "txt", v: "{{evidence.whyLearn}}" }], id: 142 }], id: 140 }, { t: "el", tag: "view", attrs: { class: "ev-row", "wx:if": "{{evidence.prereqText}}" }, children: [{ t: "el", tag: "text", attrs: { class: "ev-key" }, children: [{ t: "txt", v: "\u524D\u7F6E\u6280\u80FD" }], id: 144 }, { t: "el", tag: "text", attrs: { class: "ev-val" }, children: [{ t: "txt", v: "{{evidence.prereqText}}" }], id: 145 }], id: 143 }, { t: "el", tag: "view", attrs: { class: "ev-goals" }, children: [{ t: "el", tag: "text", attrs: { class: "ev-key" }, children: [{ t: "txt", v: "\u70B9\u4EAE\u65F6\u5B50\u76EE\u6807" }], id: 147 }, { t: "el", tag: "view", attrs: { class: "ev-goal", "wx:for": "{{evidence.goals}}", "wx:key": "id" }, children: [{ t: "el", tag: "text", attrs: { class: "ev-tick" }, children: [{ t: "txt", v: "{{item.done ? '\u2713' : '\u25CB'}}" }], id: 149 }, { t: "el", tag: "text", attrs: { class: "ev-goal-text" }, children: [{ t: "txt", v: "{{item.text || '\uFF08\u672A\u586B\u5199\uFF09'}}" }], id: 150 }], id: 148 }, { t: "el", tag: "text", attrs: { class: "ev-goal-empty", "wx:if": "{{evidence.goals.length === 0}}" }, children: [{ t: "txt", v: "\u8FD9\u6B21\u70B9\u4EAE\u6CA1\u6709\u5B50\u76EE\u6807\u53EF\u6838\u5BF9" }], id: 151 }], id: 146 }], id: 136 }, { t: "el", tag: "view", attrs: { class: "sheet-actions" }, children: [{ t: "el", tag: "view", attrs: { class: "sheet-btn solid", bindtap: "closeEvidence", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "\u77E5\u9053\u4E86" }], id: 153 }], id: 152 }], id: 130 }], id: 129 }], id: 1 };
+    }
+  });
+
+  // ../miniprogram/pages/skill-detail/skill-detail.js
+  var require_skill_detail2 = __commonJS({
+    "../miniprogram/pages/skill-detail/skill-detail.js"() {
+      var store = require_store();
+      var view = require_atlas_view();
+      var rules = require_rules();
+      var themeApply = require_theme_apply();
+      var nav = require_nav();
+      Page({
+        data: {
+          skill: null,
+          id: "",
+          relatedEvents: [],
+          trace: [],
+          traceDone: 0,
+          annotations: [],
+          showNoteModal: false,
+          noteValue: "",
+          noteFocus: false,
+          practiceContent: "",
+          practiceDuration: "",
+          practiceGoalId: "",
+          practiceGoalLabel: "\u4E0D\u5173\u8054\u5B50\u76EE\u6807",
+          practiceGoals: [],
+          practiceList: [],
+          practiceTotal: 0,
+          // 点亮确认 + 落印：整个产品最重要的一个时刻，不走系统弹框。
+          // 系统 modal 只能塞一段文字，摆不下「掌握标准 + 核对清单 + 练习证据」，
+          // 而这三样正是「点亮」和「点个完成」的区别。
+          showLight: false,
+          lightPhase: "confirm",
+          // confirm → sealed
+          lightSummary: null,
+          lightDate: "",
+          lightSealGlyph: "",
+          showEvidence: false,
+          evidence: null,
+          themeClass: "theme-ink"
+        },
+        onLoad: function(options) {
+          this.setData({ id: options.id || "" });
+          this._openCheckin = options && options.open === "checkin";
+        },
+        onShow: function() {
+          themeApply.applyTo(this);
+          this.refresh();
+          if (this._openCheckin) {
+            this._openCheckin = false;
+            if (this.data.skill && !this.data.skill.isLocked) this.onCheckin();
+          }
+        },
+        // 落印相有一个 2.2 秒的定时器。页面被销毁时不清掉，
+        // 回调里还会对已销毁的页面 setData——轻则告警，重则下一次进页面串场。
+        onUnload: function() {
+          if (this._lightTimer) {
+            clearTimeout(this._lightTimer);
+            this._lightTimer = null;
+          }
+        },
+        onHide: function() {
+          if (this._lightTimer) {
+            clearTimeout(this._lightTimer);
+            this._lightTimer = null;
+          }
+        },
+        refresh: function() {
+          var state = store.getState().data;
+          var id = this.data.id;
+          var found = null;
+          for (var i = 0; i < state.skills.length; i++) {
+            if (state.skills[i].id === id) {
+              found = state.skills[i];
+              break;
+            }
+          }
+          if (!found) {
+            wx.showToast({ title: rules.errorText("NOT_FOUND"), icon: "none" });
+            return;
+          }
+          var related = [];
+          var events = state.events || [];
+          for (var j = 0; j < events.length && related.length < 5; j++) {
+            if (events[j].skillId === id) related.push(events[j]);
+          }
+          var dates = [];
+          var checkins = state.checkins || [];
+          for (var c = 0; c < checkins.length; c++) {
+            if (checkins[c] && checkins[c].skillId === id && typeof checkins[c].date === "string") {
+              dates.push(checkins[c].date);
+            }
+          }
+          var trace = view.trace49(dates, this.todayStr());
+          var done = 0;
+          for (var t = 0; t < trace.length; t++) if (trace[t].on) done++;
+          var practiceTotal = 0;
+          for (var pt = 0; pt < checkins.length; pt++) {
+            if (checkins[pt] && checkins[pt].skillId === id) practiceTotal++;
+          }
+          var practiceList = [];
+          for (var pc = checkins.length - 1; pc >= 0 && practiceList.length < 5; pc--) {
+            var ck = checkins[pc];
+            if (!ck || ck.skillId !== id) continue;
+            var gid = ck.goalId || "";
+            var goalText = "";
+            var gs = found.goals || [];
+            for (var gg = 0; gg < gs.length; gg++) if (gs[gg].id === gid) goalText = gs[gg].text || "";
+            practiceList.push({
+              id: ck.id,
+              date: ck.date,
+              content: ck.content || "\u5B8C\u6210\u4E00\u6B21\u7EC3\u4E60",
+              note: ck.note || "",
+              duration: ck.duration || 0,
+              goalText
+            });
+          }
+          var motif = found.motif && typeof found.motif === "string" ? found.motif : view.motifOf(found);
+          var decorated = {};
+          for (var k in found) {
+            if (found.hasOwnProperty(k)) decorated[k] = found[k];
+          }
+          decorated.motifSrc = view.motifPath(motif);
+          decorated.annotations = view.annotationsOf(found, 0);
+          this.setData({
+            skill: decorated,
+            relatedEvents: related,
+            trace,
+            traceDone: done,
+            practiceList,
+            practiceTotal,
+            annotations: decorated.annotations
+          });
+        },
+        todayStr: function() {
+          var d = /* @__PURE__ */ new Date();
+          var m = d.getMonth() + 1, dd = d.getDate();
+          return d.getFullYear() + "-" + (m < 10 ? "0" + m : m) + "-" + (dd < 10 ? "0" + dd : dd);
+        },
+        onToggleGoal: function(e) {
+          var goalId = e.currentTarget.dataset.gid;
+          if (this.data.skill.isDone) {
+            wx.showToast({ title: rules.errorText("ALREADY_DONE"), icon: "none" });
+            return;
+          }
+          var res = store.toggleGoal(this.data.id, goalId);
+          this.applyResult(res);
+        },
+        // 点亮是产品最重要的一个视觉时刻（蓝图 5.5），所以不走系统 modal：
+        // 1) 系统 modal 的 content 不渲染换行，摆不下「掌握标准 + 子目标清单 + 练习证据」；
+        // 2) 倾印需要动画落点，modal 里做不了；
+        // 3) 原来「没有子目标也能点亮」只用一句警告带过，等于把无证据的点亮正常化。
+        // 现在的做法：把「凭什么点亮」摊开给用户核对，缺证据时明说缺什么，但不硬拦——
+        // 硬拦会把「我练了很多但没写子目标」的人挡在门外，那是另一种撒谎。
+        onComplete: function() {
+          if (this.data.skill.isLocked) {
+            wx.showToast({ title: rules.errorText("LOCKED"), icon: "none" });
+            return;
+          }
+          var d = store.getState().data;
+          var id = this.data.id;
+          var cks = d.checkins || [];
+          var count = 0, lastDate = "", daySet = {}, days = 0;
+          for (var i = 0; i < cks.length; i++) {
+            var ck = cks[i];
+            if (!ck || ck.skillId !== id) continue;
+            count++;
+            if (typeof ck.date === "string" && ck.date) {
+              if (!daySet[ck.date]) {
+                daySet[ck.date] = 1;
+                days++;
+              }
+              if (ck.date > lastDate) lastDate = ck.date;
+            }
+          }
+          var goals = this.data.skill && this.data.skill.goals || [];
+          var doneGoals = 0;
+          for (var g = 0; g < goals.length; g++) if (goals[g].done) doneGoals++;
+          this.setData({
+            showLight: true,
+            lightPhase: "confirm",
+            lightSealGlyph: view.glyphOf(this.data.skill.name),
+            lightDate: store.todayStr(),
+            lightSummary: {
+              name: this.data.skill.name,
+              goal: this.data.skill.goal || "",
+              goalTotal: goals.length,
+              goalDone: doneGoals,
+              goals,
+              practiceCount: count,
+              practiceDays: days,
+              lastPractice: lastDate,
+              // 证据判断：练过，或子目标勾了一部分。两者都没有就是「零证据点亮」
+              hasEvidence: count > 0 || doneGoals > 0
+            }
+          });
+        },
+        // 倾印：落库后切到 sealed 相，停留约 2.2 秒，用户点任意处进入档案
+        confirmLight: function() {
+          var self = this;
+          if (this._lighting) return;
+          this._lighting = true;
+          var res = store.completeSkill(this.data.id);
+          if (res.error) {
+            this._lighting = false;
+            wx.showToast({ title: rules.errorText(res.error), icon: "none" });
+            return;
+          }
+          this.refresh();
+          this.setData({ lightPhase: "sealed" });
+          this._lightTimer = setTimeout(function() {
+            if (self.data.showLight) self.closeLight();
+          }, 2200);
+        },
+        closeLight: function() {
+          if (this._lightTimer) {
+            clearTimeout(this._lightTimer);
+            this._lightTimer = null;
+          }
+          this._lighting = false;
+          this.setData({ showLight: false, lightPhase: "confirm" });
+        },
+        onReopen: function() {
+          var self = this;
+          wx.showModal({
+            title: "\u91CD\u65B0\u5F00\u542F",
+            content: "\u5C06\u300C" + this.data.skill.name + "\u300D\u6062\u590D\u4E3A\u5B66\u4E60\u4E2D\uFF1F",
+            confirmColor: themeApply.confirmColor(),
+            success: function(r) {
+              if (r.confirm) self.applyResult(store.reopenSkill(self.data.id));
+            }
+          });
+        },
+        onCheckin: function() {
+          this._checking = false;
+          var goals = this.data.skill && this.data.skill.goals ? this.data.skill.goals : [];
+          var options = [{ id: "", text: "\u4E0D\u5173\u8054\u5B50\u76EE\u6807" }];
+          var i;
+          for (i = 0; i < goals.length && !goals[i].done; i++) options.push({ id: goals[i].id, text: goals[i].text });
+          for (i = 0; i < goals.length && goals[i].done; i++) options.push({ id: goals[i].id, text: goals[i].text + "\uFF08\u5DF2\u5B8C\u6210\uFF09" });
+          this.setData({
+            showNoteModal: true,
+            noteValue: "",
+            noteFocus: false,
+            practiceContent: "",
+            practiceDuration: "",
+            practiceGoalId: "",
+            practiceGoalLabel: "\u4E0D\u5173\u8054\u5B50\u76EE\u6807",
+            practiceGoals: options
+          });
+        },
+        onNoteInput: function(e) {
+          this.setData({ noteValue: e.detail.value });
+        },
+        onPracticeContent: function(e) {
+          this.setData({ practiceContent: e.detail.value });
+        },
+        onPracticeDuration: function(e) {
+          this.setData({ practiceDuration: e.detail.value });
+        },
+        onPracticeGoal: function(e) {
+          var idx = parseInt(e.detail.value, 10);
+          var opts = this.data.practiceGoals || [];
+          var picked = opts[idx] || opts[0];
+          this.setData({
+            practiceGoalId: picked.id || "",
+            practiceGoalLabel: picked.id ? picked.text : "\u4E0D\u5173\u8054\u5B50\u76EE\u6807"
+          });
+        },
+        onNoteFocus: function() {
+          this.setData({ noteFocus: true });
+        },
+        onNoteBlur: function() {
+          this.setData({ noteFocus: false });
+        },
+        closeNote: function() {
+          this.setData({ showNoteModal: false });
+        },
+        // 弹层内部空手势的落点。必须是有名字的函数：
+        // catchtap="" 是空字符串，实测拦不住冒泡——点弹层标题或输入框空白处
+        // 会直接冒到遮罩，弹层当场关掉，用户以为"点一下就没了"。
+        noop: function() {
+        },
+        confirmCheckin: function() {
+          if (this._checking) return;
+          var wroteContent = this.data.practiceContent.trim();
+          var wroteNote = this.data.noteValue.trim();
+          if (!wroteContent && !wroteNote) {
+            wx.showToast({ title: "\u5199\u4E00\u53E5\u7EC3\u4E86\u4EC0\u4E48", icon: "none" });
+            return;
+          }
+          this._checking = true;
+          var minutes = parseInt(this.data.practiceDuration, 10);
+          if (isNaN(minutes) || minutes < 0) minutes = 0;
+          var res = store.checkin(this.data.id, {
+            content: wroteContent || wroteNote,
+            note: wroteContent ? wroteNote : "",
+            duration: minutes,
+            goalId: this.data.practiceGoalId
+          });
+          if (res.error) {
+            this._checking = false;
+            wx.showToast({ title: rules.errorText(res.error), icon: "none" });
+            return;
+          }
+          this.setData({ showNoteModal: false });
+          this.applyResult(res, function() {
+            wx.showToast({ title: "\u5DF2\u8BB0\u5F55 \xB7 +5\u7ECF\u9A8C", icon: "none" });
+          });
+        },
+        // 点亮依据用自定义面板展示：system modal 的 content 不渲染换行，长文本会挤成一段。
+        // 重开过的技能查的是最后一枚历史印章——否则"曾落印"点进去是一片空白。
+        onViewEvidence: function() {
+          var res = store.getBadgeEvidence(this.data.id);
+          if (res.error) {
+            wx.showToast({ title: rules.errorText("NO_EVIDENCE"), icon: "none" });
+            return;
+          }
+          var ev = res.data;
+          var pre = [];
+          var list = ev.prerequisites || [];
+          for (var j = 0; j < list.length; j++) pre.push((list[j].name || list[j].id) + "\uFF08" + list[j].status + "\uFF09");
+          var total = res.total || 0;
+          var headline = total > 1 ? "\u7B2C " + res.index + " \u6B21\u843D\u5370 \xB7 \u5171 " + total + " \u6B21" : "";
+          this.setData({ showEvidence: true, evidence: {
+            litAt: ev.litAt,
+            whyLearn: ev.whyLearn || "",
+            goals: ev.goals || [],
+            prereqText: pre.join("\u3001"),
+            headline,
+            isHistory: !this.data.skill.isDone
+          } });
+        },
+        closeEvidence: function() {
+          this.setData({ showEvidence: false });
+        },
+        onEdit: function() {
+          wx.navigateTo({ url: "/pages/skill-form/skill-form?id=" + this.data.id });
+        },
+        // 完整练习历史进全屏页，带当前技能 id 预筛——
+        // 从详情页点进去只看这一项，从「我的」进去看全部。
+        goPractice: function() {
+          wx.navigateTo({ url: "/pages/practice/practice?id=" + this.data.id });
+        },
+        onDelete: function() {
+          var self = this;
+          if (this._deleting) return;
+          this._deleting = true;
+          wx.showModal({
+            title: "\u5220\u9664\u6280\u80FD",
+            content: "\u786E\u8BA4\u5220\u9664\u300C" + this.data.skill.name + "\u300D\uFF1F\u6B64\u64CD\u4F5C\u4E0D\u53EF\u6062\u590D\u3002",
+            confirmColor: themeApply.confirmColor(),
+            success: function(r) {
+              if (!r.confirm) {
+                self._deleting = false;
+                return;
+              }
+              var res = store.removeSkill(self.data.id);
+              if (res.error) {
+                self._deleting = false;
+                wx.showToast({ title: rules.errorText(res.error), icon: "none" });
+                return;
+              }
+              wx.showToast({ title: "\u5DF2\u5220\u9664", icon: "none" });
+              nav.backLater("pages/index/index");
+            },
+            // 弹框被系统收走（返回键/切后台）时也要放开，否则删除按钮永久失效
+            fail: function() {
+              self._deleting = false;
+            }
+          });
+        },
+        applyResult: function(res, cb) {
+          if (res.error) {
+            wx.showToast({ title: rules.errorText(res.error), icon: "none" });
+            return;
+          }
+          this.refresh();
+          if (cb) cb();
+        }
+      });
+    }
+  });
+
+  // .gen/entry.js
+  var runtime = require_runtime();
+  var reg = require_registry();
+  var meta = [{ "id": "index", "route": "pages/index/index", "title": "\u56FE\u8C31", "tab": true }, { "id": "plan", "route": "pages/plan/plan", "title": "\u8BA1\u5212", "tab": true }, { "id": "badges", "route": "pages/badges/badges", "title": "\u5FBD\u7AE0", "tab": true }, { "id": "timeline", "route": "pages/timeline/timeline", "title": "\u65F6\u95F4\u7EBF", "tab": true }, { "id": "profile", "route": "pages/profile/profile", "title": "\u6211\u7684", "tab": true }, { "id": "catalog", "route": "pages/catalog/catalog", "title": "\u6280\u80FD\u76EE\u5F55", "tab": false }, { "id": "practice", "route": "pages/practice/practice", "title": "\u7EC3\u4E60\u8BB0\u5F55", "tab": false }, { "id": "skill-form", "route": "pages/skill-form/skill-form", "title": "\u7F16\u8F91\u6280\u80FD", "tab": false }, { "id": "skill-detail", "route": "pages/skill-detail/skill-detail", "title": "\u6280\u80FD\u8BE6\u60C5", "tab": false }];
+  var asts = {};
+  asts["index"] = require_ast();
+  reg.begin("index");
+  require_index();
+  asts["plan"] = require_plan();
+  reg.begin("plan");
+  require_plan2();
+  asts["badges"] = require_badges();
+  reg.begin("badges");
+  require_badges2();
+  asts["timeline"] = require_timeline();
+  reg.begin("timeline");
+  require_timeline2();
+  asts["profile"] = require_profile();
+  reg.begin("profile");
+  require_profile2();
+  asts["catalog"] = require_catalog();
+  reg.begin("catalog");
+  require_catalog2();
+  asts["practice"] = require_practice();
+  reg.begin("practice");
+  require_practice2();
+  asts["skill-form"] = require_skill_form();
+  reg.begin("skill-form");
+  require_skill_form2();
+  asts["skill-detail"] = require_skill_detail();
+  reg.begin("skill-detail");
+  require_skill_detail2();
+  runtime.boot(meta, asts);
+})();
