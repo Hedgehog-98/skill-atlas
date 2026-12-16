@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>技能图谱 PC 设计稿 · 徽章印谱 / 我的</title>
+<style>
+:root{
+  --ground:#F2E8D8; --paper:#FCF8EE; --inset:#F7F2E7;
+  --ink:#26241F; --ink2:#3D3A33; --ink3:#5F594D; --ink4:#6B6558;
+  --line:#DCD5C4; --line2:#EAE5D9;
+  --accent:#9E3D2F; --accent-deep:#7A2C22; --accent-tint:#F0DFD9; --accent-line:#C9A99E;
+  --sidebar:#F5EDDF;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{background:#ddd;}
+body{font-family:"PingFang SC","Noto Sans SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;}
+.screen{width:1440px;height:896px;background:var(--ground);position:relative;overflow:hidden;display:flex;margin:0 auto 40px;}
+.side{width:217px;flex:0 0 217px;background:var(--sidebar);position:relative;border-right:1px solid #E4DACA;}
+.side-mountain{position:absolute;left:0;right:0;bottom:96px;height:230px;opacity:.9;}
+.side-user{position:absolute;left:0;right:0;bottom:0;height:84px;display:flex;align-items:center;gap:12px;padding:0 30px;border-top:1px solid #E6DBC9;}
+.side-user img{width:34px;height:34px;}
+.side-user span{font-size:13px;color:var(--ink2);letter-spacing:.5px;}
+.brand{display:flex;align-items:center;gap:10px;padding:22px 0 6px 30px;}
+.brand img{width:26px;height:24px;}
+.brand b{font-size:17px;font-weight:800;letter-spacing:1px;color:var(--ink);}
+.nav{margin-top:22px;}
+.nav-item{height:50px;display:flex;align-items:center;gap:14px;padding:0 30px;font-size:15px;color:var(--ink2);position:relative;}
+.nav-item svg{width:18px;height:18px;stroke:var(--ink2);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;}
+.nav-item.on{background:#F2E6D3;color:var(--accent);}
+.nav-item.on svg{stroke:var(--accent);}
+.nav-item.on:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent);}
+.main{flex:1;display:flex;flex-direction:column;min-width:0;}
+.topbar{height:74px;flex:0 0 74px;display:flex;align-items:center;padding:0 34px 0 40px;border-bottom:1px solid #DDD2BE;background:#F6EDDF;}
+.crumb{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--ink3);}
+.crumb .arrow{color:#A69E8E;font-size:13px;}
+.crumb b{color:var(--ink);font-weight:700;}
+.top-right{margin-left:auto;display:flex;align-items:center;gap:18px;}
+.search{width:222px;height:36px;border:1px solid #CFC4AE;border-radius:7px;background:#FBF6EB;display:flex;align-items:center;gap:8px;padding:0 12px;color:#9A917F;font-size:13px;}
+.search svg{width:14px;height:14px;stroke:#9A917F;fill:none;stroke-width:1.6;}
+.icon-bell{width:18px;height:18px;stroke:#4A463D;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;}
+.top-ava{width:32px;height:32px;border-radius:50%;border:1px solid var(--accent-line);background:var(--accent-tint);display:flex;align-items:center;justify-content:center;color:var(--accent-deep);font-size:14px;font-weight:800;}
+.content{flex:1;padding:18px 34px 20px 26px;display:flex;gap:20px;min-height:0;}
+.col-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:14px;}
+.col-side{width:300px;flex:0 0 300px;display:flex;flex-direction:column;gap:16px;}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:11px;padding:17px 20px;}
+.card-kicker{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;letter-spacing:4px;color:var(--ink2);}
+.card-kicker:before{content:"";width:3px;height:13px;background:var(--accent);border-radius:1px;}
+.card-tag{margin-left:auto;font-size:12px;color:var(--ink4);letter-spacing:.5px;font-weight:400;}
+.sep{height:1px;background:var(--line2);margin:12px 0;}
+
+/* cd 04 徽章印谱 */
+.seal-stat{display:flex;align-items:flex-start;margin-top:12px;}
+.seal-big{display:flex;align-items:flex-start;}
+.seal-big i{font-style:normal;font-family:Georgia,"Times New Roman",serif;font-size:64px;line-height:.88;font-weight:700;color:var(--accent);letter-spacing:-2px;}
+.seal-big em{font-style:normal;font-family:Georgia,serif;font-size:26px;font-weight:700;color:var(--accent);margin:4px 0 0 3px;}
+.seal-cap{font-size:13px;color:var(--ink3);margin-top:8px;letter-spacing:1px;}
+.vline{width:1px;align-self:stretch;background:var(--line);margin:2px 40px 0 44px;}
+.pair{display:flex;flex-direction:column;gap:12px;justify-content:center;padding-top:4px;}
+.pair .l{font-size:13px;color:var(--ink4);letter-spacing:1px;}
+.pair .v{font-size:19px;font-weight:700;color:var(--ink);margin-top:2px;letter-spacing:.5px;}
+.pair .v small{font-size:13px;font-weight:400;color:var(--ink3);margin-left:4px;}
+
+.tabs{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--paper);}
+.tabs span{width:112px;height:38px;display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--ink3);}
+.tabs span.on{background:var(--accent);color:#fff;font-weight:700;}
+.section-note{font-size:12px;color:var(--ink4);letter-spacing:.5px;margin:2px 0 14px;}
+
+.grid7{display:grid;grid-template-columns:repeat(7,1fr);gap:9px 8px;}
+.seal-item{display:flex;flex-direction:column;align-items:center;text-align:center;}
+.seal-mark{width:62px;height:62px;border-radius:8px;border:1px dashed #CFC5B2;background:#F9F4E9;display:flex;align-items:center;justify-content:center;position:relative;}
+.seal-mark.on{background:var(--accent);border:1px solid var(--accent-deep);box-shadow:inset 0 0 0 3px var(--accent),inset 0 0 0 5px rgba(252,248,238,.85),inset 0 0 0 7px rgba(0,0,0,.10);}
+.seal-glyph{font-size:25px;font-weight:800;color:#FCF8EE;letter-spacing:1px;text-shadow:0 1px 0 rgba(0,0,0,.18);}
+.seal-name{font-size:12px;color:var(--ink);margin-top:8px;line-height:1.3;max-width:88px;}
+.seal-item.locked .seal-name{color:var(--ink3);}
+.seal-meta{font-size:10px;color:var(--ink4);margin-top:3px;letter-spacing:.2px;}
+.seal-item .seal-meta.earned{color:var(--accent-deep);}
+
+.ach-row{display:grid;grid-template-columns:repeat(8,1fr);gap:8px 6px;}
+
+/* 我的页 */
+.profile-card .sign{display:flex;align-items:center;gap:16px;margin-top:4px;}
+.avatar{width:56px;height:56px;border-radius:9px;background:var(--accent);display:flex;align-items:center;justify-content:center;color:#FCF8EE;font-size:27px;font-weight:800;box-shadow:inset 0 0 0 3px var(--accent),inset 0 0 0 5px rgba(252,248,238,.8);}
+.sign-info b{display:block;font-size:21px;font-weight:800;letter-spacing:1px;}
+.sign-info i{display:block;font-style:normal;font-size:12.5px;color:var(--ink4);margin-top:5px;letter-spacing:.8px;}
+.btn-ghost{margin-left:auto;width:38px;height:30px;border:1px solid var(--accent-line);border-radius:6px;color:var(--accent-deep);font-size:13px;display:flex;align-items:center;justify-content:center;background:#FDFAF3;}
+.kv{display:flex;justify-content:space-between;align-items:center;padding:9px 0;font-size:13.5px;color:var(--ink3);border-bottom:1px solid var(--line2);}
+.kv:last-child{border-bottom:none;}
+.kv b{color:var(--ink);font-weight:700;font-size:13.5px;letter-spacing:.3px;}
+.kv .lv{color:var(--moss, #5E7357);}
+.expbar{height:6px;border-radius:99px;background:#EFEADC;overflow:hidden;margin-top:12px;}
+.expbar i{display:block;height:100%;width:88%;background:var(--accent);border-radius:99px;}
+.expcap{display:flex;justify-content:space-between;font-size:11px;color:var(--ink4);margin-top:7px;}
+.headline{display:flex;align-items:baseline;gap:10px;margin-top:12px;}
+.headline b{font-size:44px;font-weight:800;color:var(--ink);line-height:1;}
+.headline span{font-size:14px;color:var(--ink3);}
+.headline em{font-style:normal;font-size:44px;font-weight:800;color:var(--accent);line-height:1;}
+.headline .of{font-size:15px;color:var(--ink4);margin-left:2px;}
+.head-sub{font-size:12.5px;color:var(--ink4);margin-top:10px;letter-spacing:.5px;}
+
+.dist{margin-top:6px;}
+.dist-row{display:flex;align-items:center;gap:12px;height:29px;}
+.dist-name{width:74px;font-size:12.5px;color:var(--ink2);letter-spacing:.5px;flex:0 0 74px;}
+.dist-name.empty{color:#A69E8E;}
+.dist-bar{flex:1;height:7px;border-radius:99px;background:#EFEADC;overflow:hidden;}
+.dist-bar i{display:block;height:100%;border-radius:99px;}
+.dist-num{width:40px;text-align:right;font-size:11.5px;color:var(--ink4);font-variant-numeric:tabular-nums;}
+.dist-note{font-size:11px;color:var(--ink4);margin-top:10px;letter-spacing:.4px;}
+
+.link-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;font-size:13.5px;color:var(--ink2);border-bottom:1px solid var(--line2);}
+.link-row:last-child{border-bottom:none;}
+.link-row .ar{color:#A69E8E;font-size:14px;}
+.side-card{padding:18px 20px;}
+.danger{color:var(--accent);}
+</style>
+</head>
+<body>
+
+<!-- ===================== pc-04 徽章印谱 ===================== -->
+<div class="screen" id="pc04">
+  <aside class="side">
+    <div class="brand"><img src="../_brand-seal.png" alt=""><b>技能图谱</b></div>
+    <div class="nav">
+      <div class="nav-item"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.4"/><circle cx="18" cy="6" r="2.4"/><circle cx="12" cy="18" r="2.4"/><path d="M8 7.2 10.6 15.6M16 7.2 13.4 15.6M8.4 6h7.2"/></svg>图谱</div>
+      <div class="nav-item"><svg viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14" rx="2"/><path d="M4 10h16M8 3.5v4M16 3.5v4"/></svg>计划</div>
+      <div class="nav-item on"><svg viewBox="0 0 24 24"><circle cx="12" cy="9.5" r="5"/><circle cx="12" cy="9.5" r="1.6"/><path d="M8.6 14.2 7.4 20l4.6-2.3 4.6 2.3-1.2-5.8"/></svg>徽章</div>
+      <div class="nav-item"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3.2 2"/></svg>时间线</div>
+      <div class="nav-item"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.4" r="3.6"/><path d="M5.2 19.2c1.2-3.2 3.8-4.6 6.8-4.6s5.6 1.4 6.8 4.6"/></svg>我的</div>
+    </div>
+    <img class="side-mountain" src="../_sidebar-mountain.png" alt="">
+    <div class="side-user"><img src="../_avatar.png" alt=""><span>学习者</span></div>
+  </aside>
+  <div class="main">
+    <div class="topbar">
+      <div class="crumb"><span class="arrow">›</span> 徽章 <b>· 印谱</b></div>
+      <div class="top-right">
+        <div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.2"/><path d="M15.6 15.6 20 20"/></svg>搜索技能...</div>
+        <svg class="icon-bell" viewBox="0 0 24 24"><path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.6 2H4.9l1.6-2Z"/><path d="M10.2 20.6a2 2 0 0 0 3.6 0"/></svg>
+        <div class="top-ava">学</div>
+      </div>
+    </div>
+    <div class="content">
+      <div class="col-main">
+        <div class="card">
+          <div class="card-kicker">印谱<span class="card-tag">2 / 13 枚</span></div>
+          <div class="seal-stat">
+            <div>
+              <div class="seal-big"><i>15</i><em>%</em></div>
+              <div class="seal-cap">技能已点亮</div>
+            </div>
+            <div class="vline"></div>
+            <div class="pair">
+              <div><div class="l">成就</div><div class="v">1 <small>/ 8</small></div></div>
+              <div><div class="l">累计打卡天数</div><div class="v">11 <small>天</small></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tabs"><span class="on">技能印</span><span>成就印</span></div>
+        <div>
+          <div class="section-note">2 枚已落印，11 枚还空着</div>
+          <div class="grid7">
+            <div class="seal-item"><div class="seal-mark on"><span class="seal-glyph">H</span></div><div class="seal-name">HTML 语义化</div><div class="seal-meta earned">11-26 落印</div></div>
+            <div class="seal-item"><div class="seal-mark on"><span class="seal-glyph">G</span></div><div class="seal-name">Git 协作</div><div class="seal-meta earned">12-04 落印</div></div>
+            <div class="seal-item locked"><div class="seal-mark"></div><div class="seal-name">CSS 布局</div><div class="seal-meta">前端开发</div></div>
+            <div class="seal-item locked"><div class="seal-mark"></div><div class="seal-name">JavaScript 核心</div><div class="seal-meta">前端开发</div></div>
+            <div class="seal-item locked"><div class="seal-mark"></div><div class="seal-name">Vue 3 组合式 API</div><div class="seal-meta">前端开发</div></div>
+            <div class="seal-item locked"><div class="seal-mark"></div><div class="seal-name">技术英语阅读</div><div class="seal-meta">语言</div></div>
+            <div class="seal-item locked"><div class="seal-mark"></div><div class="seal-name">老火例汤</div><div class="seal-meta">生活</div></div>
+            <div class="seal-item locked"><div class="seal-mark"></div><div class="seal-name">家常烹饪</div><div class="seal-meta">生活</div></div>
+            <div class="seal-item locked"><div class="seal-mark"></div><div class="seal-name">规律跑步</div><div class="seal-meta">运动</div></div>
+            <div class="seal-item locked"><div class="seal-mark"></div><div class="seal-name">正手高远球</div><div class="seal-meta">运动</div></div>
+            <div class="seal-item locked"><div class="seal-mark"></div><div class="seal-name">搓球</div><div class="seal-meta">运动</div></div>
+            <div class="seal-item locked"><div class="seal-mark"></div><div class="seal-name">发球上旋</div><div class="seal-meta">运动</div></div>
+            <div class="seal-item locked"><div class="seal-mark"></div><div class="seal-name">素描基础</div><div class="seal-meta">艺术</div></div>
+          </div>
+        </div>
+
+        <div class="sep"></div>
+        <div>
+          <div class="card-kicker" style="margin-bottom:14px;">成就印<span class="card-tag">已落 1 枚，共 8 枚</span></div>
+          <div class="ach-row">
+            <div class="seal-item"><div class="seal-mark on"><span class="seal-glyph">初</span></div><div class="seal-name">初次点亮</div><div class="seal-meta earned">12-16 获得</div><div class="seal-meta">青铜 · 起步类</div></div>
+            <div class="seal-item locked"><div class="seal-mark"></div><div class="seal-name">小有成就</div><div class="seal-meta">白银 · 点亮类</div></div>
+            <div class="seal-item locked"><div class="seal-mark"></div><div class="seal-name">技能达人</div><div class="seal-meta">黄金 · 点亮类</div></div>
+            <div class="seal-item locked"><div class="seal-mark"></div><div class="seal-name">全面开花</div><div class="seal-meta">黄金 · 点亮类</div></div>
+            <div class="seal-item locked"><div class="seal-mark"></div><div class="seal-name">七日不辍</div><div class="seal-meta">白银 · 坚持类</div></div>
+            <div class="seal-item locked"><div class="seal-mark"></div><div class="seal-name">持之以恒</div><div class="seal-meta">黄金 · 坚持类</div></div>
+            <div class="seal-item locked"><div class="seal-mark"></div><div class="seal-name">目标大师</div><div class="seal-meta">钻石 · 精进类</div></div>
+            <div class="seal-item locked"><div class="seal-mark"></div><div class="seal-name">谋定后动</div><div class="seal-meta">青铜 · 精进类</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="col-side">
+        <div class="card side-card">
+          <div class="card-kicker">落印规则</div>
+          <div style="font-size:12.5px;color:var(--ink3);line-height:1.9;margin-top:12px;">
+            印面一个字：中文取首字、拉丁取首字母，撞字退两字。<br>
+            未点亮只留虚线空印，不放灰掉的图标。<br>
+            成就印的「稀有度」与「印类别」分开标注，不合并成一个标签。
+          </div>
+        </div>
+        <div class="card side-card">
+          <div class="card-kicker">下一步</div>
+          <div style="margin-top:14px;">
+            <div class="link-row"><span>点亮下一项技能</span><span class="ar">›</span></div>
+            <div class="link-row"><span>完整练习记录</span><span class="ar">›</span></div>
+            <div class="link-row"><span>成长流水</span><span class="ar">›</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== pc-05 我的 ===================== -->
+<div class="screen" id="pc05">
+  <aside class="side">
+    <div class="brand"><img src="../_brand-seal.png" alt=""><b>技能图谱</b></div>
+    <div class="nav">
+      <div class="nav-item"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.4"/><circle cx="18" cy="6" r="2.4"/><circle cx="12" cy="18" r="2.4"/><path d="M8 7.2 10.6 15.6M16 7.2 13.4 15.6M8.4 6h7.2"/></svg>图谱</div>
+      <div class="nav-item"><svg viewBox="0 0 24 24"><rect x="4" y="5.5" width="16" height="14" rx="2"/><path d="M4 10h16M8 3.5v4M16 3.5v4"/></svg>计划</div>
+      <div class="nav-item"><svg viewBox="0 0 24 24"><circle cx="12" cy="9.5" r="5"/><circle cx="12" cy="9.5" r="1.6"/><path d="M8.6 14.2 7.4 20l4.6-2.3 4.6 2.3-1.2-5.8"/></svg>徽章</div>
+      <div class="nav-item"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3.2 2"/></svg>时间线</div>
+      <div class="nav-item on"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.4" r="3.6"/><path d="M5.2 19.2c1.2-3.2 3.8-4.6 6.8-4.6s5.6 1.4 6.8 4.6"/></svg>我的</div>
+    </div>
+    <img class="side-mountain" src="../_sidebar-mountain.png" alt="">
+    <div class="side-user"><img src="../_avatar.png" alt=""><span>学习者</span></div>
+  </aside>
+  <div class="main">
+    <div class="topbar">
+      <div class="crumb"><span class="arrow">›</span> 我的</div>
+      <div class="top-right">
+        <div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.2"/><path d="M15.6 15.6 20 20"/></svg>搜索技能...</div>
+        <svg class="icon-bell" viewBox="0 0 24 24"><path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.6 2H4.9l1.6-2Z"/><path d="M10.2 20.6a2 2 0 0 0 3.6 0"/></svg>
+        <div class="top-ava">学</div>
+      </div>
+    </div>
+    <div class="content">
+      <div class="col-main">
+        <div class="card profile-card">
+          <div class="card-kicker">版权页<span class="card-tag">v1.0</span></div>
+          <div class="sign">
+            <div class="avatar">学</div>
+            <div class="sign-info"><b>学习者</b><i>持续精进，每天进步一点点</i></div>
+            <div class="btn-ghost">改</div>
+          </div>
+          <div class="sep" style="margin:16px 0 6px;"></div>
+          <div class="kv"><span>等级</span><b class="lv">见习者 · 二级</b></div>
+          <div class="kv"><span>累计经验</span><b>275</b></div>
+          <div class="kv"><span>下一级差</span><b>25</b></div>
+          <div class="expbar"><i></i></div>
+          <div class="expcap"><span>见习者 → 实践者</span><span>88%</span></div>
+        </div>
+
+        <div class="card">
+          <div class="card-kicker">主指标</div>
+          <div class="headline"><em>2</em><span class="of">/ 13</span><span>项已点亮</span></div>
+          <div class="head-sub">累计练习 11 天 · 完成子目标 11 / 31</div>
+        </div>
+
+        <div class="card">
+          <div class="card-kicker">分组分布<span class="card-tag">8 组 · 点亮 / 总数</span></div>
+          <div class="dist">
+            <div class="dist-row"><span class="dist-name">编程开发</span><span class="dist-bar"><i style="width:25%;background:#52697A"></i></span><span class="dist-num">1/4</span></div>
+            <div class="dist-row"><span class="dist-name empty">设计</span><span class="dist-bar"><i style="width:0%;background:#9C6249"></i></span><span class="dist-num">—</span></div>
+            <div class="dist-row"><span class="dist-name">语言</span><span class="dist-bar"><i style="width:0%;background:#5E7357"></i></span><span class="dist-num">0/1</span></div>
+            <div class="dist-row"><span class="dist-name">软技能</span><span class="dist-bar"><i style="width:100%;background:#8A743D"></i></span><span class="dist-num">1/1</span></div>
+            <div class="dist-row"><span class="dist-name">生活</span><span class="dist-bar"><i style="width:0%;background:#A0522D"></i></span><span class="dist-num">0/2</span></div>
+            <div class="dist-row"><span class="dist-name">运动</span><span class="dist-bar"><i style="width:0%;background:#3F6E6B"></i></span><span class="dist-num">0/4</span></div>
+            <div class="dist-row"><span class="dist-name">艺术</span><span class="dist-bar"><i style="width:0%;background:#8A5A6B"></i></span><span class="dist-num">0/1</span></div>
+            <div class="dist-row"><span class="dist-name empty">其他</span><span class="dist-bar"><i style="width:0%;background:#7B7669"></i></span><span class="dist-num">—</span></div>
+          </div>
+          <div class="dist-note">6 个分组有技能，13 次练习分布在 8 类里</div>
+        </div>
+      </div>
+
+      <div class="col-side">
+        <div class="card side-card">
+          <div class="card-kicker">其他</div>
+          <div style="margin-top:6px;">
+            <div class="kv"><span>技能总数</span><b>13</b></div>
+            <div class="kv"><span>完成子目标</span><b>11 / 31</b></div>
+            <div class="kv"><span>活跃周数</span><b>3 周</b></div>
+            <div class="kv"><span>点亮领域</span><b>2</b></div>
+            <div class="kv"><span>学习计划</span><b>2</b></div>
+          </div>
+        </div>
+        <div class="card side-card">
+          <div class="card-kicker">去别处看</div>
+          <div style="margin-top:8px;">
+            <div class="link-row"><span>徽章印谱</span><span class="ar">›</span></div>
+            <div class="link-row"><span>练习记录</span><span class="ar">›</span></div>
+            <div class="link-row"><span>成长流水</span><span class="ar">›</span></div>
+          </div>
+        </div>
+        <div class="card side-card">
+          <div class="card-kicker">数据</div>
+          <div style="margin-top:8px;">
+            <div class="link-row"><span>导出备份</span><span class="ar">›</span></div>
+            <div class="link-row"><span>导入备份</span><span class="ar">›</span></div>
+            <div class="link-row"><span>恢复示例</span><span class="ar">›</span></div>
+            <div class="link-row"><span class="danger">清空全部</span><span class="ar">›</span></div>
+          </div>
+          <div style="font-size:11px;color:var(--ink4);line-height:1.8;margin-top:10px;">只存本机，不接后端；换设备前请导出备份。</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// 渲染辅助：用 hash 选择要截图的画板，避免把两屏拼在一张里
+(function(){
+  var h = location.hash || '';
+  var a = document.getElementById('pc04'), b = document.getElementById('pc05');
+  if (!a || !b) return;
+  if (h === '#pc05') { a.style.display = 'none'; }
+  if (h === '#pc04') { b.style.display = 'none'; }
+  document.body.style.background = '#F2E8D8';
+})();
+</script>
+</body>
+</html>
