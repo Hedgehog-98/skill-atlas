@@ -804,6 +804,34 @@ function delayPlan(planId, days) {
   return r.error ? r : { data: decorateState(state), error: null };
 }
 
+// 编辑计划：蓝图 4.2 要求「支持修改、延期和取消」，原来只有新增/顺延/删除，
+// 写错日期或改主意只能删了重建（流水会多出一条"制定计划"，历史也不好看了）。
+// 规则与 addPlan 同一套：标题必填且限长、关联技能必须存在或为空（通用）、
+// 日期必须是 YYYY-MM-DD；编辑不产生新的"制定计划"流水，也不动 done 状态。
+function updatePlan(planId, payload) {
+  var state = ensureState();
+  var p = findById(state.plans, planId);
+  if (!p) return { data: null, error: 'NOT_FOUND_OR_FORBIDDEN' };
+  if (!payload || typeof payload !== 'object') return { data: null, error: 'INVALID_PAYLOAD' };
+  if (payload.title !== undefined) {
+    var title = rules.sanitizeText(payload.title, 40);
+    if (!title) return { data: null, error: 'INVALID_PAYLOAD' };
+    p.title = title;
+  }
+  if (payload.skillId !== undefined) {
+    var skillId = payload.skillId || '';
+    if (skillId && !findById(state.skills, skillId)) return { data: null, error: 'INVALID_PREREQ' };
+    p.skillId = skillId;
+  }
+  if (payload.date !== undefined) {
+    var date = rules.sanitizeText(payload.date, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return { data: null, error: 'INVALID_PAYLOAD' };
+    p.date = date;
+  }
+  var r = writeState(state);
+  return r.error ? r : { data: decorateState(state), error: null };
+}
+
 function removePlan(planId) {  var state = ensureState();
   var idx = -1;
   for (var i = 0; i < state.plans.length; i++) if (state.plans[i].id === planId) idx = i;
@@ -942,6 +970,7 @@ module.exports = {
   addPlan: addPlan,
   togglePlan: togglePlan,
   delayPlan: delayPlan,
+  updatePlan: updatePlan,
   removePlan: removePlan,
   exportData: exportData,
   recordExport: recordExport,

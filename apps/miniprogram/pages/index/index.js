@@ -256,7 +256,7 @@ Page({
       title: '载入示例',
       content: '会用 13 个示例技能（羽毛球、煲汤、跑步等）替换当前内容。',
       confirmText: '载入',
-      confirmColor: '#9E3D2F',
+      confirmColor: themeApply.confirmColor(),
       success: function (r) {
         if (!r.confirm) return;
         var res = store.resetToSeed();

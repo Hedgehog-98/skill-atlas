@@ -180,7 +180,7 @@ Page({
     var self = this;
     if (!this.data.importText.trim()) { wx.showToast({ title: '请粘贴备份内容', icon: 'none' }); return; }
     wx.showModal({
-      title: '导入数据', content: '导入将覆盖当前所有数据，确认继续？', confirmColor: '#9E3D2F',
+      title: '导入数据', content: '导入将覆盖当前所有数据，确认继续？', confirmColor: themeApply.confirmColor(),
       success: function (r) {
         if (!r.confirm) return;
         var res = store.importData(self.data.importText);
@@ -195,7 +195,7 @@ Page({
   onReset: function () {
     var self = this;
     wx.showModal({
-      title: '恢复示例数据', content: '将清空当前数据并恢复为内置示例，确认继续？', confirmColor: '#8A743D',
+      title: '恢复示例数据', content: '将清空当前数据并恢复为内置示例，确认继续？', confirmColor: themeApply.confirmColor(),
       success: function (r) { if (r.confirm) { store.resetToSeed(); self.refresh(); wx.showToast({ title: '已恢复示例', icon: 'none' }); } }
     });
   },
@@ -203,7 +203,7 @@ Page({
   onClear: function () {
     var self = this;
     wx.showModal({
-      title: '清空所有数据', content: '此操作不可恢复，确认清空全部技能与记录？', confirmColor: '#9E3D2F',
+      title: '清空所有数据', content: '此操作不可恢复，确认清空全部技能与记录？', confirmColor: themeApply.confirmColor(),
       success: function (r) { if (r.confirm) { store.clearAll(); self.refresh(); wx.showToast({ title: '已清空', icon: 'none' }); } }
     });
   },

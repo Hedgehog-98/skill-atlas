@@ -32,7 +32,7 @@ skill-atlas/
 ```bash
 cd apps/miniprogram
 npm install
-npm run verify        # 静态检查 1400 项 + 19 套单测 870 项断言
+npm run verify        # 静态检查 1429 项 + 19 套单测 910 项断言
 ```
 
 用微信开发者工具打开 `apps/miniprogram` 即可预览（AppID 见 `project.config.json`，当前为他人归属的测试 AppID，真机预览前需换成本人 AppID）。

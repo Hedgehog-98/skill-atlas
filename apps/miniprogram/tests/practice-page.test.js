@@ -196,6 +196,25 @@ p.confirmAdd();
 var last3 = store.getState().data.checkins[store.getState().data.checkins.length - 1];
 ok('只有心得也能记一笔', last3.content === '只写了心得');
 
+// 提交防重入：成功后标志位留在 true 防退场连点；重新打开弹层归位
+ok('提交成功后标志位未放开（防退场连点）', p._adding === true);
+var countBeforeDouble = store.getState().data.checkins.length;
+p.confirmAdd();
+ok('连点不会重复落库', store.getState().data.checkins.length === countBeforeDouble);
+p.openAdd();
+ok('重新打开弹层后标志位归位', p._adding === false);
+
+// 内容与心得都空：拦下不落库
+p.onFormSkillChange({ detail: { value: String(p.data.formSkillIds.indexOf('sk_badminton')) } });
+p.data.formContent = '';
+p.data.formNote = '';
+var countBeforeEmpty = store.getState().data.checkins.length;
+var toastBeforeEmpty = toasts.length;
+p.confirmAdd();
+ok('空内容不落库', store.getState().data.checkins.length === countBeforeEmpty);
+ok('空内容有提示', toasts.length === toastBeforeEmpty + 1 && toasts[toasts.length - 1].title === '写一句练了什么');
+ok('空内容时弹层仍开着', p.data.showAdd === true);
+
 // ---- 6. 跳详情 ------------------------------------------------------------
 navs = [];
 p.goDetail({ currentTarget: { dataset: { id: 'sk_badminton' } } });

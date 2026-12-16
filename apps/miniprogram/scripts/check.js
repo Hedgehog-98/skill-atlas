@@ -287,9 +287,12 @@ pages.forEach(function (page) {
 
 // ── 14. 提交/删除这类破坏性操作要有防重入 ───────────────────────
 // Toast 后 600ms 才返回，这期间按钮仍然可点：连点两次会建出两条。
-[
+[ 
   { js: 'pages/skill-form/skill-form.js', fn: 'onSave', label: '保存' },
-  { js: 'pages/skill-detail/skill-detail.js', fn: 'onDelete', label: '删除' }
+  { js: 'pages/skill-detail/skill-detail.js', fn: 'onDelete', label: '删除' },
+  { js: 'pages/skill-detail/skill-detail.js', fn: 'confirmCheckin', label: '打卡' },
+  { js: 'pages/practice/practice.js', fn: 'confirmAdd', label: '新增练习' },
+  { js: 'pages/plan/plan.js', fn: 'confirmAdd', label: '新增/修改计划' }
 ].forEach(function (t) {
   var src = stripComments(read(t.js));
   var at = src.indexOf(t.fn + ': function');
@@ -369,6 +372,25 @@ var MUST_IGNORE = ['.workbuddy', 'tests', 'scripts', 'node_modules',
 MUST_IGNORE.forEach(function (v) {
   if (ignored.indexOf(v) >= 0) ok();
   else fail('packOptions.ignore 缺少规则（该类文件会被打进代码包）', 'project.config.json', v);
+});
+
+// ── 18. 系统弹框的 confirmColor 不许写死主题色 ───────────────────
+// wx.showModal 不吃 CSS 变量，只能传十六进制；页面里写死 #9E3D2F 的话，
+// 切到靛青主题后确认按钮仍是朱砂——和页面其他强调色不一致。
+// 统一用 themeApply.confirmColor()，它从当前主题取 accent。
+var THEME_HEX = { '#9E3D2F': 1, '#2F5A7A': 1 };
+pages.forEach(function (page) {
+  var js = filesOf(page, 'js');
+  if (!js) return;
+  var src = stripComments(read(js));
+  var re = /confirmColor\s*:\s*'([^']*)'/g, m;
+  var found = false;
+  while ((m = re.exec(src))) {
+    found = true;
+    if (THEME_HEX[m[1].toUpperCase()]) fail('confirmColor 写死了主题色（切主题后不会变）', js, m[1]);
+    else ok();
+  }
+  if (!found) ok();
 });
 
 // ── 输出 ───────────────────────────────────────────────────────

@@ -35,6 +35,8 @@
         <text class="line-title">{{item.title}}</text>
         <view class="line-meta-row"><view class="line-dot" style="background:{{item.skillColor}}"></view><text class="line-meta">{{item.skillName}} · {{item.dateLabel}}</text></view>
       </view>
+      <!-- 改：写错日期或改主意时改内容，不用删了重建 -->
+      <text class="line-del" data-id="{{item.id}}" catchtap="onEditPlan" hover-class="pressed" hover-stay-time="80">改</text>
       <!-- 顺延一天：今天做不完不必删掉重写 -->
       <text class="line-del" data-id="{{item.id}}" catchtap="onDelayPlan" hover-class="pressed" hover-stay-time="80">顺延</text>
       <text class="line-del" data-id="{{item.id}}" catchtap="onDeletePlan" hover-class="pressed" hover-stay-time="80">删</text>
@@ -54,6 +56,7 @@
         <text class="line-title">{{item.title}}</text>
         <view class="line-meta-row"><view class="line-dot" style="background:{{item.skillColor}}"></view><text class="line-meta">{{item.skillName}} · {{item.dateLabel}}</text></view>
       </view>
+      <text class="line-del" data-id="{{item.id}}" catchtap="onEditPlan" hover-class="pressed" hover-stay-time="80">改</text>
       <text class="line-del" data-id="{{item.id}}" catchtap="onDelayPlan" hover-class="pressed" hover-stay-time="80">顺延</text>
       <text class="line-del" data-id="{{item.id}}" catchtap="onDeletePlan" hover-class="pressed" hover-stay-time="80">删</text>
     </view>
@@ -81,7 +84,7 @@
 <view class="{{themeClass}} mask" wx:if="{{showAdd}}" bindtap="closeAdd">
   <view class="sheet-panel" catchtap="noop">
     <view class="sheet-grip"></view>
-    <text class="sheet-title">新增一条计划</text>
+    <text class="sheet-title">{{editingId ? '修改计划' : '新增一条计划'}}</text>
     <text class="sheet-sub">写清楚「做什么」，比写「要努力」有用</text>
 
     <view class="field">
@@ -117,7 +120,7 @@
 
     <view class="sheet-actions">
       <view class="sheet-btn ghost" bindtap="closeAdd" hover-class="pressed" hover-stay-time="80">取消</view>
-      <view class="sheet-btn {{planTitle ? 'solid' : 'disabled'}}" bindtap="confirmAdd" hover-class="pressed" hover-stay-time="80">添加</view>
+      <view class="sheet-btn {{planTitle ? 'solid' : 'disabled'}}" bindtap="confirmAdd" hover-class="pressed" hover-stay-time="80">{{editingId ? '保存修改' : '添加'}}</view>
     </view>
   </view>
 </view>

@@ -123,6 +123,8 @@ Page({
 
   // 新增记录：弹层打开时把技能预选到当前正在看的那个
   openAdd: function () {
+    // 标志位归位：上次提交成功后它留在 true 防退场连点，重新打开弹层是新的一次意图
+    this._adding = false;
     var idx = 0;
     for (var i = 0; i < this.data.formSkillIds.length; i++) {
       if (this.data.formSkillIds[i] === this.data.skillId) { idx = i; break; }
@@ -192,11 +194,14 @@ Page({
   onNoteBlur: function () { this.setData({ noteFocus: false }); },
 
   confirmAdd: function () {
+    // 防重入：Toast 600ms 期间按钮仍可点，连点两次会落两条一样的记录
+    if (this._adding) return;
     var sid = this.data.formSkillIds[this.data.formSkillIndex];
     if (!sid) { wx.showToast({ title: '先选一项技能', icon: 'none' }); return; }
     var wroteContent = this.data.formContent.trim();
     var wroteNote = this.data.formNote.trim();
     if (!wroteContent && !wroteNote) { wx.showToast({ title: '写一句练了什么', icon: 'none' }); return; }
+    this._adding = true;
     var minutes = parseInt(this.data.formDuration, 10);
     if (isNaN(minutes) || minutes < 0) minutes = 0;
     // 只写了心得时把它提升成内容：否则列表主文案会显示成"完成一次练习"，
@@ -208,7 +213,13 @@ Page({
       goalId: this.data.formGoalId
     });
     this.setData({ showAdd: false });
-    if (res.error) { wx.showToast({ title: rules.errorText(res.error), icon: 'none' }); return; }
+    // 成功不放开标志位：setData 关弹层是异步的，退场动画里还能点到按钮；
+    // 下次 openAdd 打开弹层时再归位。
+    if (res.error) {
+      this._adding = false;
+      wx.showToast({ title: rules.errorText(res.error), icon: 'none' });
+      return;
+    }
     this.refresh();
     wx.showToast({ title: '已记录 · +5经验', icon: 'none' });
   },

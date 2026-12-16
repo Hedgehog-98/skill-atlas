@@ -150,5 +150,46 @@ ok('非法天数按 1 天处理',
 // 不存在的 id 报错而不是静默
 ok('顺延不存在的计划报错', store.delayPlan('nope', 1).error !== null);
 
+// ── 7. 计划编辑：改标题/日期/关联技能，不产生新的「制定计划」流水 ──
+var editId = store.addPlan({ title: '写错的标题', skillId: 'sk_badminton', date: store.todayStr() }).data.plans.slice(-1)[0].id;
+var evBeforeEdit = store.getState().data.events.length;
+var rEdit = store.updatePlan(editId, { title: '改对的标题', date: store.addDays(store.todayStr(), 2), skillId: 'sk_pingpong' });
+ok('编辑计划成功', rEdit.error === null);
+var afterEdit = store.getState().data.plans.filter(function (x) { return x.id === editId; })[0];
+ok('标题被修改', afterEdit.title === '改对的标题');
+ok('日期被修改', afterEdit.date === store.addDays(store.todayStr(), 2));
+ok('关联技能被修改', afterEdit.skillId === 'sk_pingpong');
+ok('编辑不产生新流水', store.getState().data.events.length === evBeforeEdit);
+ok('编辑记录不存在的计划报错', store.updatePlan('nope', { title: 'x' }).error !== null);
+ok('编辑空标题被拒', store.updatePlan(editId, { title: '   ' }).error === 'INVALID_PAYLOAD');
+ok('编辑成不存在的技能被拒', store.updatePlan(editId, { skillId: 'ghost' }).error === 'INVALID_PREREQ');
+ok('编辑成非法日期被拒', store.updatePlan(editId, { date: '2026/12/16' }).error === 'INVALID_PAYLOAD');
+ok('被拒后原值未被破坏', (function () {
+  var p = store.getState().data.plans.filter(function (x) { return x.id === editId; })[0];
+  return p.title === '改对的标题' && p.date === store.addDays(store.todayStr(), 2) && p.skillId === 'sk_pingpong';
+})());
+
+// 页面层：编辑弹层回填 + 提交走 updatePlan
+var p2 = loadPage('../pages/plan/plan.js');
+p2.refresh();
+p2.onEditPlan({ currentTarget: { dataset: { id: editId } } });
+ok('编辑弹层打开并回填标题', p2.data.showAdd === true && p2.data.editingId === editId && p2.data.planTitle === '改对的标题');
+ok('编辑弹层回填日期', p2.data.planDate === store.addDays(store.todayStr(), 2));
+ok('编辑弹层回填关联技能', p2.data.planSkillIds[p2.data.planSkillIndex] === 'sk_pingpong');
+p2.data.planTitle = '页面改的标题';
+p2.confirmAdd();
+ok('页面编辑落库', store.getState().data.plans.filter(function (x) { return x.id === editId; })[0].title === '页面改的标题');
+ok('提交后弹层关闭且编辑态清空', p2.data.showAdd === false && p2.data.editingId === '');
+
+// 新增计划仍不受影响
+p2.openAdd();
+p2.data.planTitle = '新增仍可用';
+var planCountBefore = store.getState().data.plans.length;
+p2.confirmAdd();
+ok('新增计划落库', store.getState().data.plans.length === planCountBefore + 1);
+ok('新增后标志位已置真（防退场连点）', p2._adding === true);
+p2.openAdd();
+ok('重新打开弹层后标志位归位', p2._adding === false);
+
 console.log('\n=== 计划到练习链路测试: ' + pass + ' passed, ' + fail + ' failed ===');
 process.exit(fail > 0 ? 1 : 0);

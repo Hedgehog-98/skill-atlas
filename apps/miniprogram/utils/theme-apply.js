@@ -57,10 +57,19 @@ function switchTo(id) {
   return { ok: true, theme: key };
 }
 
+// 当前主题的确认按钮色：给 wx.showModal 的 confirmColor 用。
+// 系统弹框不吃 CSS 变量，只能运行时取十六进制；各页写死朱砂的话，切靛青后不符。
+function confirmColor() {
+  var state = store.getState();
+  var id = theme.normalize(state && state.data ? state.data.theme : '');
+  return theme.accentOf(id);
+}
+
 module.exports = {
   applyTo: applyTo,
   switchTo: switchTo,
   syncTabBar: syncTabBar,
+  confirmColor: confirmColor,
   // 测试用：重置缓存，避免用例之间互相影响
   _reset: function () { lastApplied = null; }
 };

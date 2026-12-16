@@ -141,5 +141,14 @@ ok('无 tabBar API 时 applyTo 不抛异常', (function () {
   try { apply.applyTo(fakePage); return true; } catch (e) { return false; }
 })());
 
+// ---- confirmColor：系统弹框的确认色随主题变 ----
+ok('accentOf 朱砂取朱砂', theme.accentOf('ink') === '#9E3D2F');
+ok('accentOf 靛青取靛青', theme.accentOf('indigo') === '#2F5A7A');
+ok('accentOf 对脏值兜底为朱砂', theme.accentOf('rainbow') === '#9E3D2F');
+store.setTheme('indigo');
+ok('靛青主题下 confirmColor 为靛青', apply.confirmColor() === '#2F5A7A');
+store.setTheme('ink');
+ok('朱砂主题下 confirmColor 为朱砂', apply.confirmColor() === '#9E3D2F');
+
 console.log('\n=== 主题测试: ' + pass + ' passed, ' + fail + ' failed ===');
 process.exit(fail === 0 ? 0 : 1);

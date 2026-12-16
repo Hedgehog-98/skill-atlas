@@ -161,6 +161,7 @@
 | FR-10 | 计划必须支持顺延 | 功能 | Should | Given 过期计划，When 点顺延，Then 日期从今天起顺延一天并回到未完成 |
 | FR-11 | 首次必须展示三步引导 | 功能 | Should | Given 新用户首次打开，When 进入首页，Then 展示三步引导且只弹一次 |
 | FR-12 | 删除技能必须级联清理 | 业务规则 | Must | Given 技能有练习记录与计划，When 删除，Then 关联记录与计划一并清除，事件保留 |
+| FR-17 | 计划必须支持修改 | 功能 | Should | Given 已有计划，When 点"改"并保存，Then 标题/日期/关联技能被修改，不产生新「制定计划」流水 |
 
 ### 7.2 数据规则
 
@@ -271,8 +272,8 @@ Schema 版本：v3（迁移自动补字段，兼容旧数据与备份导入）�
 
 ### 13.2 验证方式
 
-- 静态检查：`npm run verify`（当前 1400 项，0 问题）
-- 单元测试：19 套 / 870 项断言，全绿
+- 静态检查：`npm run verify`（当前 1429 项，0 问题）
+- 单元测试：19 套 / 910 项断言，全绿
 - 模拟器截图：详情页、练习全屏页、并排对比已备
 
 ---
@@ -305,6 +306,8 @@ Schema 版本：v3（迁移自动补字段，兼容旧数据与备份导入）�
 | FR-08 | 7.1 | utils/atlas-view.domainDistribution, pages/profile | domain-dist.test.js |
 | FR-09 | 7.1 | pages/plan（open=checkin 跳转） | plan-practice.test.js |
 | FR-10 | 7.1 | utils/store.delayPlan | plan-practice.test.js |
+| FR-17 | 7.1 | utils/store.updatePlan, pages/plan 编辑弹层 | plan-practice.test.js |
+| FR-17 | 7.1 | utils/store.updatePlan, pages/plan 编辑弹层 | plan-practice.test.js |
 | FR-11 | 7.1 | pages/index 三步引导, utils/store onboarded | onboard.test.js |
 | FR-12 | 7.1 | utils/store.removeSkill | store-deep.test.js |
 | FR-13 | 7.2 | utils/store（wx.setStorageSync 落库） | store-deep.test.js |
@@ -314,7 +317,7 @@ Schema 版本：v3（迁移自动补字段，兼容旧数据与备份导入）�
 | 概念区分 | 三、七 | utils/concepts.js | concepts.test.js |
 | M1/M2/M3 指标 | 2.3、10.2 | stats.doneSkills / rules.activeWeeks / store.recordExport | metrics.test.js |
 
-> 全表 16/16 覆盖，无空位（16 条 FR 各有代码落点与测试文件；FR-03 与 FR-02 共用练习页测试）。
+> 全表 17/17 覆盖，无空位（17 条 FR 各有代码落点与测试文件；FR-03 与 FR-02 共用练习页测试）。
 
 ### 15.2 决策记录（grilling Q1–Q6）
 
@@ -329,7 +332,7 @@ Schema 版本：v3（迁移自动补字段，兼容旧数据与备份导入）�
 按评审准备做了三件事，均为文档/口径层面，**未改功能代码**：
 
 1. **旧版 PRD 加历史标注**：`文档/01-需求文档-PRD.md` 顶部已加「⚠️ 历史版本，已被 V1.0 取代；本文件保留作 2026-12-14 功能明细与验收底账」，避免两份 PRD 不知道信哪份。执行建议见《PRD-前后对比-旧版vsV1.0》。
-2. **RTM 补全**：原需求追踪矩阵只列了 9 行，缺 FR-02/06/08/09/11/13/14/16 共 8 条；现补全为 **16/16**，逐条核对代码落点与测试文件（`npm run verify` 1400 项、19 套 870 项断言全绿）。
+2. **RTM 补全**：原需求追踪矩阵只列了 9 行，缺 FR-02/06/08/09/11/13/14/16 共 8 条；现补全为 **16/16**（后于 2026-12-16 打磨追加 FR-17 计划修改，现为 **17/17**），逐条核对代码落点与测试文件（`npm run verify` 1429 项、19 套 910 项断言全绿）。
 3. **成功指标可测性核对**：M1 已有 `stats.doneSkills` 可直接读；M2 数据够（`checkins[].date`）但缺聚合函数；**M3 目前不可测**（`exportData()` 无计数落库）。若要保留 M3，需要实施时加一个导出计数字段——已写进 2.3，不在评审前擅自改代码。
 
 **评审时需用户拍板的三件事（已于 2026-12-16 第 1 轮全部拍板，见 15.5）**：
@@ -353,7 +356,7 @@ Schema 版本：v3（迁移自动补字段，兼容旧数据与备份导入）�
 | 3 | M3 导出计数 | `state.exportCount` 新字段（迁移补 0）；`store.recordExport()` 自增并写盘+镜像；`exportData()` 保持只读；恢复示例/清空不清 `exportCount`；`stats.exportCount` 可读 | `tests/metrics.test.js` 10 项 |
 | 4 | M3 触发点 | `pages/profile/profile.js` `onExport`：剪贴板复制成功后调 `store.recordExport()`（取消/失败不计数） | 同上 |
 | 5 | 指标可见入口 | 我的页「其他」表加「活跃周数 N 周」；数据区导出次数说明（仅 >0 时显示） | 静态检查 4 项新增 |
-| 6 | 测试与兼容 | 新增 `tests/metrics.test.js`（27 项）；`tests/rules.test.js` 的 v3 字段齐全 fixture 补 `exportCount: 0` | 全套 19 套 870 项断言 0 failed |
+| 6 | 测试与兼容 | 新增 `tests/metrics.test.js`（27 项）；`tests/rules.test.js` 的 v3 字段齐全 fixture 补 `exportCount: 0` | 全套 19 套 870 项断言 0 failed（2026-12-16 晚间打磨后 910） |
 
 **未做（本期明确不做）**：指标看板页面、历史趋势图、目标值达成提醒——按 Q4「锁死现有 9 页不再加功能」执行，指标只在现有「我的」页就地可见。
 
@@ -379,7 +382,7 @@ Schema 版本：v3（迁移自动补字段，兼容旧数据与备份导入）�
 - 14 风险 RK-03：补充「多端数据互不相通」；
 - 各端占位说明：`apps/web/README.md`、`apps/mobile/README.md`、`packages/core/README.md`、根 `README.md` 均已同步。
 
-**本次未做的**：没有为网页版/手机端写功能代码（占位说明更新而已）；小程序代码未改，`npm run verify` 保持 1400 项检查 + 19 套 870 项断言全绿。
+**本次未做的**：没有为网页版/手机端写功能代码（占位说明更新而已）；小程序代码未改，`npm run verify` 保持 1429 项检查 + 19 套 910 项断言全绿。
 
 ---
 

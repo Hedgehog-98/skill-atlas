@@ -95,5 +95,52 @@ store.updateSkill('sk_badminton', { goals: dg.data.skill.goals.slice(1).map(func
 var orphan = store.getState().data.checkins.filter(function (c) { return c.goalId === goalToKill; }).length;
 ok('子目标被删后练习记录的 goalId 被清空', orphan === 0);
 
+// ── 8. 提交口径统一：空内容拦下、只写心得提升为内容、连点不重复落库 ──
+var d2 = loadPage('../pages/skill-detail/skill-detail.js');
+d2.data.id = 'sk_badminton';
+d2.refresh();
+
+var countBeforeEmpty = store.getState().data.checkins.length;
+var toastBeforeEmpty = toasts.length;
+d2.onCheckin();
+d2.confirmCheckin();
+ok('内容与心得都空时不落库', store.getState().data.checkins.length === countBeforeEmpty);
+ok('空提交有提示', toasts.length === toastBeforeEmpty + 1 && toasts[toasts.length - 1].title === '写一句练了什么');
+ok('空提交后弹层仍开着', d2.data.showNoteModal === true);
+
+// 只写心得：提升为内容，note 不再留重复副本
+d2.onCheckin();
+d2.data.practiceContent = '';
+d2.data.noteValue = '只写了心得也该记下';
+d2.confirmCheckin();
+var lastNoteOnly = store.getState().data.checkins[store.getState().data.checkins.length - 1];
+ok('只写心得时提升为内容', lastNoteOnly.content === '只写了心得也该记下');
+ok('只写心得时 note 不留重复副本', lastNoteOnly.note === '');
+
+// 连点两次只落一条（标志位在写入前就挡住第二次）
+d2.onCheckin();
+d2.data.practiceContent = '连点测试';
+d2.data.noteValue = '';
+var countBeforeDouble = store.getState().data.checkins.length;
+d2.confirmCheckin();
+ok('首次提交落一条', store.getState().data.checkins.length === countBeforeDouble + 1);
+ok('连点不会重复落库', (function () {
+  // 直接模拟第二次点击：首次成功后弹层已关，但按钮可能还在退场动画中
+  d2.confirmCheckin();
+  return store.getState().data.checkins.length === countBeforeDouble + 1;
+})());
+ok('提交成功后标志位未放开（防退场动画里的连点）', d2._checking === true);
+// 重新打开弹层即新的提交意图，标志位归位
+d2.onCheckin();
+ok('重新打开弹层后标志位归位', d2._checking === false);
+
+// 失败分支放开标志位：技能不存在时提交失败后还能再试
+var dFail = loadPage('../pages/skill-detail/skill-detail.js');
+dFail.data.id = 'ghost_skill';
+dFail.data.practiceContent = '不存在的技能';
+dFail.confirmCheckin();
+ok('技能不存在提交失败不抛异常', true);
+ok('失败后标志位放开', dFail._checking === false);
+
 console.log('\n=== 详情页练习记录测试: ' + pass + ' passed, ' + fail + ' failed ===');
 process.exit(fail > 0 ? 1 : 0);

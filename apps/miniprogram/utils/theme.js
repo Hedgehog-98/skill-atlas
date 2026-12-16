@@ -40,6 +40,15 @@ function forPage(themeId) {
   return { themeClass: themeClass(key), tabbar: tabbarOf(key), theme: key };
 }
 
+// 当前主题的强调色：给 wx.showModal 的 confirmColor 这类「系统弹框颜色」用。
+// 系统 modal 不吃 CSS 变量，只能运行时传十六进制；原来各页写死 #9E3D2F，
+// 切到靛青后确认按钮仍是朱砂——和主题不一致。统一从主题取。
+function accentOf(id) {
+  var key = normalize(id);
+  for (var i = 0; i < THEMES.length; i++) if (THEMES[i].id === key) return THEMES[i].accent;
+  return THEMES[0].accent;
+}
+
 module.exports = {
   THEMES: THEMES,
   DEFAULT_THEME: DEFAULT_THEME,
@@ -48,5 +57,6 @@ module.exports = {
   normalize: normalize,
   themeClass: themeClass,
   tabbarOf: tabbarOf,
+  accentOf: accentOf,
   forPage: forPage
 };

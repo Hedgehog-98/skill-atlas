@@ -229,7 +229,7 @@ Page({
     wx.showModal({
       title: '重新开启',
       content: '将「' + this.data.skill.name + '」恢复为学习中？',
-      confirmColor: '#9E3D2F',
+      confirmColor: themeApply.confirmColor(),
       success: function (r) {
         if (r.confirm) self.applyResult(store.reopenSkill(self.data.id));
       }
@@ -238,6 +238,9 @@ Page({
 
   onCheckin: function () {
     // 打开练习记录弹层：重置全部字段，子目标选项从当前技能取（未完成的排前面）
+    // 标志位也在这里归位：上次提交成功后它留在 true，防止退场动画里的连点；
+    // 重新打开弹层就是一次新的提交意图。
+    this._checking = false;
     var goals = (this.data.skill && this.data.skill.goals) ? this.data.skill.goals : [];
     var options = [{ id: '', text: '不关联子目标' }];
     var i;
@@ -280,15 +283,35 @@ Page({
   noop: function () {},
 
   confirmCheckin: function () {
+    // 防重入：Toast 有 600ms 才返回，这期间弹层按钮还点得动——连点两次会写两条一样的记录。
+    if (this._checking) return;
+    // 内容与心得至少写一样：两样都空时落库是一条什么也没有的空记录，
+    // 列表里只能显示成"完成一次练习"，对回看毫无价值——和全屏页同口径，在这里就拦住。
+    var wroteContent = this.data.practiceContent.trim();
+    var wroteNote = this.data.noteValue.trim();
+    if (!wroteContent && !wroteNote) {
+      wx.showToast({ title: '写一句练了什么', icon: 'none' });
+      return;
+    }
+    this._checking = true;
     var minutes = parseInt(this.data.practiceDuration, 10);
     if (isNaN(minutes) || minutes < 0) minutes = 0;
+    // 只写了心得时把它提升成内容：否则列表主文案会显示成"完成一次练习"，
+    // 用户写的那句话反而退成副文案。有内容时心得独立保留。
     var res = store.checkin(this.data.id, {
-      content: this.data.practiceContent.trim(),
-      note: this.data.noteValue.trim(),
+      content: wroteContent || wroteNote,
+      note: wroteContent ? wroteNote : '',
       duration: minutes,
       goalId: this.data.practiceGoalId
     });
+    if (res.error) {
+      this._checking = false;
+      wx.showToast({ title: rules.errorText(res.error), icon: 'none' });
+      return;
+    }
     this.setData({ showNoteModal: false });
+    // 标志位不在这里放开：落库虽然同步，但 setData 关弹层是异步的，
+    // 退场动画里按钮还能被点到，放开等于没防。等下次 onCheckin 打开弹层时重置。
     this.applyResult(res, function () {
       wx.showToast({ title: '已记录 · +5经验', icon: 'none' });
     });
@@ -341,7 +364,7 @@ Page({
     wx.showModal({
       title: '删除技能',
       content: '确认删除「' + this.data.skill.name + '」？此操作不可恢复。',
-      confirmColor: '#9E3D2F',
+      confirmColor: themeApply.confirmColor(),
       success: function (r) {
         if (!r.confirm) {
           self._deleting = false;  // 取消要放开，否则之后再也删不掉

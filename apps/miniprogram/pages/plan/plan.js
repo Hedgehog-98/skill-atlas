@@ -11,6 +11,8 @@ Page({
     skills: [],
     stats: {},
     showAdd: false,
+    // 编辑态：复用新增弹层，editingId 为空 = 新增，非空 = 修改这条计划
+    editingId: '',
     planTitle: '',
     planSkillIndex: -1,
     planSkillIds: [],
@@ -112,7 +114,7 @@ Page({
       content: '「' + title + '」做完了。去记下这次练了什么，练习痕迹才会留下。',
       confirmText: '去记录',
       cancelText: '不用了',
-      confirmColor: '#9E3D2F',
+      confirmColor: themeApply.confirmColor(),
       success: function (r) {
         // open=checkin：详情页收到后直接把练习记录弹层打开，
         // 否则用户点「去记录」落地后还得再点一次打卡，链路断了一截。
@@ -136,15 +138,38 @@ Page({
     // dataset 必须在同步阶段取出：异步回调里 e.currentTarget 可能已被回收
     var planId = e.currentTarget.dataset.id;
     wx.showModal({
-      title: '删除计划', content: '确认删除这条计划？', confirmColor: '#9E3D2F',
+      title: '删除计划', content: '确认删除这条计划？', confirmColor: themeApply.confirmColor(),
       success: function (r) { if (r.confirm) self.applyResult(store.removePlan(planId)); }
     });
   },
 
   openAdd: function () {
-    this.setData({ showAdd: true, planTitle: '', planSkillIndex: 0, planDate: store.todayStr(), titleFocus: false });
+    this._adding = false;  // 上次提交成功的标志位归位：新的一次添加意图
+    this.setData({ showAdd: true, editingId: '', planTitle: '', planSkillIndex: 0, planDate: store.todayStr(), titleFocus: false });
   },
-  closeAdd: function () { this.setData({ showAdd: false }); },
+  closeAdd: function () { this.setData({ showAdd: false, editingId: '' }); },
+
+  // 编辑：把已有计划的内容摊回弹层里改。原来写错日期或改主意只能删掉重建，
+  // 历史里会多出一条"制定计划"的流水，也不像"修改"这件事。
+  onEditPlan: function (e) {
+    this._adding = false;  // 编辑是新的提交意图
+    var planId = e.currentTarget.dataset.id;
+    var plans = this.data.plans || [];
+    var target = null;
+    for (var i = 0; i < plans.length; i++) if (plans[i].id === planId) target = plans[i];
+    if (!target) { wx.showToast({ title: rules.errorText('NOT_FOUND_OR_FORBIDDEN'), icon: 'none' }); return; }
+    var idx = 0;
+    for (var k = 0; k < this.data.planSkillIds.length; k++) {
+      if (this.data.planSkillIds[k] === (target.skillId || '')) { idx = k; break; }
+    }
+    this.setData({
+      showAdd: true, editingId: planId,
+      planTitle: target.title || '',
+      planSkillIndex: idx,
+      planDate: target.date || store.todayStr(),
+      titleFocus: false
+    });
+  },
   // 弹层内部空手势的落点。必须用真实函数名挡住冒泡：
   // 之前写 catchtap=""（空字符串），实测点了标题/输入框区域弹层就被关掉——
   // 空处理器在这次运行里没起到 catch 的作用，点击照样冒到遮罩的 closeAdd 上。
@@ -157,12 +182,27 @@ Page({
   onPlanDateChange: function (e) { this.setData({ planDate: e.detail.value }); },
 
   confirmAdd: function () {
+    // 防重入：Toast 600ms 期间按钮仍可点，连点两次能建出两条同样的计划
+    if (this._adding) return;
     var title = this.data.planTitle.trim();
     if (!title) { wx.showToast({ title: '请输入计划内容', icon: 'none' }); return; }
+    this._adding = true;
     var skillId = this.data.planSkillIds[this.data.planSkillIndex];
-    var res = store.addPlan({ title: title, skillId: skillId, date: this.data.planDate });
-    this.setData({ showAdd: false });
-    this.applyResult(res, function () { wx.showToast({ title: '计划已添加', icon: 'none' }); });
+    var editing = this.data.editingId;
+    var res = editing
+      ? store.updatePlan(editing, { title: title, skillId: skillId, date: this.data.planDate })
+      : store.addPlan({ title: title, skillId: skillId, date: this.data.planDate });
+    // 成功不放开标志位：setData 关弹层是异步的，退场动画里还能点到按钮；
+    // 失败放开（弹层还开着，用户改完可以再点）；下次打开弹层时在 openAdd 归位。
+    if (res.error) {
+      this._adding = false;
+      wx.showToast({ title: rules.errorText(res.error), icon: 'none' });
+      return;
+    }
+    this.setData({ showAdd: false, editingId: '' });
+    this.applyResult(res, function () {
+      wx.showToast({ title: editing ? '已修改' : '计划已添加', icon: 'none' });
+    });
   },
 
   applyResult: function (res, cb) {
