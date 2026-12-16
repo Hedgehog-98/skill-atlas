@@ -53,6 +53,10 @@ input.wx-input::placeholder, textarea.wx-textarea::placeholder { color: #857C6C;
 
 /* picker：原生 select / date 透明叠在原容器上 */
 .wx-picker { position: relative; display: block; cursor: pointer; }
+@media (hover: hover) {
+  .wx-picker:hover .field-box { border-color: var(--accent-line); background: #F7F4EC; }
+  .wx-picker:hover .field-pick-arrow { color: var(--accent); }
+}
 .sa-picker-native {
   position: absolute; inset: 0; width: 100%; height: 100%;
   opacity: 0; cursor: pointer; border: 0; padding: 0; margin: 0;
@@ -75,6 +79,8 @@ input.wx-input::placeholder, textarea.wx-textarea::placeholder { color: #857C6C;
   box-sizing: content-box;
 }
 .sa-tab { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4rpx; color: #8C8474; font-size: 20rpx; cursor: pointer; }
+.sa-tab:hover { background: rgba(38, 36, 31, .045); }
+.sa-tab:active { background: rgba(38, 36, 31, .09); }
 .sa-tab img { width: 46rpx; height: 46rpx; }
 .sa-tab.on { color: var(--accent); font-weight: 700; }
 
@@ -87,7 +93,9 @@ input.wx-input::placeholder, textarea.wx-textarea::placeholder { color: #857C6C;
 .sa-nav-back { position: absolute; left: 6px; top: 0; bottom: 0; width: 40px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
 .sa-nav-back svg { width: 22px; height: 22px; stroke: var(--ink); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .sa-nav-title { font-size: 17px; font-weight: 700; letter-spacing: 1px; color: var(--ink); max-width: 62vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.sa-nav-more { position: absolute; right: 8px; top: 0; bottom: 0; width: 40px; display: flex; align-items: center; justify-content: center; font-size: 18px; color: var(--ink3); cursor: pointer; letter-spacing: 1px; }
+.sa-nav-more { position: absolute; right: 8px; top: 0; bottom: 0; width: 40px; display: flex; align-items: center; justify-content: center; font-size: 18px; color: var(--ink3); cursor: pointer; letter-spacing: 1px; transition: opacity .12s ease; }
+.sa-nav-more:hover { opacity: .7; }
+.sa-nav-back:hover { opacity: .7; }
 
 /* ── Toast ─────────────────────────────────────────────── */
 .sa-toast {
@@ -114,12 +122,47 @@ input.wx-input::placeholder, textarea.wx-textarea::placeholder { color: #857C6C;
 .sa-modal-title { font-size: 17px; font-weight: 800; color: var(--ink); text-align: center; }
 .sa-modal-content { font-size: 14px; color: var(--ink3); line-height: 1.6; margin-top: 10px; text-align: center; white-space: pre-wrap; }
 .sa-modal-actions { display: flex; margin-top: 20px; border-top: 1px solid var(--line2); }
-.sa-modal-btn { flex: 1; text-align: center; padding: 14px 0; font-size: 16px; font-weight: 700; cursor: pointer; user-select: none; }
+.sa-modal-btn { flex: 1; text-align: center; padding: 14px 0; font-size: 16px; font-weight: 700; cursor: pointer; user-select: none; transition: background-color .12s ease; }
+.sa-modal-btn:hover { background: #F4F1E9; }
+.sa-modal-btn:active { background: #EAE5D9; }
 .sa-modal-cancel { color: var(--ink3); border-right: 1px solid var(--line2); }
 .sa-modal-ok { color: var(--accent); }
 
 /* 遮罩弹层在小程序里是 fixed 全屏，网页端保持 */
 .sa-shell .mask { position: fixed; }
+
+/* ── 可点元素：指针与悬停反馈（网页版特有）────────────────── */
+.sa-tap { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+@media (hover: hover) {
+  .sa-tap { transition: opacity .12s ease, background-color .12s ease, border-color .12s ease, color .12s ease; }
+  .sa-tap:hover { opacity: .88; }
+  .sa-tap:active { opacity: .72; }
+
+  /* 整行/整卡类：不改透明度，加一层浅底提示可点（不覆盖原有底色） */
+  .sa-tap.row:hover, .sa-tap.line-body:hover, .sa-tap.seal-item:hover,
+  .sa-tap.theme-cell:hover, .sa-tap.tpl-cell:hover, .sa-tap.motif-cell:hover,
+  .sa-tap.pr-row:hover, .sa-tap.log-item:hover, .sa-tap.pc-link-row:hover {
+    opacity: 1; box-shadow: inset 0 0 0 999px rgba(38, 36, 31, .045);
+  }
+  /* 未选中的 chip / 分段页签：悬停换边框色，不改底色（选中态底色要保住） */
+  .sa-tap.chip:not(.chip-active):hover { opacity: 1; border-color: var(--accent); }
+  .sa-tap.seg-tab:not(.seg-tab-on):hover { opacity: 1; box-shadow: inset 0 0 0 999px rgba(38, 36, 31, .05); }
+
+  /* 文字型操作（删/改/顺延/清除筛选等）：悬停加深并加下划线，明确可点 */
+  .sa-tap.line-del:hover, .sa-tap.field-clear:hover, .sa-tap.result-reset:hover,
+  .sa-tap.act-quiet:hover { opacity: 1; color: var(--accent-deep); text-decoration: underline; }
+  .sa-tap.empty-seed:hover, .sa-tap.index-all:hover, .sa-tap.log-mark:hover { opacity: 1; color: var(--accent-deep); text-decoration: underline; }
+  .sa-tap.index-add:hover { opacity: 1; color: var(--accent); border-color: var(--accent); }
+
+  /* 实心主按钮：悬停提亮，按压变暗 */
+  .sa-tap.act-primary:hover, .sa-tap.sheet-btn.solid:hover, .sa-tap.save-btn:hover,
+  .sa-tap.pr-add-btn:hover, .sa-tap.plate-btn:not(.ghost):hover { opacity: 1; filter: brightness(1.08); }
+  .sa-tap.act-primary:active, .sa-tap.sheet-btn.solid:active, .sa-tap.save-btn:active,
+  .sa-tap.pr-add-btn:active, .sa-tap.plate-btn:not(.ghost):active { opacity: 1; filter: brightness(.94); }
+
+  /* 描边/浅底按钮：悬停加深边框 */
+  .sa-tap.act-ghost:hover, .sa-tap.sheet-btn.ghost:hover, .sa-tap.plate-btn.ghost:hover { opacity: 1; border-color: var(--accent); }
+}
 
 /* 滚动条 */
 .sa-scroll::-webkit-scrollbar { width: 8px; height: 8px; }

@@ -234,6 +234,10 @@ function bindEvents(node, el, scope, inst) {
     const isCatch = m[1] === 'catch';
     const evName = m[2];
     const handlerName = attrs[key];
+    // 可点元素挂 .sa-tap（指针 + 悬停反馈）；遮罩与弹层容器不挂
+    if (evName === 'tap' && handlerName !== 'noop' && !el.classList.contains('mask') && !el.classList.contains('sheet-panel')) {
+      el.classList.add('sa-tap');
+    }
     if (!handlerName || typeof inst[handlerName] !== 'function') continue;
     const domEv = EVENT_MAP[evName] || evName;
     el.addEventListener(domEv, (ev) => {
@@ -261,12 +265,20 @@ function applyHover(node, el, scope) {
   if (!hc) return;
   const cls = String(interpolate(hc, scope) || '');
   if (!cls) return;
+  el.classList.add('sa-tap');
   const down = () => el.classList.add(cls);
   const up = () => el.classList.remove(cls);
   el.addEventListener('pointerdown', down);
   el.addEventListener('pointerup', up);
   el.addEventListener('pointerleave', up);
   el.addEventListener('pointercancel', up);
+  // 桌面端鼠标悬停也给按压态：小程序里 hover-class 只对应手指按下，
+  // 但网页版用户用鼠标时「移上去没反应」会以为按钮点不动。
+  const canHover = typeof window.matchMedia === 'function' && window.matchMedia('(hover: hover)').matches;
+  if (canHover) {
+    el.addEventListener('mouseenter', down);
+    el.addEventListener('mouseleave', up);
+  }
 }
 
 function renderChildren(children, scope, inst, keyPrefix) {
@@ -333,6 +345,7 @@ function renderNode(node, scope, inst, key) {
     else if (attrs.mode === 'aspectFill') el.style.objectFit = 'cover';
     else if (attrs.mode === 'widthFix') el.style.height = 'auto';
   } else if (tag === 'input') {
+    if (key) el.setAttribute('data-uid', key);
     const type = attrs.type || 'text';
     el.setAttribute('type', type === 'number' ? 'text' : type);
     if (type === 'number') el.setAttribute('inputmode', 'decimal');
@@ -342,13 +355,14 @@ function renderNode(node, scope, inst, key) {
     el.value = val == null ? '' : String(val);
     el.className = 'wx-input';
   } else if (tag === 'textarea') {
+    if (key) el.setAttribute('data-uid', key);
     if (attrs.placeholder) el.setAttribute('placeholder', String(attrValue(node, 'placeholder', scope) || ''));
     if (attrs.maxlength && attrs.maxlength !== '-1') el.setAttribute('maxlength', String(attrs.maxlength));
     const val = attrValue(node, 'value', scope);
     el.value = val == null ? '' : String(val);
     el.className = 'wx-textarea';
   } else if (tag === 'picker') {
-    el.className = 'wx-picker';
+    el.className = 'wx-picker sa-tap';
   } else if (tag === 'scroll-view') {
     el.className = 'wx-view wx-scroll' + ('scroll-x' in attrs ? ' wx-scroll-x' : '') + ('scroll-y' in attrs ? ' wx-scroll-y' : '');
   } else {
@@ -427,19 +441,37 @@ function inputPathOf(el) {
     path.unshift(Array.prototype.indexOf.call(parent.children, n));
     n = parent;
   }
-  return { page: scope.getAttribute('data-page'), path };
+  return { page: scope.getAttribute('data-page'), path, uid: el.getAttribute('data-uid') || '' };
 }
+
+// 正在用输入法组字（中文/日文候选态）：此时任何 value 回写都会打断组字，
+// 典型表现是「乒乓球」被打乱成「球乓乒」。组字期间一律不动 DOM 的 value。
+let composingEl = null;
+function isComposingEl(el) { return composingEl === el || (el && el.__composing); }
 
 function snapshotInput(el) {
   const info = inputPathOf(el);
   if (!info) return;
+  const start = el.selectionStart || 0;
+  const end = el.selectionEnd || 0;
   pendingInput = {
     page: info.page,
     path: info.path,
+    uid: info.uid,
     value: el.value,
-    start: el.selectionStart || 0,
-    end: el.selectionEnd || 0
+    start,
+    end
   };
+  // 关键：每次输入都要把光标位置写回 focusInfo。
+  // 只靠 focusin 记录的话，光标会一直停在「刚聚焦时」的位置（通常是 0），
+  // 重渲后 restoreFocus 把光标拉回开头，下一个字就插到前面——「乒乓球」变「球乓乒」。
+  if (focusInfo && focusInfo.page === info.page &&
+      ((focusInfo.uid && focusInfo.uid === info.uid) || !focusInfo.uid)) {
+    focusInfo.path = info.path;
+    focusInfo.uid = info.uid;
+    focusInfo.start = start;
+    focusInfo.end = end;
+  }
 }
 
 function flushPendingInput() {
@@ -461,6 +493,7 @@ function rememberFocus(el) {
   focusInfo = {
     page: info.page,
     path: info.path,
+    uid: info.uid,
     start: el.selectionStart || 0,
     end: el.selectionEnd || 0
   };
@@ -469,12 +502,22 @@ function restoreFocus() {
   if (!focusInfo) return;
   const scope = document.querySelector('[data-page="' + focusInfo.page + '"]');
   if (!scope) { focusInfo = null; return; }
-  let n = scope;
-  for (const i of focusInfo.path) {
-    if (!n || !n.children || !n.children[i]) { n = null; break; }
-    n = n.children[i];
+  let n = null;
+  if (focusInfo.uid) {
+    try { n = scope.querySelector('[data-uid="' + focusInfo.uid.replace(/"/g, '\\"') + '"]'); } catch (e) { n = null; }
   }
-  if (n && n.focus) {
+  if (!n) {
+    let cur = scope;
+    for (const i of focusInfo.path) {
+      if (!cur || !cur.children || !cur.children[i]) { cur = null; break; }
+      cur = cur.children[i];
+    }
+    n = cur;
+  }
+  if (n && n.focus && n.tagName !== 'DIV') {
+    // 输入法组字中：不要抢焦点、不要重设选区，否则会把候选串打乱
+    if (isComposingEl(n) || composingEl) return;
+    if (document.activeElement === n) return;
     restoringFocus = true;
     try {
       n.focus();
@@ -523,7 +566,7 @@ function morphNode(oldNode, newNode) {
       oldNode.setAttribute('placeholder', newNode.getAttribute('placeholder') || '');
     }
     // 只在不聚焦时同步 value：用户正在敲的时候以用户输入为准
-    if (document.activeElement !== oldNode) {
+    if (document.activeElement !== oldNode && !isComposingEl(oldNode)) {
       if (oldNode.value !== newNode.value) oldNode.value = newNode.value;
     }
     return oldNode;
@@ -827,6 +870,7 @@ function findMeta(route) { return metaList.find((m) => m.route === route); }
 let metaList = [];
 
 function loadPage(route, query, mode) {
+  focusInfo = null; pendingInput = null; composingEl = null;
   const m = findMeta(route);
   if (!m) { toast('页面不存在：' + route); return; }
   const def = registry.get(m.id);
@@ -895,23 +939,42 @@ function installFocusCapture() {
     if (restoringFocus) return;
     rememberFocus(t);
   }, true);
+  document.addEventListener('compositionstart', (ev) => {
+    const t = ev.target;
+    if (!t || !t.closest) return;
+    if (t.tagName !== 'INPUT' && t.tagName !== 'TEXTAREA') return;
+    composingEl = t; t.__composing = true;
+  }, true);
+  document.addEventListener('compositionend', (ev) => {
+    const t = ev.target;
+    if (!t || !t.closest) return;
+    if (t.tagName !== 'INPUT' && t.tagName !== 'TEXTAREA') return;
+    if (composingEl === t) composingEl = null;
+    t.__composing = false;
+    snapshotInput(t);
+  }, true);
   document.addEventListener('input', (ev) => {
     const t = ev.target;
     if (!t || !t.closest) return;
     if (t.tagName !== 'INPUT' && t.tagName !== 'TEXTAREA') return;
+    if (ev.isComposing || isComposingEl(t)) return;
     snapshotInput(t);
   }, true);
   document.addEventListener('keyup', (ev) => {
     const t = ev.target;
     if (!t || !t.closest) return;
     if (t.tagName !== 'INPUT' && t.tagName !== 'TEXTAREA') return;
+    if (isComposingEl(t)) return;
     snapshotInput(t);
   }, true);
-  // 用户点到输入框以外的地方：不再需要恢复焦点
+  // 用户点到别处（包括另一个输入框）：先放弃旧焦点，让新的焦点自己记录。
+  // 注意：点在「当前已聚焦的输入框」上不能清，否则继续打字时重渲会把焦点放错。
   document.addEventListener('pointerdown', (ev) => {
     const t = ev.target;
     if (!t || !t.closest) { focusInfo = null; return; }
-    if (t.tagName !== 'INPUT' && t.tagName !== 'TEXTAREA') focusInfo = null;
+    const isField = t.tagName === 'INPUT' || t.tagName === 'TEXTAREA';
+    if (isField && document.activeElement === t) return;
+    focusInfo = null;
   }, true);
 }
 

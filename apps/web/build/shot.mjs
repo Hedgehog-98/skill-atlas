@@ -40,6 +40,9 @@ async function shot(browser, viewport, prefix, pages) {
     await page.waitForTimeout(260);
     const skip = await page.$('.onboard-panel .sheet-btn.ghost');
     if (skip) { await skip.click(); await page.waitForTimeout(160); }
+    // 鼠标移出内容区：避免悬停态影响截图（页面切换后指针会停在旧位置）
+    await page.mouse.move(1, 1);
+    await page.waitForTimeout(120);
     await page.screenshot({ path: path.join(outDir, prefix + '-' + name + '.png') });
     console.log('shot', prefix + '-' + name);
   }

@@ -563,6 +563,9 @@
           const isCatch = m[1] === "catch";
           const evName = m[2];
           const handlerName = attrs[key];
+          if (evName === "tap" && handlerName !== "noop" && !el.classList.contains("mask") && !el.classList.contains("sheet-panel")) {
+            el.classList.add("sa-tap");
+          }
           if (!handlerName || typeof inst[handlerName] !== "function") continue;
           const domEv = EVENT_MAP[evName] || evName;
           el.addEventListener(domEv, (ev) => {
@@ -586,12 +589,18 @@
         if (!hc) return;
         const cls = String(interpolate(hc, scope) || "");
         if (!cls) return;
+        el.classList.add("sa-tap");
         const down = () => el.classList.add(cls);
         const up = () => el.classList.remove(cls);
         el.addEventListener("pointerdown", down);
         el.addEventListener("pointerup", up);
         el.addEventListener("pointerleave", up);
         el.addEventListener("pointercancel", up);
+        const canHover = typeof window.matchMedia === "function" && window.matchMedia("(hover: hover)").matches;
+        if (canHover) {
+          el.addEventListener("mouseenter", down);
+          el.addEventListener("mouseleave", up);
+        }
       }
       function renderChildren(children, scope, inst, keyPrefix) {
         const frag = document.createDocumentFragment();
@@ -658,6 +667,7 @@
           else if (attrs.mode === "aspectFill") el.style.objectFit = "cover";
           else if (attrs.mode === "widthFix") el.style.height = "auto";
         } else if (tag === "input") {
+          if (key) el.setAttribute("data-uid", key);
           const type = attrs.type || "text";
           el.setAttribute("type", type === "number" ? "text" : type);
           if (type === "number") el.setAttribute("inputmode", "decimal");
@@ -667,13 +677,14 @@
           el.value = val == null ? "" : String(val);
           el.className = "wx-input";
         } else if (tag === "textarea") {
+          if (key) el.setAttribute("data-uid", key);
           if (attrs.placeholder) el.setAttribute("placeholder", String(attrValue(node, "placeholder", scope) || ""));
           if (attrs.maxlength && attrs.maxlength !== "-1") el.setAttribute("maxlength", String(attrs.maxlength));
           const val = attrValue(node, "value", scope);
           el.value = val == null ? "" : String(val);
           el.className = "wx-textarea";
         } else if (tag === "picker") {
-          el.className = "wx-picker";
+          el.className = "wx-picker sa-tap";
         } else if (tag === "scroll-view") {
           el.className = "wx-view wx-scroll" + ("scroll-x" in attrs ? " wx-scroll-x" : "") + ("scroll-y" in attrs ? " wx-scroll-y" : "");
         } else {
@@ -739,18 +750,31 @@
           path.unshift(Array.prototype.indexOf.call(parent.children, n));
           n = parent;
         }
-        return { page: scope.getAttribute("data-page"), path };
+        return { page: scope.getAttribute("data-page"), path, uid: el.getAttribute("data-uid") || "" };
+      }
+      var composingEl = null;
+      function isComposingEl(el) {
+        return composingEl === el || el && el.__composing;
       }
       function snapshotInput(el) {
         const info = inputPathOf(el);
         if (!info) return;
+        const start = el.selectionStart || 0;
+        const end = el.selectionEnd || 0;
         pendingInput = {
           page: info.page,
           path: info.path,
+          uid: info.uid,
           value: el.value,
-          start: el.selectionStart || 0,
-          end: el.selectionEnd || 0
+          start,
+          end
         };
+        if (focusInfo && focusInfo.page === info.page && (focusInfo.uid && focusInfo.uid === info.uid || !focusInfo.uid)) {
+          focusInfo.path = info.path;
+          focusInfo.uid = info.uid;
+          focusInfo.start = start;
+          focusInfo.end = end;
+        }
       }
       function rememberFocus(el) {
         if (!el || !el.closest) return;
@@ -759,6 +783,7 @@
         focusInfo = {
           page: info.page,
           path: info.path,
+          uid: info.uid,
           start: el.selectionStart || 0,
           end: el.selectionEnd || 0
         };
@@ -770,15 +795,28 @@
           focusInfo = null;
           return;
         }
-        let n = scope;
-        for (const i of focusInfo.path) {
-          if (!n || !n.children || !n.children[i]) {
+        let n = null;
+        if (focusInfo.uid) {
+          try {
+            n = scope.querySelector('[data-uid="' + focusInfo.uid.replace(/"/g, '\\"') + '"]');
+          } catch (e) {
             n = null;
-            break;
           }
-          n = n.children[i];
         }
-        if (n && n.focus) {
+        if (!n) {
+          let cur = scope;
+          for (const i of focusInfo.path) {
+            if (!cur || !cur.children || !cur.children[i]) {
+              cur = null;
+              break;
+            }
+            cur = cur.children[i];
+          }
+          n = cur;
+        }
+        if (n && n.focus && n.tagName !== "DIV") {
+          if (isComposingEl(n) || composingEl) return;
+          if (document.activeElement === n) return;
           restoringFocus = true;
           try {
             n.focus();
@@ -826,7 +864,7 @@
           if (oldNode.getAttribute("placeholder") !== newNode.getAttribute("placeholder")) {
             oldNode.setAttribute("placeholder", newNode.getAttribute("placeholder") || "");
           }
-          if (document.activeElement !== oldNode) {
+          if (document.activeElement !== oldNode && !isComposingEl(oldNode)) {
             if (oldNode.value !== newNode.value) oldNode.value = newNode.value;
           }
           return oldNode;
@@ -1113,6 +1151,9 @@
       }
       var metaList = [];
       function loadPage(route, query, mode) {
+        focusInfo = null;
+        pendingInput = null;
+        composingEl = null;
         const m = findMeta(route);
         if (!m) {
           toast("\u9875\u9762\u4E0D\u5B58\u5728\uFF1A" + route);
@@ -1186,16 +1227,33 @@
           if (restoringFocus) return;
           rememberFocus(t);
         }, true);
+        document.addEventListener("compositionstart", (ev) => {
+          const t = ev.target;
+          if (!t || !t.closest) return;
+          if (t.tagName !== "INPUT" && t.tagName !== "TEXTAREA") return;
+          composingEl = t;
+          t.__composing = true;
+        }, true);
+        document.addEventListener("compositionend", (ev) => {
+          const t = ev.target;
+          if (!t || !t.closest) return;
+          if (t.tagName !== "INPUT" && t.tagName !== "TEXTAREA") return;
+          if (composingEl === t) composingEl = null;
+          t.__composing = false;
+          snapshotInput(t);
+        }, true);
         document.addEventListener("input", (ev) => {
           const t = ev.target;
           if (!t || !t.closest) return;
           if (t.tagName !== "INPUT" && t.tagName !== "TEXTAREA") return;
+          if (ev.isComposing || isComposingEl(t)) return;
           snapshotInput(t);
         }, true);
         document.addEventListener("keyup", (ev) => {
           const t = ev.target;
           if (!t || !t.closest) return;
           if (t.tagName !== "INPUT" && t.tagName !== "TEXTAREA") return;
+          if (isComposingEl(t)) return;
           snapshotInput(t);
         }, true);
         document.addEventListener("pointerdown", (ev) => {
@@ -1204,7 +1262,9 @@
             focusInfo = null;
             return;
           }
-          if (t.tagName !== "INPUT" && t.tagName !== "TEXTAREA") focusInfo = null;
+          const isField = t.tagName === "INPUT" || t.tagName === "TEXTAREA";
+          if (isField && document.activeElement === t) return;
+          focusInfo = null;
         }, true);
       }
       function boot(meta2, astMap) {
