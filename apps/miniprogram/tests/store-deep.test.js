@@ -74,14 +74,22 @@ ok('旧技能缺省 whyLearn 为空串', (function () {
 })());
 
 // ---- round-trip：导出→清空→导入逐字段一致 ----
+// FR-23 起导出是带壳载荷 {format, exportedAt, schemaVersion, data}，data 才是状态本体
 var dumped = store.exportData().data;
-var beforeObj = JSON.parse(dumped);
-ok('导出含 schemaVersion=3', beforeObj.schemaVersion === 3);
+var dumpedObj = JSON.parse(dumped);
+var beforeObj = dumpedObj.data;
+ok('导出是带壳载荷（含 format/exportedAt/data）', dumpedObj.format === 'skill-atlas-backup' && typeof dumpedObj.exportedAt === 'string' && !!dumpedObj.data);
+ok('导出含 schemaVersion=4', dumpedObj.schemaVersion === 4 && beforeObj.schemaVersion === 4);
 ok('清空成功', store.clearAll().error === null);
 ok('导入成功', store.importData(dumped).error === null);
-var afterObj = JSON.parse(store.exportData().data);
+var afterObj = JSON.parse(store.exportData().data).data;
 ok('round-trip 技能数一致', afterObj.skills.length === beforeObj.skills.length);
-ok('round-trip 逐字段一致', JSON.stringify(afterObj) === JSON.stringify(beforeObj));
+// rev 是写入版本号：导入本身是一次写入，必然前进；其余字段逐项一致
+ok('round-trip 除 rev 外逐字段一致', (function () {
+  var a = JSON.parse(JSON.stringify(afterObj)); var b = JSON.parse(JSON.stringify(beforeObj));
+  delete a.rev; delete b.rev;
+  return JSON.stringify(a) === JSON.stringify(b);
+})());
 ok('坏 JSON 导入报错', store.importData('{bad').error === 'INVALID_JSON');
 ok('坏结构导入报错', store.importData('{"foo":1}').error === 'INVALID_FORMAT');
 
@@ -165,7 +173,7 @@ ok('合法计划可创建', store.addPlan({ title: '练 20 分钟搓球', skillI
 
 // ---- V2.0 数据层改进：级联删除 / checkin 升级 / 印章落库 / goal 事件 ----
 env = freshStore(); store = env.store; KEY = store.STORAGE_KEY; store.init();
-ok('schemaVersion 升到 v3', store.getState().data.schemaVersion === 3);
+ok('schemaVersion 升到 v4', store.getState().data.schemaVersion === 4);
 ok('删除技能级联清理练习记录与计划', (function () {
   var before = store.getState().data.stats.totalCheckins;
   var tennisCk = store.getState().data.checkins.filter(function (c) { return c.skillId === 'sk_tennis'; }).length;
@@ -239,11 +247,14 @@ ok('完成子目标用 goal 事件类型', (function () {
   var ev = r.data.events.filter(function (e) { return e.type === 'goal'; });
   return r.error === null && ev.length >= 1 && ev[0].text.indexOf('完成子目标') >= 0;
 })());
-ok('v3 字段齐全时 round-trip 仍逐字段一致', (function () {
+ok('v4 字段齐全时 round-trip 仍逐字段一致（rev 除外）', (function () {
   var dumped = store.exportData().data;
   store.clearAll();
   store.importData(dumped);
-  return JSON.stringify(JSON.parse(store.exportData().data)) === JSON.stringify(JSON.parse(dumped));
+  var a = JSON.parse(store.exportData().data).data;
+  var b = JSON.parse(dumped).data;
+  delete a.rev; delete b.rev;
+  return JSON.stringify(a) === JSON.stringify(b);
 })());
 
 console.log('\n=== 数据层集成测试: ' + pass + ' passed, ' + fail + ' failed ===');

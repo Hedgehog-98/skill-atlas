@@ -115,7 +115,7 @@ ok('清空确实清掉了内容', store.getState().data.skills.length === 0);
 // 注意顺序：上面刚 clearAll 过，先恢复一份内容再导出，否则导出的是空库
 store.resetToSeed();
 var json = JSON.parse(store.exportData().data);
-ok('导出的 JSON 含 theme', json.theme === 'indigo');
+ok('导出的 JSON 含 theme', json.data.theme === 'indigo');
 store.setTheme('ink');
 store.importData(JSON.stringify(json));
 ok('导入后主题被恢复为 indigo', store.getState().data.theme === 'indigo');

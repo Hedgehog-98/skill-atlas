@@ -51,7 +51,7 @@ ok('recordExport 返回新计数 1', r1.error === null && r1.data === 1);
 ok('计数落盘到 stats.exportCount', store.getState().data.stats.exportCount === 1);
 store.recordExport();
 ok('再次导出累计到 2', store.getState().data.stats.exportCount === 2);
-ok('导出次数写进导出的 JSON', JSON.parse(store.exportData().data).exportCount === 2);
+ok('导出次数写进导出的 JSON', JSON.parse(store.exportData().data).data.exportCount === 2);
 
 // 恢复示例 / 清空内容是清内容，不清行为记录
 store.resetToSeed();

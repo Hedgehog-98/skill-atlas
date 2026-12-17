@@ -3,7 +3,10 @@
 
 // v3：练习记录升级（content/duration/note/goalId）、成就印落库 earnedAt、
 // 技能印保留历史（badgeHistory）、导出计数 exportCount。迁移负责补全旧数据，round-trip 不再产生变更。
-var SCHEMA_VERSION = 3;
+// v4（2026-12-17，FR-21/22/23 · v1.1 数据地基）：
+//   · 记录级 updatedAt（ISO 时间串，毫秒）/ deletedAt（'' = 未删；非空 = 软删除）
+//   · state.rev（每次成功写入 +1）、state.deviceId（设备标识，随机串不含 PII）
+var SCHEMA_VERSION = 4;
 var SINGLE_KEY_LIMIT = 1048576;   // 1MB，微信官方单 key 上限
 var TOTAL_LIMIT = 10485760;        // 10MB，微信官方总上限
 var WARN_RATIO = 0.8;
@@ -21,7 +24,10 @@ function safeArray(v) { return Array.isArray(v) ? v : []; }
 
 function findById(list, id) {
   var l = safeArray(list);
-  for (var i = 0; i < l.length; i++) if (l[i] && l[i].id === id) return l[i];
+  for (var i = 0; i < l.length; i++) {
+    var r = l[i];
+    if (r && r.id === id && !r.deletedAt) return r;
+  }
   return null;
 }
 
@@ -30,6 +36,30 @@ function todayStr() {
   var m = (d.getMonth() + 1) < 10 ? '0' + (d.getMonth() + 1) : '' + (d.getMonth() + 1);
   var day = d.getDate() < 10 ? '0' + d.getDate() : '' + d.getDate();
   return d.getFullYear() + '-' + m + '-' + day;
+}
+
+function padNum(n, w) {
+  var s = '' + n;
+  while (s.length < w) s = '0' + s;
+  return s;
+}
+
+// ISO 时间串（本地时区，精确到毫秒）：2026-12-17T15:45:00.123+08:00
+// FR-21 时间口径：记录级 updatedAt / deletedAt 与 FR-23 的 exportedAt 统一用它。
+// 与业务日期 date（YYYY-MM-DD）分工，不混用。
+function isoNow(ms) {
+  var d = (typeof ms === 'number' && isFinite(ms)) ? new Date(ms) : new Date();
+  var off = -d.getTimezoneOffset();
+  var sign = off >= 0 ? '+' : '-';
+  var abs = Math.abs(off);
+  return d.getFullYear() + '-' + padNum(d.getMonth() + 1, 2) + '-' + padNum(d.getDate(), 2) +
+    'T' + padNum(d.getHours(), 2) + ':' + padNum(d.getMinutes(), 2) + ':' + padNum(d.getSeconds(), 2) + '.' + padNum(d.getMilliseconds(), 3) +
+    sign + padNum(Math.floor(abs / 60), 2) + ':' + padNum(abs % 60, 2);
+}
+
+// 设备标识：随机串，不含任何用户身份信息（openid / 手机号 / 机型一律不进）
+function genDeviceId() {
+  return 'dev_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 }
 
 // 视图状态：done > locked（前置未完成）> active。todo 归一为 active。
@@ -107,7 +137,8 @@ function wouldCreateCycle(skills, id, prereqIds) {
 
 // 徽章证据链：点亮瞬间固化子目标快照、前置完成情况、时间戳、动机备注。
 function buildBadgeEvidence(skill, allSkills, litAt) {
-  var gs = safeArray(skill && skill.goals);
+  // FR-21：已软删的子目标不进证据快照
+  var gs = aliveList(skill && skill.goals);
   var goals = [];
   for (var i = 0; i < gs.length; i++) {
     var g = gs[i] || {};
@@ -140,6 +171,10 @@ function migrateState(raw) {
   var changes = [];
   var state = (raw && typeof raw === 'object' && !Array.isArray(raw)) ? raw : {};
   if (!state.schemaVersion) { state.schemaVersion = SCHEMA_VERSION; changes.push('补 schemaVersion'); }
+  else if (typeof state.schemaVersion === 'number' && state.schemaVersion < SCHEMA_VERSION) {
+    changes.push('schemaVersion ' + state.schemaVersion + ' → ' + SCHEMA_VERSION);
+    state.schemaVersion = SCHEMA_VERSION;
+  }
   if (!Array.isArray(state.skills)) { state.skills = []; changes.push('补 skills'); }
   if (!Array.isArray(state.events)) { state.events = []; changes.push('补 events'); }
   if (!Array.isArray(state.checkins)) { state.checkins = []; changes.push('补 checkins'); }
@@ -159,6 +194,18 @@ function migrateState(raw) {
   if (typeof state.exportCount !== 'number' || !isFinite(state.exportCount) || state.exportCount < 0) {
     state.exportCount = 0; changes.push('补 exportCount');
   }
+  // ---- v4：状态级 rev / deviceId（FR-22）与记录级 updatedAt / deletedAt（FR-21）----
+  // 迁移统一用同一个时间戳：同一次迁移出来的旧记录 updatedAt 相同，这是预期行为
+  // （它们确实「同一刻被迁移」），不代表修改先后。
+  var MIGRATE_AT = isoNow();
+  if (typeof state.rev !== 'number' || !isFinite(state.rev) || state.rev < 0) {
+    state.rev = 0; changes.push('补 rev');
+  } else {
+    state.rev = Math.floor(state.rev);
+  }
+  if (typeof state.deviceId !== 'string' || !state.deviceId) {
+    state.deviceId = genDeviceId(); changes.push('补 deviceId');
+  }
 
   // 练习记录升级：旧 checkin 只有 id/skillId/date，补齐四个业务字段。
   for (var ci = 0; ci < state.checkins.length; ci++) {
@@ -168,6 +215,16 @@ function migrateState(raw) {
     if (typeof ck.note !== 'string') { ck.note = ''; changes.push('补打卡 note'); }
     if (typeof ck.goalId !== 'string') { ck.goalId = ''; changes.push('补打卡 goalId'); }
     if (typeof ck.duration !== 'number' || ck.duration < 0) { ck.duration = 0; changes.push('补打卡 duration'); }
+    if (typeof ck.updatedAt !== 'string' || !ck.updatedAt) { ck.updatedAt = MIGRATE_AT; changes.push('补打卡 updatedAt'); }
+    if (typeof ck.deletedAt !== 'string') { ck.deletedAt = ''; changes.push('补打卡 deletedAt'); }
+  }
+
+  // 计划：补 updatedAt / deletedAt（FR-21）
+  for (var pi = 0; pi < state.plans.length; pi++) {
+    var pl = state.plans[pi];
+    if (!pl || typeof pl !== 'object') { state.plans[pi] = null; changes.push('修复计划#' + pi); continue; }
+    if (typeof pl.updatedAt !== 'string' || !pl.updatedAt) { pl.updatedAt = MIGRATE_AT; changes.push('补计划 updatedAt'); }
+    if (typeof pl.deletedAt !== 'string') { pl.deletedAt = ''; changes.push('补计划 deletedAt'); }
   }
 
   for (var i = 0; i < state.skills.length; i++) {
@@ -183,6 +240,8 @@ function migrateState(raw) {
     // 别名与常用库来源：只给新字段缺省的技能补空，不改变已有值
     if (!Array.isArray(s.aliases)) { s.aliases = []; changes.push('补 aliases'); }
     if (typeof s.commonId !== 'string') { s.commonId = ''; changes.push('补 commonId'); }
+    if (typeof s.updatedAt !== 'string' || !s.updatedAt) { s.updatedAt = MIGRATE_AT; changes.push('补技能 updatedAt'); }
+    if (typeof s.deletedAt !== 'string') { s.deletedAt = ''; changes.push('补技能 deletedAt'); }
     if (!('badge' in s)) {
       s.badge = s.status === 'done' ? buildBadgeEvidence(s, state.skills, s.completedAt || state.createdAt) : null;
       changes.push('补 badge');
@@ -199,6 +258,8 @@ function migrateState(raw) {
       if (!g.id) g.id = 'g_' + i + '_' + j;
       if (typeof g.text !== 'string') g.text = '';
       g.done = !!g.done;
+      if (typeof g.updatedAt !== 'string' || !g.updatedAt) { g.updatedAt = MIGRATE_AT; changes.push('补子目标 updatedAt'); }
+      if (typeof g.deletedAt !== 'string') { g.deletedAt = ''; changes.push('补子目标 deletedAt'); }
     }
   }
   return { state: state, version: SCHEMA_VERSION, changes: changes, changed: changes.length > 0 };
@@ -289,6 +350,37 @@ function errorText(code) {
   return ERROR_TEXT[code] || ('操作失败（' + code + '）');
 }
 
+// 软删除过滤（FR-21 R6）：deletedAt 非空的记录视同不存在。
+// 所有读取路径（列表、搜索、统计、视图派生、徽章/成就计算）统一走这里，避免「删了还出现」。
+function isAlive(rec) {
+  return !!rec && typeof rec === 'object' && !rec.deletedAt;
+}
+
+// 从数组中过滤掉软删记录（不改原数组，返回新数组）
+function aliveList(list) {
+  var arr = safeArray(list);
+  var out = [];
+  for (var i = 0; i < arr.length; i++) if (isAlive(arr[i])) out.push(arr[i]);
+  return out;
+}
+
+// 给一条记录打「已修改」标记：刷新 updatedAt，保留 deletedAt
+function touch(rec, at) {
+  if (!rec || typeof rec !== 'object') return rec;
+  rec.updatedAt = at || isoNow();
+  if (typeof rec.deletedAt !== 'string') rec.deletedAt = '';
+  return rec;
+}
+
+// 给一条记录打「已删除」标记：deletedAt = 现在，同时刷新 updatedAt
+function softDelete(rec, at) {
+  if (!rec || typeof rec !== 'object') return rec;
+  var t = at || isoNow();
+  rec.deletedAt = t;
+  rec.updatedAt = t;
+  return rec;
+}
+
 module.exports = {
   SCHEMA_VERSION: SCHEMA_VERSION,
   ERROR_TEXT: ERROR_TEXT,
@@ -305,5 +397,11 @@ module.exports = {
   migrateState: migrateState,
   activeWeeks: activeWeeks,
   measureStorage: measureStorage,
-  sanitizeText: sanitizeText
+  sanitizeText: sanitizeText,
+  isoNow: isoNow,
+  genDeviceId: genDeviceId,
+  isAlive: isAlive,
+  aliveList: aliveList,
+  touch: touch,
+  softDelete: softDelete
 };

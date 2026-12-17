@@ -1336,7 +1336,7 @@
   // ../miniprogram/utils/rules.js
   var require_rules = __commonJS({
     "../miniprogram/utils/rules.js"(exports, module) {
-      var SCHEMA_VERSION = 3;
+      var SCHEMA_VERSION = 4;
       var SINGLE_KEY_LIMIT = 1048576;
       var TOTAL_LIMIT = 10485760;
       var WARN_RATIO = 0.8;
@@ -1351,7 +1351,10 @@
       }
       function findById(list, id) {
         var l = safeArray(list);
-        for (var i = 0; i < l.length; i++) if (l[i] && l[i].id === id) return l[i];
+        for (var i = 0; i < l.length; i++) {
+          var r = l[i];
+          if (r && r.id === id && !r.deletedAt) return r;
+        }
         return null;
       }
       function todayStr() {
@@ -1359,6 +1362,21 @@
         var m = d.getMonth() + 1 < 10 ? "0" + (d.getMonth() + 1) : "" + (d.getMonth() + 1);
         var day = d.getDate() < 10 ? "0" + d.getDate() : "" + d.getDate();
         return d.getFullYear() + "-" + m + "-" + day;
+      }
+      function padNum(n, w) {
+        var s = "" + n;
+        while (s.length < w) s = "0" + s;
+        return s;
+      }
+      function isoNow(ms) {
+        var d = typeof ms === "number" && isFinite(ms) ? new Date(ms) : /* @__PURE__ */ new Date();
+        var off = -d.getTimezoneOffset();
+        var sign = off >= 0 ? "+" : "-";
+        var abs = Math.abs(off);
+        return d.getFullYear() + "-" + padNum(d.getMonth() + 1, 2) + "-" + padNum(d.getDate(), 2) + "T" + padNum(d.getHours(), 2) + ":" + padNum(d.getMinutes(), 2) + ":" + padNum(d.getSeconds(), 2) + "." + padNum(d.getMilliseconds(), 3) + sign + padNum(Math.floor(abs / 60), 2) + ":" + padNum(abs % 60, 2);
+      }
+      function genDeviceId() {
+        return "dev_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
       }
       function viewState(skill, allSkills) {
         if (!skill || typeof skill !== "object") return STATES.locked;
@@ -1426,7 +1444,7 @@
         return detectCycle(virtual) !== null;
       }
       function buildBadgeEvidence(skill, allSkills, litAt) {
-        var gs = safeArray(skill && skill.goals);
+        var gs = aliveList(skill && skill.goals);
         var goals = [];
         for (var i = 0; i < gs.length; i++) {
           var g = gs[i] || {};
@@ -1459,6 +1477,9 @@
         if (!state.schemaVersion) {
           state.schemaVersion = SCHEMA_VERSION;
           changes.push("\u8865 schemaVersion");
+        } else if (typeof state.schemaVersion === "number" && state.schemaVersion < SCHEMA_VERSION) {
+          changes.push("schemaVersion " + state.schemaVersion + " \u2192 " + SCHEMA_VERSION);
+          state.schemaVersion = SCHEMA_VERSION;
         }
         if (!Array.isArray(state.skills)) {
           state.skills = [];
@@ -1500,6 +1521,17 @@
           state.exportCount = 0;
           changes.push("\u8865 exportCount");
         }
+        var MIGRATE_AT = isoNow();
+        if (typeof state.rev !== "number" || !isFinite(state.rev) || state.rev < 0) {
+          state.rev = 0;
+          changes.push("\u8865 rev");
+        } else {
+          state.rev = Math.floor(state.rev);
+        }
+        if (typeof state.deviceId !== "string" || !state.deviceId) {
+          state.deviceId = genDeviceId();
+          changes.push("\u8865 deviceId");
+        }
         for (var ci = 0; ci < state.checkins.length; ci++) {
           var ck = state.checkins[ci];
           if (!ck || typeof ck !== "object") {
@@ -1522,6 +1554,30 @@
           if (typeof ck.duration !== "number" || ck.duration < 0) {
             ck.duration = 0;
             changes.push("\u8865\u6253\u5361 duration");
+          }
+          if (typeof ck.updatedAt !== "string" || !ck.updatedAt) {
+            ck.updatedAt = MIGRATE_AT;
+            changes.push("\u8865\u6253\u5361 updatedAt");
+          }
+          if (typeof ck.deletedAt !== "string") {
+            ck.deletedAt = "";
+            changes.push("\u8865\u6253\u5361 deletedAt");
+          }
+        }
+        for (var pi = 0; pi < state.plans.length; pi++) {
+          var pl = state.plans[pi];
+          if (!pl || typeof pl !== "object") {
+            state.plans[pi] = null;
+            changes.push("\u4FEE\u590D\u8BA1\u5212#" + pi);
+            continue;
+          }
+          if (typeof pl.updatedAt !== "string" || !pl.updatedAt) {
+            pl.updatedAt = MIGRATE_AT;
+            changes.push("\u8865\u8BA1\u5212 updatedAt");
+          }
+          if (typeof pl.deletedAt !== "string") {
+            pl.deletedAt = "";
+            changes.push("\u8865\u8BA1\u5212 deletedAt");
           }
         }
         for (var i = 0; i < state.skills.length; i++) {
@@ -1567,6 +1623,14 @@
             s.commonId = "";
             changes.push("\u8865 commonId");
           }
+          if (typeof s.updatedAt !== "string" || !s.updatedAt) {
+            s.updatedAt = MIGRATE_AT;
+            changes.push("\u8865\u6280\u80FD updatedAt");
+          }
+          if (typeof s.deletedAt !== "string") {
+            s.deletedAt = "";
+            changes.push("\u8865\u6280\u80FD deletedAt");
+          }
           if (!("badge" in s)) {
             s.badge = s.status === "done" ? buildBadgeEvidence(s, state.skills, s.completedAt || state.createdAt) : null;
             changes.push("\u8865 badge");
@@ -1585,6 +1649,14 @@
             if (!g.id) g.id = "g_" + i + "_" + j;
             if (typeof g.text !== "string") g.text = "";
             g.done = !!g.done;
+            if (typeof g.updatedAt !== "string" || !g.updatedAt) {
+              g.updatedAt = MIGRATE_AT;
+              changes.push("\u8865\u5B50\u76EE\u6807 updatedAt");
+            }
+            if (typeof g.deletedAt !== "string") {
+              g.deletedAt = "";
+              changes.push("\u8865\u5B50\u76EE\u6807 deletedAt");
+            }
           }
         }
         return { state, version: SCHEMA_VERSION, changes, changed: changes.length > 0 };
@@ -1669,6 +1741,28 @@
         if (!code) return "";
         return ERROR_TEXT[code] || "\u64CD\u4F5C\u5931\u8D25\uFF08" + code + "\uFF09";
       }
+      function isAlive(rec) {
+        return !!rec && typeof rec === "object" && !rec.deletedAt;
+      }
+      function aliveList(list) {
+        var arr = safeArray(list);
+        var out = [];
+        for (var i = 0; i < arr.length; i++) if (isAlive(arr[i])) out.push(arr[i]);
+        return out;
+      }
+      function touch(rec, at) {
+        if (!rec || typeof rec !== "object") return rec;
+        rec.updatedAt = at || isoNow();
+        if (typeof rec.deletedAt !== "string") rec.deletedAt = "";
+        return rec;
+      }
+      function softDelete(rec, at) {
+        if (!rec || typeof rec !== "object") return rec;
+        var t = at || isoNow();
+        rec.deletedAt = t;
+        rec.updatedAt = t;
+        return rec;
+      }
       module.exports = {
         SCHEMA_VERSION,
         ERROR_TEXT,
@@ -1685,7 +1779,13 @@
         migrateState,
         activeWeeks,
         measureStorage,
-        sanitizeText
+        sanitizeText,
+        isoNow,
+        genDeviceId,
+        isAlive,
+        aliveList,
+        touch,
+        softDelete
       };
     }
   });
@@ -2639,9 +2739,12 @@
       }
       function writeState(state) {
         syncAwards(state, computeStats(state));
+        var prevRev = typeof state.rev === "number" && isFinite(state.rev) && state.rev >= 0 ? Math.floor(state.rev) : 0;
+        state.rev = prevRev + 1;
         try {
           wx.setStorageSync(STORAGE_KEY, state);
         } catch (e) {
+          state.rev = prevRev;
           return { data: null, error: "CLIENT_EXCEPTION" };
         }
         writeMirror(state);
@@ -2952,13 +3055,13 @@
         return state;
       }
       function computeStats(state) {
-        var skills = state.skills || [];
+        var skills = rules.aliveList(state.skills);
         var doneSkills = 0, activeSkills = 0, doneGoals = 0, totalGoals = 0, exp = 0;
         var domainSet = {};
         var i, j;
         for (i = 0; i < skills.length; i++) {
           var s = skills[i];
-          var gs = s.goals || [];
+          var gs = rules.aliveList(s.goals);
           for (j = 0; j < gs.length; j++) {
             totalGoals++;
             if (gs[j].done) {
@@ -2974,7 +3077,7 @@
             activeSkills++;
           }
         }
-        var checkins = state.checkins || [];
+        var checkins = rules.aliveList(state.checkins);
         exp += checkins.length * 5;
         var dateSet = {};
         for (i = 0; i < checkins.length; i++) dateSet[checkins[i].date] = 1;
@@ -3001,7 +3104,7 @@
           completionRate: skills.length ? Math.round(doneSkills / skills.length * 100) : 0,
           streak,
           totalCheckins: checkins.length,
-          totalPlans: (state.plans || []).length,
+          totalPlans: rules.aliveList(state.plans).length,
           exp,
           levelIndex,
           level: LEVELS[levelIndex],
@@ -3019,7 +3122,7 @@
         var allMet = true;
         for (var i = 0; i < prereqs.length; i++) {
           var p = findById(state.skills, prereqs[i]);
-          if (!p || p.status !== "done") {
+          if (!p || p.status !== "done" || !rules.isAlive(p)) {
             allMet = false;
             break;
           }
@@ -3028,7 +3131,7 @@
         if (skill.status === "done") viewStatus = "done";
         else if (!allMet) viewStatus = "locked";
         var doneCount = 0;
-        var gs = skill.goals || [];
+        var gs = rules.aliveList(skill.goals);
         for (var j = 0; j < gs.length; j++) if (gs[j].done) doneCount++;
         var domain = findDomain(skill.domain);
         return {
@@ -3081,7 +3184,10 @@
       }
       function findById(list, id) {
         list = list || [];
-        for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+        for (var i = 0; i < list.length; i++) {
+          var r = list[i];
+          if (r && r.id === id && rules.isAlive(r)) return r;
+        }
         return null;
       }
       function findDomain(id) {
@@ -3099,18 +3205,19 @@
         return { data: decorateState(state), error: null };
       }
       function decorateState(state) {
+        var aliveSkills = rules.aliveList(state.skills);
         var decorated = [];
-        for (var i = 0; i < state.skills.length; i++) decorated.push(decorateSkill(state.skills[i], state));
+        for (var i = 0; i < aliveSkills.length; i++) decorated.push(decorateSkill(aliveSkills[i], state));
         var stats = computeStats(state);
         var badges = computeBadges(state, stats);
         return {
           schemaVersion: state.schemaVersion || SCHEMA_VERSION,
           profile: state.profile,
           skills: decorated,
-          rawSkills: state.skills,
+          rawSkills: aliveSkills,
           events: state.events || [],
-          plans: state.plans || [],
-          checkins: state.checkins || [],
+          plans: rules.aliveList(state.plans),
+          checkins: rules.aliveList(state.checkins),
           stats,
           badges,
           domains: DOMAINS,
@@ -3118,12 +3225,15 @@
           commonSkills: COMMON_SKILLS,
           levels: LEVELS,
           theme: require_theme().normalize(state.theme),
-          createdAt: state.createdAt
+          createdAt: state.createdAt,
+          // FR-22：版本与设备标识对外可读（不展示给用户，仅排障/同步用）
+          rev: typeof state.rev === "number" && isFinite(state.rev) && state.rev >= 0 ? Math.floor(state.rev) : 0,
+          deviceId: typeof state.deviceId === "string" ? state.deviceId : ""
         };
       }
       function computeBadges(state, stats) {
         var earnedMap = {};
-        var skills = state.skills || [];
+        var skills = rules.aliveList(state.skills);
         for (var i = 0; i < skills.length; i++) {
           if (skills[i].status === "done") earnedMap["skill_" + skills[i].id] = 1;
         }
@@ -3206,10 +3316,11 @@
           if (!findById(state.skills, pre[pi])) return { data: null, error: "INVALID_PREREQ" };
         }
         var domain = findDomain(payload.domain) || DOMAINS[DOMAINS.length - 1];
+        var nowIso = rules.isoNow();
         var goals = [];
         var rawGoals = payload.goals || [];
         for (var i = 0; i < rawGoals.length; i++) {
-          if (rawGoals[i]) goals.push({ id: uid("g"), text: rules.sanitizeText(rawGoals[i], 60), done: false });
+          if (rawGoals[i]) goals.push({ id: uid("g"), text: rules.sanitizeText(rawGoals[i], 60), done: false, updatedAt: nowIso, deletedAt: "" });
         }
         var skill = {
           id: uid("sk"),
@@ -3229,7 +3340,9 @@
           badge: null,
           createdAt: todayStr(),
           completedAt: "",
-          color: domain.color
+          color: domain.color,
+          updatedAt: nowIso,
+          deletedAt: ""
         };
         state.skills.push(skill);
         pushEvent(state, skill.id, "create", "\u521B\u5EFA\u6280\u80FD\u300C" + skill.name + "\u300D");
@@ -3240,6 +3353,8 @@
         var state = ensureState();
         var skill = findById(state.skills, id);
         if (!skill) return { data: null, error: "NOT_FOUND_OR_FORBIDDEN" };
+        var nowIso = rules.isoNow();
+        var dirty = false;
         if (payload.prereqIds !== void 0) {
           var pre = payload.prereqIds || [];
           for (var pi = 0; pi < pre.length; pi++) {
@@ -3247,64 +3362,144 @@
             if (!findById(state.skills, pre[pi])) return { data: null, error: "INVALID_PREREQ" };
           }
           if (rules.wouldCreateCycle(state.skills, id, pre)) return { data: null, error: "CYCLE_DETECTED" };
+          if (JSON.stringify(skill.prereqIds || []) !== JSON.stringify(pre)) dirty = true;
           skill.prereqIds = pre;
         }
-        if (payload.name !== void 0) skill.name = rules.sanitizeText(payload.name, 40) || skill.name;
-        if (payload.icon !== void 0) skill.icon = payload.icon;
+        if (payload.name !== void 0) {
+          var nn = rules.sanitizeText(payload.name, 40) || skill.name;
+          if (nn !== skill.name) dirty = true;
+          skill.name = nn;
+        }
+        if (payload.icon !== void 0) {
+          if (payload.icon !== skill.icon) dirty = true;
+          skill.icon = payload.icon;
+        }
         if (payload.domain !== void 0) {
           var d = findDomain(payload.domain);
+          if (skill.domain !== payload.domain) dirty = true;
           skill.domain = payload.domain;
           skill.color = d ? d.color : skill.color;
         }
-        if (payload.levelGoal !== void 0) skill.levelGoal = payload.levelGoal;
-        if (payload.goal !== void 0) skill.goal = rules.sanitizeText(payload.goal, 120);
-        if (payload.whyLearn !== void 0) skill.whyLearn = rules.sanitizeText(payload.whyLearn, 120);
-        if (payload.motif !== void 0) skill.motif = rules.sanitizeText(payload.motif, 20);
-        if (payload.aliases !== void 0) skill.aliases = cleanAliases(payload.aliases);
-        if (payload.commonId !== void 0) skill.commonId = rules.sanitizeText(payload.commonId, 40);
+        if (payload.levelGoal !== void 0) {
+          if (payload.levelGoal !== skill.levelGoal) dirty = true;
+          skill.levelGoal = payload.levelGoal;
+        }
+        if (payload.goal !== void 0) {
+          var ng0 = rules.sanitizeText(payload.goal, 120);
+          if (ng0 !== skill.goal) dirty = true;
+          skill.goal = ng0;
+        }
+        if (payload.whyLearn !== void 0) {
+          var nw0 = rules.sanitizeText(payload.whyLearn, 120);
+          if (nw0 !== (skill.whyLearn || "")) dirty = true;
+          skill.whyLearn = nw0;
+        }
+        if (payload.motif !== void 0) {
+          var nm0 = rules.sanitizeText(payload.motif, 20);
+          if (nm0 !== (skill.motif || "")) dirty = true;
+          skill.motif = nm0;
+        }
+        if (payload.aliases !== void 0) {
+          skill.aliases = cleanAliases(payload.aliases);
+          dirty = true;
+        }
+        if (payload.commonId !== void 0) {
+          var nc0 = rules.sanitizeText(payload.commonId, 40);
+          if (nc0 !== (skill.commonId || "")) dirty = true;
+          skill.commonId = nc0;
+        }
         if (payload.goals !== void 0) {
-          var old = skill.goals || [];
+          var existing = skill.goals || [];
           var ng = [];
+          var dirtyGoals = false;
+          var seenIds = {};
           for (var i = 0; i < payload.goals.length; i++) {
             var g = payload.goals[i];
-            if (typeof g === "string") ng.push({ id: uid("g"), text: rules.sanitizeText(g, 60), done: false });
-            else {
-              var prev = findById(old, g.id);
-              ng.push({ id: g.id || uid("g"), text: rules.sanitizeText(g.text, 60), done: prev ? prev.done : false });
+            if (typeof g === "string") {
+              ng.push({ id: uid("g"), text: rules.sanitizeText(g, 60), done: false, updatedAt: nowIso, deletedAt: "" });
+              dirtyGoals = true;
+            } else {
+              var prev = null;
+              for (var ei = 0; ei < existing.length; ei++) {
+                if (existing[ei] && existing[ei].id === g.id && rules.isAlive(existing[ei])) {
+                  prev = existing[ei];
+                  break;
+                }
+              }
+              if (prev) {
+                var nt = rules.sanitizeText(g.text, 60);
+                if (prev.text !== nt) {
+                  prev.text = nt;
+                  prev.updatedAt = nowIso;
+                  dirtyGoals = true;
+                }
+                seenIds[prev.id] = 1;
+                ng.push(prev);
+              } else {
+                var fresh = { id: g.id || uid("g"), text: rules.sanitizeText(g.text, 60), done: false, updatedAt: nowIso, deletedAt: "" };
+                seenIds[fresh.id] = 1;
+                ng.push(fresh);
+                dirtyGoals = true;
+              }
             }
           }
+          for (var ei2 = 0; ei2 < existing.length; ei2++) {
+            var it = existing[ei2];
+            if (!it || typeof it !== "object") continue;
+            if (!rules.isAlive(it)) {
+              ng.push(it);
+              continue;
+            }
+            if (!seenIds[it.id]) {
+              rules.softDelete(it, nowIso);
+              ng.push(it);
+              dirtyGoals = true;
+            }
+          }
+          if (dirtyGoals) dirty = true;
           skill.goals = ng;
           var aliveIds = {};
-          for (var gj = 0; gj < ng.length; gj++) aliveIds[ng[gj].id] = 1;
+          for (var gj = 0; gj < ng.length; gj++) if (rules.isAlive(ng[gj])) aliveIds[ng[gj].id] = 1;
           for (var cj = 0; cj < (state.checkins || []).length; cj++) {
             var ck = state.checkins[cj];
             if (!ck || ck.skillId !== id) continue;
             if (ck.goalId && !aliveIds[ck.goalId]) ck.goalId = "";
           }
         }
+        if (dirty) skill.updatedAt = nowIso;
         var r = writeState(state);
         return r.error ? r : { data: decorateState(state), error: null };
       }
       function removeSkill(id) {
         var state = ensureState();
-        var idx = -1;
-        for (var i = 0; i < state.skills.length; i++) if (state.skills[i].id === id) idx = i;
-        if (idx < 0) return { data: null, error: "NOT_FOUND_OR_FORBIDDEN" };
-        var name = state.skills[idx].name;
-        state.skills.splice(idx, 1);
-        var removedCheckins = (state.checkins || []).filter(function(c) {
-          return c && c.skillId === id;
-        }).length;
-        state.checkins = (state.checkins || []).filter(function(c) {
-          return !(c && c.skillId === id);
-        });
-        state.plans = (state.plans || []).filter(function(p) {
-          return !(p && p.skillId === id);
-        });
+        var skill = findById(state.skills, id);
+        if (!skill) return { data: null, error: "NOT_FOUND_OR_FORBIDDEN" };
+        var name = skill.name;
+        var nowIso = rules.isoNow();
+        rules.softDelete(skill, nowIso);
+        var removedCheckins = 0;
+        for (var ci = 0; ci < (state.checkins || []).length; ci++) {
+          var ck = state.checkins[ci];
+          if (ck && ck.skillId === id && rules.isAlive(ck)) {
+            rules.softDelete(ck, nowIso);
+            removedCheckins++;
+          }
+        }
+        for (var pi = 0; pi < (state.plans || []).length; pi++) {
+          var pl = state.plans[pi];
+          if (pl && pl.skillId === id && rules.isAlive(pl)) rules.softDelete(pl, nowIso);
+        }
         for (var j = 0; j < state.skills.length; j++) {
-          state.skills[j].prereqIds = (state.skills[j].prereqIds || []).filter(function(x) {
+          var s = state.skills[j];
+          if (!s || !rules.isAlive(s)) continue;
+          var before = s.prereqIds || [];
+          var after = before.filter(function(x) {
             return x !== id;
           });
+          if (after.length !== before.length) {
+            s.prereqIds = after;
+            s.updatedAt = nowIso;
+          }
         }
         pushEvent(state, id, "remove", "\u5220\u9664\u6280\u80FD\u300C" + name + "\u300D" + (removedCheckins ? "\uFF0C\u540C\u65F6\u6E05\u7406 " + removedCheckins + " \u6761\u7EC3\u4E60\u8BB0\u5F55" : ""));
         var r = writeState(state);
@@ -3319,6 +3514,7 @@
         if (skill.status === "done") return { data: decorateState(state), error: "ALREADY_DONE" };
         if (rules.viewState(skill, state.skills) === "locked") return { data: null, error: "LOCKED" };
         g.done = !g.done;
+        g.updatedAt = rules.isoNow();
         if (g.done) pushEvent(state, skillId, "goal", "\u5B8C\u6210\u5B50\u76EE\u6807\uFF1A" + g.text);
         var r = writeState(state);
         return r.error ? r : { data: decorateState(state), error: null };
@@ -3328,9 +3524,16 @@
         var skill = findById(state.skills, skillId);
         var guard = rules.guardTransition(skill, "complete", state.skills);
         if (!guard.ok) return { data: decorateState(state), error: guard.code };
+        var nowIso = rules.isoNow();
         skill.status = guard.to;
         skill.completedAt = todayStr();
-        for (var i = 0; i < skill.goals.length; i++) skill.goals[i].done = true;
+        skill.updatedAt = nowIso;
+        for (var i = 0; i < skill.goals.length; i++) {
+          if (rules.isAlive(skill.goals[i])) {
+            skill.goals[i].done = true;
+            skill.goals[i].updatedAt = nowIso;
+          }
+        }
         skill.badge = rules.buildBadgeEvidence(skill, state.skills, todayStr());
         if (!Array.isArray(skill.badgeHistory)) skill.badgeHistory = [];
         skill.badgeHistory.push(skill.badge);
@@ -3345,6 +3548,7 @@
         if (!guard.ok) return { data: decorateState(state), error: guard.code };
         skill.status = guard.to;
         skill.completedAt = "";
+        skill.updatedAt = rules.isoNow();
         if (skill.badge && typeof skill.badge === "object") {
           if (!Array.isArray(skill.badgeHistory)) skill.badgeHistory = [];
           var dup = false;
@@ -3378,7 +3582,9 @@
           content,
           note,
           duration,
-          goalId
+          goalId,
+          updatedAt: rules.isoNow(),
+          deletedAt: ""
         });
         var label = content || note || skill.name;
         pushEvent(state, skillId, "checkin", "\u7EC3\u4E60\uFF1A" + rules.sanitizeText(label, 50));
@@ -3397,7 +3603,9 @@
           skillId,
           title,
           date: payload.date || todayStr(),
-          done: false
+          done: false,
+          updatedAt: rules.isoNow(),
+          deletedAt: ""
         });
         pushEvent(state, skillId, "plan", "\u5236\u5B9A\u8BA1\u5212\uFF1A" + title);
         var r = writeState(state);
@@ -3408,6 +3616,7 @@
         var p = findById(state.plans, planId);
         if (!p) return { data: null, error: "NOT_FOUND_OR_FORBIDDEN" };
         p.done = !p.done;
+        p.updatedAt = rules.isoNow();
         if (p.done) pushEvent(state, p.skillId, "plan", "\u5B8C\u6210\u8BA1\u5212\uFF1A" + p.title);
         var r = writeState(state);
         return r.error ? r : { data: decorateState(state), error: null };
@@ -3421,6 +3630,7 @@
         var from = typeof p.date === "string" && p.date > today ? p.date : today;
         p.date = addDays(from, n);
         p.done = false;
+        p.updatedAt = rules.isoNow();
         pushEvent(state, p.skillId, "plan", "\u987A\u5EF6\u8BA1\u5212\uFF1A" + p.title + "\uFF08\u5230 " + p.date + "\uFF09");
         var r = writeState(state);
         return r.error ? r : { data: decorateState(state), error: null };
@@ -3445,21 +3655,28 @@
           if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return { data: null, error: "INVALID_PAYLOAD" };
           p.date = date;
         }
+        p.updatedAt = rules.isoNow();
         var r = writeState(state);
         return r.error ? r : { data: decorateState(state), error: null };
       }
       function removePlan(planId) {
         var state = ensureState();
-        var idx = -1;
-        for (var i = 0; i < state.plans.length; i++) if (state.plans[i].id === planId) idx = i;
-        if (idx < 0) return { data: null, error: "NOT_FOUND_OR_FORBIDDEN" };
-        state.plans.splice(idx, 1);
+        var p = findById(state.plans, planId);
+        if (!p) return { data: null, error: "NOT_FOUND_OR_FORBIDDEN" };
+        rules.softDelete(p, rules.isoNow());
         var r = writeState(state);
         return r.error ? r : { data: decorateState(state), error: null };
       }
+      var BACKUP_FORMAT = "skill-atlas-backup";
       function exportData() {
         var state = ensureState();
-        return { data: JSON.stringify(state, null, 2), error: null };
+        var payload = {
+          format: BACKUP_FORMAT,
+          exportedAt: rules.isoNow(),
+          schemaVersion: state.schemaVersion || SCHEMA_VERSION,
+          data: state
+        };
+        return { data: JSON.stringify(payload, null, 2), error: null };
       }
       function recordExport() {
         var state = ensureState();
@@ -3474,8 +3691,22 @@
         } catch (e) {
           return { data: null, error: "INVALID_JSON" };
         }
-        if (!parsed || typeof parsed !== "object" || Array.isArray(parsed) || !Array.isArray(parsed.skills)) return { data: null, error: "INVALID_FORMAT" };
-        var migrated = rules.migrateState(parsed);
+        if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return { data: null, error: "INVALID_FORMAT" };
+        var stateObj = parsed;
+        if (parsed.format === BACKUP_FORMAT || parsed.data && typeof parsed.data === "object" && !Array.isArray(parsed.data)) {
+          if (!parsed.data || typeof parsed.data !== "object" || Array.isArray(parsed.data) || !Array.isArray(parsed.data.skills)) {
+            return { data: null, error: "INVALID_FORMAT" };
+          }
+          stateObj = parsed.data;
+        } else if (!Array.isArray(parsed.skills)) {
+          return { data: null, error: "INVALID_FORMAT" };
+        }
+        var migrated = rules.migrateState(stateObj);
+        var prev = ensureState() || {};
+        var curRev = typeof prev.rev === "number" && isFinite(prev.rev) && prev.rev >= 0 ? Math.floor(prev.rev) : 0;
+        var inRev = typeof migrated.state.rev === "number" && isFinite(migrated.state.rev) && migrated.state.rev >= 0 ? Math.floor(migrated.state.rev) : 0;
+        migrated.state.rev = Math.max(curRev, inRev);
+        if (typeof prev.deviceId === "string" && prev.deviceId) migrated.state.deviceId = prev.deviceId;
         var r = writeState(migrated.state);
         return r.error ? r : { data: decorateState(migrated.state), error: null };
       }
@@ -3485,6 +3716,8 @@
         state.theme = require_theme().normalize(prev.theme);
         state.onboarded = prev.onboarded !== false;
         state.exportCount = typeof prev.exportCount === "number" && prev.exportCount > 0 ? prev.exportCount : 0;
+        state.deviceId = typeof prev.deviceId === "string" && prev.deviceId ? prev.deviceId : rules.genDeviceId();
+        state.rev = typeof prev.rev === "number" && isFinite(prev.rev) && prev.rev >= 0 ? Math.floor(prev.rev) : 0;
         var r = writeState(state);
         return r.error ? r : { data: decorateState(state), error: null };
       }
@@ -3503,7 +3736,10 @@
           // 清空也不是第一次打开：用户已经知道这个产品怎么用了
           onboarded: prev.onboarded !== false,
           // 导出次数同样是行为记录，不随内容清空——否则 M3 指标会被一次误清归零
-          exportCount: typeof prev.exportCount === "number" && prev.exportCount > 0 ? prev.exportCount : 0
+          exportCount: typeof prev.exportCount === "number" && prev.exportCount > 0 ? prev.exportCount : 0,
+          // FR-22 R5（已拍板）：清空不清 deviceId，rev 不清零；clearAll 按一次成功写入计（writeState 里 +1）
+          deviceId: typeof prev.deviceId === "string" && prev.deviceId ? prev.deviceId : rules.genDeviceId(),
+          rev: typeof prev.rev === "number" && isFinite(prev.rev) && prev.rev >= 0 ? Math.floor(prev.rev) : 0
         };
         var r = writeState(state);
         return r.error ? r : { data: decorateState(state), error: null };

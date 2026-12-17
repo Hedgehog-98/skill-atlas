@@ -530,9 +530,13 @@ function writeState(state) {
   // 所有写路径统一固化成就：达成即记 earnedAt，之后断签也不抹除。
   // 放在写盘前一步，保证 awards 和触发它的练习/点亮在同一次写入里落盘。
   syncAwards(state, computeStats(state));
+  // FR-22 R2：每次成功写入 rev +1；写失败要回滚，不把失败算作一版（R3 只读路径不调这里）
+  var prevRev = (typeof state.rev === 'number' && isFinite(state.rev) && state.rev >= 0) ? Math.floor(state.rev) : 0;
+  state.rev = prevRev + 1;
   try {
     wx.setStorageSync(STORAGE_KEY, state);
   } catch (e) {
+    state.rev = prevRev;
     return { data: null, error: 'CLIENT_EXCEPTION' };
   }
   // Storage 成功后再落镜像：两条腿都写，少一条就是单点故障
@@ -723,13 +727,14 @@ function ensureState() {
 
 // 派生统计数据
 function computeStats(state) {
-  var skills = state.skills || [];
+  // FR-21 R6：统计只看未软删记录
+  var skills = rules.aliveList(state.skills);
   var doneSkills = 0, activeSkills = 0, doneGoals = 0, totalGoals = 0, exp = 0;
   var domainSet = {};
   var i, j;
   for (i = 0; i < skills.length; i++) {
     var s = skills[i];
-    var gs = s.goals || [];
+    var gs = rules.aliveList(s.goals);
     for (j = 0; j < gs.length; j++) {
       totalGoals++;
       if (gs[j].done) { doneGoals++; exp += 10; }
@@ -737,7 +742,7 @@ function computeStats(state) {
     if (s.status === 'done') { doneSkills++; exp += 50; domainSet[s.domain] = 1; }
     else { activeSkills++; }
   }
-  var checkins = state.checkins || [];
+  var checkins = rules.aliveList(state.checkins);
   exp += checkins.length * 5;
 
   // 连续打卡天数
@@ -763,7 +768,7 @@ function computeStats(state) {
     completionRate: skills.length ? Math.round(doneSkills / skills.length * 100) : 0,
     streak: streak,
     totalCheckins: checkins.length,
-    totalPlans: (state.plans || []).length,
+    totalPlans: rules.aliveList(state.plans).length,
     exp: exp,
     levelIndex: levelIndex,
     level: LEVELS[levelIndex],
@@ -783,13 +788,14 @@ function decorateSkill(skill, state) {
   var allMet = true;
   for (var i = 0; i < prereqs.length; i++) {
     var p = findById(state.skills, prereqs[i]);
-    if (!p || p.status !== 'done') { allMet = false; break; }
+    if (!p || p.status !== 'done' || !rules.isAlive(p)) { allMet = false; break; }
   }
   var viewStatus = 'active';
   if (skill.status === 'done') viewStatus = 'done';
   else if (!allMet) viewStatus = 'locked';
   var doneCount = 0;
-  var gs = skill.goals || [];
+  // FR-21 R6：子目标也过滤软删（删掉的子目标不算条数、不算完成）
+  var gs = rules.aliveList(skill.goals);
   for (var j = 0; j < gs.length; j++) if (gs[j].done) doneCount++;
   var domain = findDomain(skill.domain);
   return {
@@ -833,7 +839,10 @@ function decorateSkill(skill, state) {
 
 function findById(list, id) {
   list = list || [];
-  for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+  for (var i = 0; i < list.length; i++) {
+    var r = list[i];
+    if (r && r.id === id && rules.isAlive(r)) return r;
+  }
   return null;
 }
 
@@ -857,18 +866,20 @@ function init() {
 }
 
 function decorateState(state) {
+  // FR-21 R6：对外一律只暴露未软删记录（rawSkills 也过滤，页面不用各自判断）
+  var aliveSkills = rules.aliveList(state.skills);
   var decorated = [];
-  for (var i = 0; i < state.skills.length; i++) decorated.push(decorateSkill(state.skills[i], state));
+  for (var i = 0; i < aliveSkills.length; i++) decorated.push(decorateSkill(aliveSkills[i], state));
   var stats = computeStats(state);
   var badges = computeBadges(state, stats);
   return {
     schemaVersion: state.schemaVersion || SCHEMA_VERSION,
     profile: state.profile,
     skills: decorated,
-    rawSkills: state.skills,
+    rawSkills: aliveSkills,
     events: state.events || [],
-    plans: state.plans || [],
-    checkins: state.checkins || [],
+    plans: rules.aliveList(state.plans),
+    checkins: rules.aliveList(state.checkins),
     stats: stats,
     badges: badges,
     domains: DOMAINS,
@@ -876,14 +887,17 @@ function decorateState(state) {
     commonSkills: COMMON_SKILLS,
     levels: LEVELS,
     theme: require('./theme.js').normalize(state.theme),
-    createdAt: state.createdAt
+    createdAt: state.createdAt,
+    // FR-22：版本与设备标识对外可读（不展示给用户，仅排障/同步用）
+    rev: (typeof state.rev === 'number' && isFinite(state.rev) && state.rev >= 0) ? Math.floor(state.rev) : 0,
+    deviceId: typeof state.deviceId === 'string' ? state.deviceId : ''
   };
 }
 
 function computeBadges(state, stats) {
   var earnedMap = {};
-  // 技能徽章：完成的技能即点亮
-  var skills = state.skills || [];
+  // 技能徽章：完成的技能即点亮（FR-21：软删的不算）
+  var skills = rules.aliveList(state.skills);
   for (var i = 0; i < skills.length; i++) {
     if (skills[i].status === 'done') earnedMap['skill_' + skills[i].id] = 1;
   }
@@ -972,10 +986,11 @@ function addSkill(payload) {
     if (!findById(state.skills, pre[pi])) return { data: null, error: 'INVALID_PREREQ' };
   }
   var domain = findDomain(payload.domain) || DOMAINS[DOMAINS.length - 1];
+  var nowIso = rules.isoNow();
   var goals = [];
   var rawGoals = payload.goals || [];
   for (var i = 0; i < rawGoals.length; i++) {
-    if (rawGoals[i]) goals.push({ id: uid('g'), text: rules.sanitizeText(rawGoals[i], 60), done: false });
+    if (rawGoals[i]) goals.push({ id: uid('g'), text: rules.sanitizeText(rawGoals[i], 60), done: false, updatedAt: nowIso, deletedAt: '' });
   }
   var skill = {
     id: uid('sk'), name: name, icon: payload.icon || '⭐', domain: domain.id,
@@ -986,7 +1001,8 @@ function addSkill(payload) {
     commonId: rules.sanitizeText(payload.commonId || '', 40),
     aliases: cleanAliases(payload.aliases),
     prereqIds: pre, goals: goals, status: 'active', badge: null,
-    createdAt: todayStr(), completedAt: '', color: domain.color
+    createdAt: todayStr(), completedAt: '', color: domain.color,
+    updatedAt: nowIso, deletedAt: ''
   };
   state.skills.push(skill);
   pushEvent(state, skill.id, 'create', '创建技能「' + skill.name + '」');
@@ -998,6 +1014,8 @@ function updateSkill(id, payload) {
   var state = ensureState();
   var skill = findById(state.skills, id);
   if (!skill) return { data: null, error: 'NOT_FOUND_OR_FORBIDDEN' };
+  var nowIso = rules.isoNow();
+  var dirty = false;
   // 依赖图无环：预演修改后的前置关系
   if (payload.prereqIds !== undefined) {
     var pre = payload.prereqIds || [];
@@ -1006,61 +1024,100 @@ function updateSkill(id, payload) {
       if (!findById(state.skills, pre[pi])) return { data: null, error: 'INVALID_PREREQ' };
     }
     if (rules.wouldCreateCycle(state.skills, id, pre)) return { data: null, error: 'CYCLE_DETECTED' };
+    if (JSON.stringify(skill.prereqIds || []) !== JSON.stringify(pre)) dirty = true;
     skill.prereqIds = pre;
   }
-  if (payload.name !== undefined) skill.name = rules.sanitizeText(payload.name, 40) || skill.name;
-  if (payload.icon !== undefined) skill.icon = payload.icon;
+  if (payload.name !== undefined) { var nn = rules.sanitizeText(payload.name, 40) || skill.name; if (nn !== skill.name) dirty = true; skill.name = nn; }
+  if (payload.icon !== undefined) { if (payload.icon !== skill.icon) dirty = true; skill.icon = payload.icon; }
   if (payload.domain !== undefined) {
     var d = findDomain(payload.domain);
+    if (skill.domain !== payload.domain) dirty = true;
     skill.domain = payload.domain; skill.color = d ? d.color : skill.color;
   }
-  if (payload.levelGoal !== undefined) skill.levelGoal = payload.levelGoal;
-  if (payload.goal !== undefined) skill.goal = rules.sanitizeText(payload.goal, 120);
-  if (payload.whyLearn !== undefined) skill.whyLearn = rules.sanitizeText(payload.whyLearn, 120);
-  if (payload.motif !== undefined) skill.motif = rules.sanitizeText(payload.motif, 20);
-  if (payload.aliases !== undefined) skill.aliases = cleanAliases(payload.aliases);
-  if (payload.commonId !== undefined) skill.commonId = rules.sanitizeText(payload.commonId, 40);
+  if (payload.levelGoal !== undefined) { if (payload.levelGoal !== skill.levelGoal) dirty = true; skill.levelGoal = payload.levelGoal; }
+  if (payload.goal !== undefined) { var ng0 = rules.sanitizeText(payload.goal, 120); if (ng0 !== skill.goal) dirty = true; skill.goal = ng0; }
+  if (payload.whyLearn !== undefined) { var nw0 = rules.sanitizeText(payload.whyLearn, 120); if (nw0 !== (skill.whyLearn || '')) dirty = true; skill.whyLearn = nw0; }
+  if (payload.motif !== undefined) { var nm0 = rules.sanitizeText(payload.motif, 20); if (nm0 !== (skill.motif || '')) dirty = true; skill.motif = nm0; }
+  if (payload.aliases !== undefined) { skill.aliases = cleanAliases(payload.aliases); dirty = true; }
+  if (payload.commonId !== undefined) { var nc0 = rules.sanitizeText(payload.commonId, 40); if (nc0 !== (skill.commonId || '')) dirty = true; skill.commonId = nc0; }
   if (payload.goals !== undefined) {
-    var old = skill.goals || [];
+    var existing = skill.goals || [];
     var ng = [];
+    var dirtyGoals = false;
+    var seenIds = {};
     for (var i = 0; i < payload.goals.length; i++) {
       var g = payload.goals[i];
-      if (typeof g === 'string') ng.push({ id: uid('g'), text: rules.sanitizeText(g, 60), done: false });
-      else {
-        var prev = findById(old, g.id);
-        ng.push({ id: g.id || uid('g'), text: rules.sanitizeText(g.text, 60), done: prev ? prev.done : false });
+      if (typeof g === 'string') {
+        ng.push({ id: uid('g'), text: rules.sanitizeText(g, 60), done: false, updatedAt: nowIso, deletedAt: '' });
+        dirtyGoals = true;
+      } else {
+        var prev = null;
+        for (var ei = 0; ei < existing.length; ei++) {
+          if (existing[ei] && existing[ei].id === g.id && rules.isAlive(existing[ei])) { prev = existing[ei]; break; }
+        }
+        if (prev) {
+          var nt = rules.sanitizeText(g.text, 60);
+          if (prev.text !== nt) { prev.text = nt; prev.updatedAt = nowIso; dirtyGoals = true; }
+          seenIds[prev.id] = 1;
+          ng.push(prev);
+        } else {
+          var fresh = { id: g.id || uid('g'), text: rules.sanitizeText(g.text, 60), done: false, updatedAt: nowIso, deletedAt: '' };
+          seenIds[fresh.id] = 1;
+          ng.push(fresh);
+          dirtyGoals = true;
+        }
       }
     }
+    // FR-21 R4：删掉的子目标不物理移除，标记 deletedAt 后留在数组尾部（对外不可见）
+    for (var ei2 = 0; ei2 < existing.length; ei2++) {
+      var it = existing[ei2];
+      if (!it || typeof it !== 'object') continue;
+      if (!rules.isAlive(it)) { ng.push(it); continue; }
+      if (!seenIds[it.id]) { rules.softDelete(it, nowIso); ng.push(it); dirtyGoals = true; }
+    }
+    if (dirtyGoals) dirty = true;
     skill.goals = ng;
     // 子目标可能被删掉或被换成新 id：清掉练习记录里指向已消失目标的 goalId，
     // 否则详情页"关联子目标"会显示成空白，也不知道空白是从哪来的。
     var aliveIds = {};
-    for (var gj = 0; gj < ng.length; gj++) aliveIds[ng[gj].id] = 1;
+    for (var gj = 0; gj < ng.length; gj++) if (rules.isAlive(ng[gj])) aliveIds[ng[gj].id] = 1;
     for (var cj = 0; cj < (state.checkins || []).length; cj++) {
       var ck = state.checkins[cj];
       if (!ck || ck.skillId !== id) continue;
       if (ck.goalId && !aliveIds[ck.goalId]) ck.goalId = '';
     }
   }
+  // FR-21 R3：只刷新被改记录的 updatedAt；没有任何字段变化就不动它
+  if (dirty) skill.updatedAt = nowIso;
   var r = writeState(state);
   return r.error ? r : { data: decorateState(state), error: null };
 }
 
 function removeSkill(id) {
   var state = ensureState();
-  var idx = -1;
-  for (var i = 0; i < state.skills.length; i++) if (state.skills[i].id === id) idx = i;
-  if (idx < 0) return { data: null, error: 'NOT_FOUND_OR_FORBIDDEN' };
-  var name = state.skills[idx].name;
-  state.skills.splice(idx, 1);
-  // 级联清理该技能的练习记录与计划：它们不再有归属，留着会让 totalCheckins / exp 虚高。
-  // 事件（events）不删——「删除技能」本身要留在成长流水里，历史不可抹除。
-  var removedCheckins = (state.checkins || []).filter(function (c) { return c && c.skillId === id; }).length;
-  state.checkins = (state.checkins || []).filter(function (c) { return !(c && c.skillId === id); });
-  state.plans = (state.plans || []).filter(function (p) { return !(p && p.skillId === id); });
-  // 清理其他技能对该技能的依赖引用
+  var skill = findById(state.skills, id);
+  if (!skill) return { data: null, error: 'NOT_FOUND_OR_FORBIDDEN' };
+  var name = skill.name;
+  var nowIso = rules.isoNow();
+  // FR-21 R5：删除 = 软删除（打 deletedAt），对外效果与物理删除一致：
+  // 列表/统计/派生全部过滤掉它；「删除技能」事件照旧保留（历史不可抹除）。
+  rules.softDelete(skill, nowIso);
+  var removedCheckins = 0;
+  for (var ci = 0; ci < (state.checkins || []).length; ci++) {
+    var ck = state.checkins[ci];
+    if (ck && ck.skillId === id && rules.isAlive(ck)) { rules.softDelete(ck, nowIso); removedCheckins++; }
+  }
+  for (var pi = 0; pi < (state.plans || []).length; pi++) {
+    var pl = state.plans[pi];
+    if (pl && pl.skillId === id && rules.isAlive(pl)) rules.softDelete(pl, nowIso);
+  }
+  // 清理其他技能对该技能的依赖引用（前置被删，引用也要断，否则会永远 locked）
   for (var j = 0; j < state.skills.length; j++) {
-    state.skills[j].prereqIds = (state.skills[j].prereqIds || []).filter(function (x) { return x !== id; });
+    var s = state.skills[j];
+    if (!s || !rules.isAlive(s)) continue;
+    var before = s.prereqIds || [];
+    var after = before.filter(function (x) { return x !== id; });
+    if (after.length !== before.length) { s.prereqIds = after; s.updatedAt = nowIso; }
   }
   pushEvent(state, id, 'remove', '删除技能「' + name + '」' + (removedCheckins ? '，同时清理 ' + removedCheckins + ' 条练习记录' : ''));
   var r = writeState(state);
@@ -1077,6 +1134,7 @@ function toggleGoal(skillId, goalId) {
   if (skill.status === 'done') return { data: decorateState(state), error: 'ALREADY_DONE' };
   if (rules.viewState(skill, state.skills) === 'locked') return { data: null, error: 'LOCKED' };
   g.done = !g.done;
+  g.updatedAt = rules.isoNow();
   // 独立事件类型 goal：完成子目标 ≠ 练习打卡，时间线单独一类
   if (g.done) pushEvent(state, skillId, 'goal', '完成子目标：' + g.text);
   var r = writeState(state);
@@ -1088,10 +1146,14 @@ function completeSkill(skillId) {
   var skill = findById(state.skills, skillId);
   var guard = rules.guardTransition(skill, 'complete', state.skills);
   if (!guard.ok) return { data: decorateState(state), error: guard.code };
+  var nowIso = rules.isoNow();
   skill.status = guard.to;
   skill.completedAt = todayStr();
-  // 所有子目标一并标记完成，随后固化证据快照
-  for (var i = 0; i < skill.goals.length; i++) skill.goals[i].done = true;
+  skill.updatedAt = nowIso;
+  // 所有子目标一并标记完成，随后固化证据快照（FR-21：只动未软删的子目标）
+  for (var i = 0; i < skill.goals.length; i++) {
+    if (rules.isAlive(skill.goals[i])) { skill.goals[i].done = true; skill.goals[i].updatedAt = nowIso; }
+  }
   skill.badge = rules.buildBadgeEvidence(skill, state.skills, todayStr());
   if (!Array.isArray(skill.badgeHistory)) skill.badgeHistory = [];
   skill.badgeHistory.push(skill.badge); // 每次点亮留一枚历史印章
@@ -1107,6 +1169,7 @@ function reopenSkill(skillId) {
   if (!guard.ok) return { data: decorateState(state), error: guard.code };
   skill.status = guard.to;
   skill.completedAt = '';
+  skill.updatedAt = rules.isoNow();
   // 历史印章保留：重开不抹掉过去的掌握记录。把这一枚收进 badgeHistory，
   // 徽章页据此显示「曾点亮」。再次点亮时 append 新印章，形成连续历史。
   if (skill.badge && typeof skill.badge === 'object') {
@@ -1135,11 +1198,12 @@ function checkin(skillId, payload) {
   var note = rules.sanitizeText(p.note, 120);
   var duration = (typeof p.duration === 'number' && isFinite(p.duration) && p.duration >= 0) ? Math.round(p.duration) : 0;
   var goalId = typeof p.goalId === 'string' ? p.goalId : '';
-  // goalId 必须属于该技能，否则是孤儿关联
+  // goalId 必须属于该技能，否则是孤儿关联（FR-21：已软删的子目标不算）
   if (goalId && (!skill.goals || !findById(skill.goals, goalId))) goalId = '';
   state.checkins.push({
     id: uid('ck'), skillId: skillId, date: todayStr(),
-    content: content, note: note, duration: duration, goalId: goalId
+    content: content, note: note, duration: duration, goalId: goalId,
+    updatedAt: rules.isoNow(), deletedAt: ''
   });
   var label = content || note || skill.name;
   pushEvent(state, skillId, 'checkin', '练习：' + rules.sanitizeText(label, 50));
@@ -1157,7 +1221,8 @@ function addPlan(payload) {
   if (skillId && !findById(state.skills, skillId)) return { data: null, error: 'INVALID_PREREQ' };
   state.plans.push({
     id: uid('pl'), skillId: skillId, title: title,
-    date: payload.date || todayStr(), done: false
+    date: payload.date || todayStr(), done: false,
+    updatedAt: rules.isoNow(), deletedAt: ''
   });
   pushEvent(state, skillId, 'plan', '制定计划：' + title);
   var r = writeState(state);
@@ -1169,6 +1234,7 @@ function togglePlan(planId) {
   var p = findById(state.plans, planId);
   if (!p) return { data: null, error: 'NOT_FOUND_OR_FORBIDDEN' };
   p.done = !p.done;
+  p.updatedAt = rules.isoNow();
   // 完成计划也要留痕：原来只有「制定计划」进流水，做完的那一下没有记录，
   // 时间线上就变成"排了很多事但从没做成过一件"。
   if (p.done) pushEvent(state, p.skillId, 'plan', '完成计划：' + p.title);
@@ -1190,6 +1256,7 @@ function delayPlan(planId, days) {
   p.date = addDays(from, n);
   // 顺延意味着它还是待办：原来勾了完成又后悔，顺延后应该是未完成
   p.done = false;
+  p.updatedAt = rules.isoNow();
   pushEvent(state, p.skillId, 'plan', '顺延计划：' + p.title + '（到 ' + p.date + '）');
   var r = writeState(state);
   return r.error ? r : { data: decorateState(state), error: null };
@@ -1219,22 +1286,33 @@ function updatePlan(planId, payload) {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return { data: null, error: 'INVALID_PAYLOAD' };
     p.date = date;
   }
+  p.updatedAt = rules.isoNow();
   var r = writeState(state);
   return r.error ? r : { data: decorateState(state), error: null };
 }
 
-function removePlan(planId) {  var state = ensureState();
-  var idx = -1;
-  for (var i = 0; i < state.plans.length; i++) if (state.plans[i].id === planId) idx = i;
-  if (idx < 0) return { data: null, error: 'NOT_FOUND_OR_FORBIDDEN' };
-  state.plans.splice(idx, 1);
+function removePlan(planId) {
+  var state = ensureState();
+  var p = findById(state.plans, planId);
+  if (!p) return { data: null, error: 'NOT_FOUND_OR_FORBIDDEN' };
+  // FR-21 R5：计划删除同样是软删除
+  rules.softDelete(p, rules.isoNow());
   var r = writeState(state);
   return r.error ? r : { data: decorateState(state), error: null };
 }
 
+// FR-23：导出载荷带壳 —— 自描述（何时导出、什么格式、什么 schema、数据本体）。
+// 只读：不增 rev、不增 exportCount（后者仍由 recordExport 在复制成功后计）。
+var BACKUP_FORMAT = 'skill-atlas-backup';
 function exportData() {
   var state = ensureState();
-  return { data: JSON.stringify(state, null, 2), error: null };
+  var payload = {
+    format: BACKUP_FORMAT,
+    exportedAt: rules.isoNow(),
+    schemaVersion: state.schemaVersion || SCHEMA_VERSION,
+    data: state
+  };
+  return { data: JSON.stringify(payload, null, 2), error: null };
 }
 
 // 记一次导出备份（M3「备份意识」指标的计数来源）。
@@ -1247,12 +1325,31 @@ function recordExport() {
   return r.error ? r : { data: state.exportCount, error: null };
 }
 
+// FR-23：导入双格式兼容 —— 带壳载荷（{format, exportedAt, schemaVersion, data}）与旧版裸 state 都能导。
+// 带壳时取 data 作为状态，exportedAt/format 丢弃不写入 state（否则 round-trip 逐字段断言会破）。
 function importData(jsonStr) {
   var parsed;
   try { parsed = JSON.parse(jsonStr); } catch (e) { return { data: null, error: 'INVALID_JSON' }; }
-  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed) || !Array.isArray(parsed.skills)) return { data: null, error: 'INVALID_FORMAT' };
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return { data: null, error: 'INVALID_FORMAT' };
+  var stateObj = parsed;
+  if (parsed.format === BACKUP_FORMAT || (parsed.data && typeof parsed.data === 'object' && !Array.isArray(parsed.data))) {
+    // 带壳载荷：必须有 data 对象且 data.skills 为数组
+    if (!parsed.data || typeof parsed.data !== 'object' || Array.isArray(parsed.data) || !Array.isArray(parsed.data.skills)) {
+      return { data: null, error: 'INVALID_FORMAT' };
+    }
+    stateObj = parsed.data;
+  } else if (!Array.isArray(parsed.skills)) {
+    return { data: null, error: 'INVALID_FORMAT' };
+  }
   // 导入后统一走 schema 迁移，旧版本备份也能读入
-  var migrated = rules.migrateState(parsed);
+  var migrated = rules.migrateState(stateObj);
+  var prev = ensureState() || {};
+  // FR-22 R6：导入不倒退 —— rev 取「导入前 rev 与备份 rev 的较大值」再 +1（writeState 里 +1）
+  var curRev = (typeof prev.rev === 'number' && isFinite(prev.rev) && prev.rev >= 0) ? Math.floor(prev.rev) : 0;
+  var inRev = (typeof migrated.state.rev === 'number' && isFinite(migrated.state.rev) && migrated.state.rev >= 0) ? Math.floor(migrated.state.rev) : 0;
+  migrated.state.rev = Math.max(curRev, inRev);
+  // 设备标识是「这台设备是谁」，不是内容：导入后保留本机 deviceId
+  if (typeof prev.deviceId === 'string' && prev.deviceId) migrated.state.deviceId = prev.deviceId;
   var r = writeState(migrated.state);
   return r.error ? r : { data: decorateState(migrated.state), error: null };
 }
@@ -1266,6 +1363,9 @@ function resetToSeed() {
   state.onboarded = prev.onboarded !== false;
   // 导出次数是用户行为记录，不是内容：恢复示例不该把"我记得备份过几次"抹掉
   state.exportCount = (typeof prev.exportCount === 'number' && prev.exportCount > 0) ? prev.exportCount : 0;
+  // FR-22 R5（已拍板）：不清 deviceId、rev 不清零；resetToSeed 按一次成功写入计（writeState 里 +1）
+  state.deviceId = (typeof prev.deviceId === 'string' && prev.deviceId) ? prev.deviceId : rules.genDeviceId();
+  state.rev = (typeof prev.rev === 'number' && isFinite(prev.rev) && prev.rev >= 0) ? Math.floor(prev.rev) : 0;
   var r = writeState(state);
   return r.error ? r : { data: decorateState(state), error: null };
 }
@@ -1280,7 +1380,10 @@ function clearAll() {
     // 清空也不是第一次打开：用户已经知道这个产品怎么用了
     onboarded: prev.onboarded !== false,
     // 导出次数同样是行为记录，不随内容清空——否则 M3 指标会被一次误清归零
-    exportCount: (typeof prev.exportCount === 'number' && prev.exportCount > 0) ? prev.exportCount : 0
+    exportCount: (typeof prev.exportCount === 'number' && prev.exportCount > 0) ? prev.exportCount : 0,
+    // FR-22 R5（已拍板）：清空不清 deviceId，rev 不清零；clearAll 按一次成功写入计（writeState 里 +1）
+    deviceId: (typeof prev.deviceId === 'string' && prev.deviceId) ? prev.deviceId : rules.genDeviceId(),
+    rev: (typeof prev.rev === 'number' && isFinite(prev.rev) && prev.rev >= 0) ? Math.floor(prev.rev) : 0
   };
   var r = writeState(state);
   return r.error ? r : { data: decorateState(state), error: null };

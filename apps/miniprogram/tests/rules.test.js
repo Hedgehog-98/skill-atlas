@@ -50,7 +50,7 @@ ok('证据固化 whyLearn', ev2.whyLearn === '想转型');
 
 // ---- schema 版本迁移 ----
 var m1 = rules.migrateState({ version: 1, skills: [{ id: 'a', name: '旧技能', status: 'active' }], events: [], checkins: [], plans: [] });
-ok('v1 迁移到当前版本 v3', m1.version === 3 && m1.state.schemaVersion === 3);
+ok('v1 迁移到当前版本 v4', m1.version === 4 && m1.state.schemaVersion === 4);
 ok('补 whyLearn', m1.state.skills[0].whyLearn === '');
 ok('补 badge', m1.state.skills[0].badge === null);
 ok('迁移记录变更', m1.changes.length > 0);
@@ -60,7 +60,7 @@ ok('null 输入归一化', rules.migrateState(null).state.skills.length === 0);
 ok('截断 skills 修复', rules.migrateState({ version: 1, skills: 'oops' }).state.skills.length === 0);
 ok('坏技能条目修复', (function () { var m = rules.migrateState({ version: 1, skills: [null] }); return !!m.state.skills[0].id; })());
 ok('done 旧数据合成证据', (function () { var m = rules.migrateState({ version: 1, skills: [{ id: 'd', name: 'D', status: 'done', goals: [], prereqIds: [] }], createdAt: '2026-01-01' }); return !!m.state.skills[0].badge && m.state.skills[0].badge.version === 1; })());
-ok('已是 v3 且字段齐全时无变更（round-trip 基础）', rules.migrateState({ schemaVersion: 3, skills: [], events: [], checkins: [], plans: [], awards: {}, profile: {}, createdAt: '2026-01-01', theme: 'ink', onboarded: true, exportCount: 0 }).changed === false);
+ok('已是 v4 且字段齐全时无变更（round-trip 基础）', rules.migrateState({ schemaVersion: 4, skills: [], events: [], checkins: [], plans: [], awards: {}, profile: {}, createdAt: '2026-01-01', theme: 'ink', onboarded: true, exportCount: 0, rev: 0, deviceId: 'dev_x' }).changed === false);
 ok('缺 theme 会被迁移补上', (function () { var m = rules.migrateState({ schemaVersion: 3, skills: [], events: [], checkins: [], plans: [], awards: {}, profile: {}, createdAt: '2026-01-01' }); return m.state.theme === 'ink' && m.changed === true; })());
 ok('v3 迁移补 awards', (function () { var m = rules.migrateState({ schemaVersion: 2, skills: [], checkins: [] }); return m.state.awards && typeof m.state.awards === 'object' && !Array.isArray(m.state.awards); })());
 ok('v3 迁移补 checkin 新字段', (function () { var m = rules.migrateState({ schemaVersion: 2, skills: [], checkins: [{ id: 'ck1', skillId: 'a', date: '2026-01-01' }] }); var c = m.state.checkins[0]; return c.content === '' && c.note === '' && c.goalId === '' && c.duration === 0; })());
