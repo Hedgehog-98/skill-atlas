@@ -10,7 +10,7 @@
   <view class="field">
     <view class="field-box field-pick">
       <input class="field-input" type="text" value="{{keyword}}" bindinput="onSearch"
-             placeholder="搜技能名、目标或领域（9 类）" placeholder-class="field-ph" confirm-type="search" />
+             placeholder="搜技能名、目标或领域（25 类）" placeholder-class="field-ph" confirm-type="search" />
       <text class="field-clear" wx:if="{{keyword}}" bindtap="onClearSearch" hover-class="pressed">✕</text>
     </view>
   </view>
@@ -24,7 +24,7 @@
     </view>
   </view>
 
-  <!-- 分组（8 类）：把 9 个领域聚合成大类，用于浏览。与表单里的「领域」(9 类) 是两个概念 -->
+  <!-- 分组（9 类）：把 25 个领域聚合成大类，用于浏览。与表单里的「领域」(25 类) 是两个概念 -->
   <scroll-view class="chip-row" scroll-x>
     <view class="chip {{activeGroup === 'all' ? 'chip-active' : ''}}" data-id="all"
           bindtap="onGroupTap" hover-class="pressed" hover-stay-time="80">全部分组</view>

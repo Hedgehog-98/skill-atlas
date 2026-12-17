@@ -1655,20 +1655,20 @@
         domain: {
           key: "domain",
           label: "\u9886\u57DF",
-          count: 9,
+          count: 25,
           field: "domain",
           source: "store.DOMAINS",
           nature: "\u6570\u636E\u5C5E\u6027",
-          note: "\u6280\u80FD\u5C5E\u4E8E\u54EA\u4E00\u884C\uFF0C\u5199\u8FDB skill.domain\uFF0C\u8DDF\u7740\u6280\u80FD\u6301\u4E45\u5316\u3002\u4E5D\u7C7B id \u4E00\u4E2A\u4E0D\u6539\uFF08\u6539\u4E86\u8981\u8FC1\u79FB\u6570\u636E\u3001\u65E7\u5907\u4EFD\u4F1A\u5931\u914D\uFF09\u3002"
+          note: "\u6280\u80FD\u5C5E\u4E8E\u54EA\u4E00\u884C\uFF0C\u5199\u8FDB skill.domain\uFF0C\u8DDF\u7740\u6280\u80FD\u6301\u4E45\u5316\u300225 \u7C7B\uFF08\u65E7 9 \u4E2A id \u4FDD\u7559\uFF0C\u65B0\u589E 16 \u4E2A\uFF09\uFF1Bid \u6539\u4E86\u8981\u8FC1\u79FB\u6570\u636E\u3001\u65E7\u5907\u4EFD\u4F1A\u5931\u914D\u3002"
         },
         group: {
           key: "group",
           label: "\u5206\u7EC4",
-          count: 8,
+          count: 9,
           field: "group",
           source: "store.GROUPS",
           nature: "\u5C55\u793A\u7EF4\u5EA6",
-          note: "\u628A 9 \u4E2A\u9886\u57DF\u805A\u5408\u6210 8 \u7C7B\uFF08\u524D\u7AEF+\u540E\u7AEF\u2192\u7F16\u7A0B\u5F00\u53D1\uFF09\u3002\u53EA\u7528\u4E8E\u7B5B\u9009\u4E0E\u76EE\u5F55\u5206\u533A\uFF0C\u4E0D\u6539\u6570\u636E\u672C\u8D28\uFF0C\u53EF\u968F\u4EA7\u54C1\u8C03\u6574\u3002"
+          note: "\u628A 25 \u4E2A\u9886\u57DF\u805A\u5408\u6210 9 \u7C7B\uFF08\u7F16\u7A0B\u5F00\u53D1 / \u6570\u636E\u4E0E AI / \u8BBE\u8BA1\xB7\u5F71\u50CF / \u8BED\u8A00 / \u804C\u573A\u4E0E\u5546\u4E1A / \u751F\u6D3B / \u8FD0\u52A8 / \u827A\u672F / \u5176\u4ED6\uFF09\u3002\u5206\u7EC4\u6301\u6709\u989C\u8272\uFF0C\u9886\u57DF\u7EE7\u627F\u6240\u5C5E\u5206\u7EC4\u8272\uFF1B\u53EA\u7528\u4E8E\u7B5B\u9009\u4E0E\u76EE\u5F55\u5206\u533A\uFF0C\u4E0D\u6539\u6570\u636E\u672C\u8D28\u3002"
         },
         method: {
           key: "method",
@@ -1773,28 +1773,703 @@
       var STORAGE_KEY = "skill_atlas_state_v1";
       var GROUPS = [
         { id: "dev", name: "\u7F16\u7A0B\u5F00\u53D1", color: "#52697A" },
-        { id: "design", name: "\u8BBE\u8BA1", color: "#9C6249" },
+        { id: "data", name: "\u6570\u636E\u4E0E AI", color: "#6B5F96" },
+        { id: "design", name: "\u8BBE\u8BA1\xB7\u5F71\u50CF", color: "#9C6249" },
         { id: "language", name: "\u8BED\u8A00", color: "#5E7357" },
-        { id: "softskill", name: "\u8F6F\u6280\u80FD", color: "#8A743D" },
+        { id: "softskill", name: "\u804C\u573A\u4E0E\u5546\u4E1A", color: "#8A743D" },
         { id: "life", name: "\u751F\u6D3B", color: "#A8622B" },
         { id: "sports", name: "\u8FD0\u52A8", color: "#3F6E6B" },
         { id: "art", name: "\u827A\u672F", color: "#8A5A6B" },
         { id: "other", name: "\u5176\u4ED6", color: "#7B7669" }
       ];
-      var DOMAINS = [
-        { id: "frontend", name: "\u524D\u7AEF\u5F00\u53D1", color: "#52697A", icon: "\u{1F3A8}", group: "dev" },
-        { id: "backend", name: "\u540E\u7AEF\u5F00\u53D1", color: "#6B6252", icon: "\u2699\uFE0F", group: "dev" },
-        { id: "design", name: "\u8BBE\u8BA1", color: "#9C6249", icon: "\u270F\uFE0F", group: "design" },
-        { id: "language", name: "\u8BED\u8A00", color: "#5E7357", icon: "\u{1F30D}", group: "language" },
-        { id: "softskill", name: "\u8F6F\u6280\u80FD", color: "#8A743D", icon: "\u{1F4A1}", group: "softskill" },
-        { id: "life", name: "\u751F\u6D3B", color: "#A8622B", icon: "\u{1F3E0}", group: "life" },
-        { id: "sports", name: "\u8FD0\u52A8", color: "#3F6E6B", icon: "\u{1F3C3}", group: "sports" },
-        { id: "art", name: "\u827A\u672F", color: "#8A5A6B", icon: "\u{1F3AD}", group: "art" },
-        { id: "other", name: "\u5176\u4ED6", color: "#7B7669", icon: "\u2728", group: "other" }
+      var DOMAIN_DEFS = [
+        { id: "frontend", name: "\u524D\u7AEF\u5F00\u53D1", icon: "\u{1F3A8}", group: "dev" },
+        { id: "backend", name: "\u540E\u7AEF\u5F00\u53D1", icon: "\u2699\uFE0F", group: "dev" },
+        { id: "mobile", name: "\u79FB\u52A8\u5F00\u53D1", icon: "\u{1F4F1}", group: "dev" },
+        { id: "data", name: "\u6570\u636E\u5206\u6790", icon: "\u{1F4CA}", group: "data" },
+        { id: "ai", name: "\u4EBA\u5DE5\u667A\u80FD", icon: "\u{1F916}", group: "data" },
+        { id: "design", name: "\u8BBE\u8BA1", icon: "\u270F\uFE0F", group: "design" },
+        { id: "photo", name: "\u6444\u5F71\u5F71\u50CF", icon: "\u{1F4F7}", group: "design" },
+        { id: "video", name: "\u89C6\u9891\u526A\u8F91", icon: "\u{1F3AC}", group: "design" },
+        { id: "language", name: "\u8BED\u8A00", icon: "\u{1F30D}", group: "language" },
+        { id: "writing", name: "\u5199\u4F5C\u8868\u8FBE", icon: "\u270D\uFE0F", group: "language" },
+        { id: "softskill", name: "\u804C\u573A\u6280\u80FD", icon: "\u{1F4A1}", group: "softskill" },
+        { id: "mgmt", name: "\u7BA1\u7406\u9886\u5BFC\u529B", icon: "\u{1F9ED}", group: "softskill" },
+        { id: "biz", name: "\u5546\u4E1A\u7406\u8D22", icon: "\u{1F4B0}", group: "softskill" },
+        { id: "life", name: "\u751F\u6D3B", icon: "\u{1F3E0}", group: "life" },
+        { id: "cooking", name: "\u70F9\u996A\u70D8\u7119", icon: "\u{1F373}", group: "life" },
+        { id: "home", name: "\u5C45\u5BB6\u6536\u7EB3", icon: "\u{1F9FA}", group: "life" },
+        { id: "health", name: "\u5065\u5EB7\u517B\u751F", icon: "\u{1F33F}", group: "life" },
+        { id: "garden", name: "\u56ED\u827A\u82B1\u827A", icon: "\u{1F331}", group: "life" },
+        { id: "pet", name: "\u5BA0\u7269\u517B\u62A4", icon: "\u{1F43E}", group: "life" },
+        { id: "sports", name: "\u8FD0\u52A8", icon: "\u{1F3C3}", group: "sports" },
+        { id: "fitness", name: "\u5065\u8EAB\u8BAD\u7EC3", icon: "\u{1F4AA}", group: "sports" },
+        { id: "art", name: "\u827A\u672F", icon: "\u{1F3AD}", group: "art" },
+        { id: "music", name: "\u97F3\u4E50", icon: "\u{1F3B5}", group: "art" },
+        { id: "handcraft", name: "\u624B\u4F5C", icon: "\u{1F9F6}", group: "art" },
+        { id: "other", name: "\u5176\u4ED6", icon: "\u2728", group: "other" }
       ];
+      function findGroup(id) {
+        for (var gi = 0; gi < GROUPS.length; gi++) if (GROUPS[gi].id === id) return GROUPS[gi];
+        return null;
+      }
+      var DOMAINS = [];
+      for (di = 0; di < DOMAIN_DEFS.length; di++) {
+        dd = DOMAIN_DEFS[di];
+        gg = findGroup(dd.group) || GROUPS[GROUPS.length - 1];
+        DOMAINS.push({ id: dd.id, name: dd.name, color: gg.color, icon: dd.icon, group: dd.group });
+      }
+      var dd;
+      var gg;
+      var di;
       function groupOfDomain(domainId) {
         for (var i = 0; i < DOMAINS.length; i++) if (DOMAINS[i].id === domainId) return DOMAINS[i].group;
         return "other";
+      }
+      var COMMON_SKILLS = [
+        // ── 编程开发 dev ─────────────────────────────────────────────
+        {
+          id: "c_react",
+          name: "React \u5F00\u53D1",
+          domain: "frontend",
+          levelGoal: "\u8FDB\u9636",
+          goal: "\u80FD\u7528 React \u72EC\u7ACB\u5F00\u53D1\u4EA4\u4E92\u9875\u9762",
+          goals: ["\u7406\u89E3\u7EC4\u4EF6\u4E0E JSX", "\u638C\u63E1\u72B6\u6001\u4E0E\u526F\u4F5C\u7528", "\u5B8C\u6210\u4E00\u4E2A\u591A\u9875\u9762\u5C0F\u9879\u76EE", "\u5199\u51FA\u53EF\u590D\u7528\u7684\u81EA\u5B9A\u4E49 Hook"],
+          aliases: ["react", "reactjs", "\u524D\u7AEF\u6846\u67B6"]
+        },
+        {
+          id: "c_typescript",
+          name: "TypeScript \u5165\u95E8",
+          domain: "frontend",
+          levelGoal: "\u5165\u95E8",
+          goal: "\u80FD\u7ED9\u73B0\u6709 JS \u9879\u76EE\u52A0\u4E0A\u53EF\u9760\u7C7B\u578B",
+          goals: ["\u638C\u63E1\u57FA\u7840\u7C7B\u578B\u4E0E\u63A5\u53E3", "\u4F1A\u7528\u6CDB\u578B\u4E0E\u7C7B\u578B\u6536\u7A84", "\u628A\u4E00\u4E2A\u5C0F\u9879\u76EE\u8FC1\u5230 TS", "\u80FD\u8BFB\u61C2\u5E76\u5199\u51FA\u7C7B\u578B\u58F0\u660E"],
+          aliases: ["ts", "\u7C7B\u578B", "javascript"]
+        },
+        {
+          id: "c_node",
+          name: "Node.js \u670D\u52A1\u7AEF",
+          domain: "backend",
+          levelGoal: "\u8FDB\u9636",
+          goal: "\u80FD\u72EC\u7ACB\u5199\u4E00\u4E2A\u5E26\u63A5\u53E3\u4E0E\u6570\u636E\u5E93\u7684\u670D\u52A1",
+          goals: ["\u638C\u63E1\u6A21\u5757\u4E0E\u5F02\u6B65 I/O", "\u7528 Express \u6216 Koa \u5199\u63A5\u53E3", "\u63A5\u4E0A\u6570\u636E\u5E93\u5B8C\u6210\u589E\u5220\u6539\u67E5", "\u90E8\u7F72\u5E76\u8DD1\u901A\u4E00\u6B21\u8BF7\u6C42"],
+          aliases: ["node", "nodejs", "\u540E\u7AEF", "\u63A5\u53E3"]
+        },
+        {
+          id: "c_sql",
+          name: "SQL \u6570\u636E\u5E93",
+          domain: "backend",
+          levelGoal: "\u5165\u95E8",
+          goal: "\u80FD\u72EC\u7ACB\u8BBE\u8BA1\u8868\u5E76\u5199\u51FA\u5E38\u7528\u67E5\u8BE2",
+          goals: ["\u638C\u63E1\u5EFA\u8868\u4E0E\u4E3B\u5916\u952E", "\u5199\u6E05 JOIN \u4E0E\u805A\u5408\u67E5\u8BE2", "\u7406\u89E3\u7D22\u5F15\u4E0E\u6162\u67E5\u8BE2", "\u5B8C\u6210\u4E00\u4E2A\u5C0F\u578B\u6570\u636E\u5EFA\u6A21"],
+          aliases: ["mysql", "\u6570\u636E\u5E93", "\u67E5\u8BE2"]
+        },
+        {
+          id: "c_miniprogram",
+          name: "\u5FAE\u4FE1\u5C0F\u7A0B\u5E8F\u5F00\u53D1",
+          domain: "mobile",
+          levelGoal: "\u5165\u95E8",
+          goal: "\u80FD\u72EC\u7ACB\u4E0A\u7EBF\u4E00\u4E2A\u53EF\u7528\u7684\u5C0F\u7A0B\u5E8F",
+          goals: ["\u638C\u63E1 WXML\u3001WXSS \u4E0E\u9875\u9762\u751F\u547D\u5468\u671F", "\u4F1A\u7528 setData \u4E0E\u4E8B\u4EF6", "\u63A5\u5165\u672C\u5730\u5B58\u50A8\u4E0E\u9875\u9762\u8DF3\u8F6C", "\u5B8C\u6210\u4E00\u6B21\u9884\u89C8\u4E0A\u4F20"],
+          aliases: ["\u5C0F\u7A0B\u5E8F", "wechat", "mp"]
+        },
+        {
+          id: "c_flutter",
+          name: "Flutter \u8DE8\u7AEF\u5F00\u53D1",
+          domain: "mobile",
+          levelGoal: "\u8FDB\u9636",
+          goal: "\u80FD\u7528\u4E00\u5957\u4EE3\u7801\u505A\u51FA\u53EF\u8FD0\u884C\u7684 App",
+          goals: ["\u638C\u63E1 Widget \u4E0E\u5E03\u5C40", "\u7406\u89E3\u72B6\u6001\u7BA1\u7406", "\u5B8C\u6210\u5217\u8868\u4E0E\u8868\u5355\u9875\u9762", "\u6253\u5305\u51FA\u5B89\u88C5\u5305"],
+          aliases: ["\u8DE8\u7AEF", "dart", "app"]
+        },
+        // ── 数据与 AI data ───────────────────────────────────────────
+        {
+          id: "c_excel",
+          name: "Excel \u6570\u636E\u5206\u6790",
+          domain: "data",
+          levelGoal: "\u5165\u95E8",
+          goal: "\u80FD\u7528\u51FD\u6570\u4E0E\u900F\u89C6\u8868\u5B8C\u6210\u65E5\u5E38\u5206\u6790",
+          goals: ["\u638C\u63E1\u5E38\u7528\u51FD\u6570\u4E0E\u5F15\u7528", "\u4F1A\u7528\u6570\u636E\u900F\u89C6\u8868", "\u505A\u51FA\u4E24\u5F20\u53EF\u8BFB\u7684\u56FE\u8868", "\u5B8C\u6210\u4E00\u6B21\u771F\u5B9E\u62A5\u8868"],
+          aliases: ["excel", "\u8868\u683C", "\u900F\u89C6\u8868"]
+        },
+        {
+          id: "c_sql_analysis",
+          name: "SQL \u6570\u636E\u5206\u6790",
+          domain: "data",
+          levelGoal: "\u5165\u95E8",
+          goal: "\u80FD\u7528 SQL \u56DE\u7B54\u4E1A\u52A1\u95EE\u9898",
+          goals: ["\u638C\u63E1 SELECT \u4E0E\u8FC7\u6EE4", "\u4F1A\u7528\u5206\u7EC4\u805A\u5408", "\u5199\u7A97\u53E3\u51FD\u6570\u505A\u6392\u540D", "\u72EC\u7ACB\u5B8C\u6210\u4E00\u4EFD\u5206\u6790\u7ED3\u8BBA"],
+          aliases: ["\u6570\u636E\u5206\u6790", "\u53D6\u6570", "sql"]
+        },
+        {
+          id: "c_python_data",
+          name: "Python \u6570\u636E\u5206\u6790",
+          domain: "data",
+          levelGoal: "\u8FDB\u9636",
+          goal: "\u80FD\u7528 pandas \u5B8C\u6210\u6E05\u6D17\u4E0E\u5206\u6790",
+          goals: ["\u638C\u63E1 pandas \u8BFB\u5199", "\u4F1A\u505A\u7F3A\u5931\u503C\u4E0E\u5F02\u5E38\u5904\u7406", "\u5B8C\u6210\u5206\u7EC4\u805A\u5408\u4E0E\u53EF\u89C6\u5316", "\u8F93\u51FA\u4E00\u4EFD\u5206\u6790\u62A5\u544A"],
+          aliases: ["python", "pandas", "\u6570\u636E\u5904\u7406"]
+        },
+        {
+          id: "c_prompt",
+          name: "\u63D0\u793A\u8BCD\u5DE5\u7A0B",
+          domain: "ai",
+          levelGoal: "\u5165\u95E8",
+          goal: "\u80FD\u7A33\u5B9A\u5199\u51FA\u53EF\u590D\u7528\u7684\u9AD8\u8D28\u91CF\u63D0\u793A\u8BCD",
+          goals: ["\u638C\u63E1\u89D2\u8272\u4E0E\u4EFB\u52A1\u62C6\u89E3", "\u4F1A\u7ED9\u793A\u4F8B\u4E0E\u7EA6\u675F", "\u5EFA\u7ACB\u81EA\u5DF1\u7684\u63D0\u793A\u8BCD\u5E93", "\u7528\u540C\u4E00\u4EFB\u52A1\u5BF9\u6BD4\u4E09\u7248\u6548\u679C"],
+          aliases: ["prompt", "ai \u63D0\u793A\u8BCD", "chatgpt"]
+        },
+        {
+          id: "c_ml",
+          name: "\u673A\u5668\u5B66\u4E60\u5165\u95E8",
+          domain: "ai",
+          levelGoal: "\u8FDB\u9636",
+          goal: "\u80FD\u8DD1\u901A\u4ECE\u6570\u636E\u5230\u6A21\u578B\u8BC4\u4F30\u7684\u5B8C\u6574\u6D41\u7A0B",
+          goals: ["\u638C\u63E1\u76D1\u7763\u4E0E\u65E0\u76D1\u7763\u7684\u533A\u522B", "\u8DD1\u901A\u4E00\u6B21\u5206\u7C7B\u4EFB\u52A1", "\u4F1A\u770B\u51C6\u786E\u7387\u4E0E\u6DF7\u6DC6\u77E9\u9635", "\u5B8C\u6210\u4E00\u4E2A\u5C0F\u9879\u76EE\u5E76\u8BB2\u6E05\u695A"],
+          aliases: ["ml", "\u673A\u5668\u5B66\u4E60", "\u6A21\u578B"]
+        },
+        // ── 设计·影像 design ─────────────────────────────────────────
+        {
+          id: "c_figma",
+          name: "Figma \u754C\u9762\u8BBE\u8BA1",
+          domain: "design",
+          levelGoal: "\u5165\u95E8",
+          goal: "\u80FD\u72EC\u7ACB\u5B8C\u6210\u4E00\u5957\u9875\u9762\u8BBE\u8BA1\u7A3F",
+          goals: ["\u638C\u63E1\u753B\u6846\u4E0E\u81EA\u52A8\u5E03\u5C40", "\u5EFA\u7ACB\u7EC4\u4EF6\u4E0E\u6837\u5F0F", "\u5B8C\u6210 5 \u5C4F\u9AD8\u4FDD\u771F\u7A3F", "\u4EA4\u4ED8\u53EF\u70B9\u51FB\u539F\u578B"],
+          aliases: ["figma", "ui", "\u754C\u9762"]
+        },
+        {
+          id: "c_graphic",
+          name: "\u5E73\u9762\u8BBE\u8BA1\u57FA\u7840",
+          domain: "design",
+          levelGoal: "\u5165\u95E8",
+          goal: "\u80FD\u505A\u51FA\u7B26\u5408\u57FA\u672C\u89C4\u8303\u7684\u5E73\u9762\u4F5C\u54C1",
+          goals: ["\u638C\u63E1\u7248\u5F0F\u4E0E\u5BF9\u9F50", "\u7406\u89E3\u8272\u5F69\u4E0E\u5B57\u4F53\u642D\u914D", "\u4E34\u6479 3 \u5F20\u4F18\u79C0\u6D77\u62A5", "\u72EC\u7ACB\u5B8C\u6210\u4E00\u5F20\u6D77\u62A5"],
+          aliases: ["ps", "photoshop", "\u6D77\u62A5"]
+        },
+        {
+          id: "c_brand",
+          name: "\u54C1\u724C\u89C6\u89C9",
+          domain: "design",
+          levelGoal: "\u8FDB\u9636",
+          goal: "\u80FD\u4E3A\u4E00\u4EF6\u4E8B\u7269\u642D\u51FA\u5B8C\u6574\u89C6\u89C9\u8BC6\u522B",
+          goals: ["\u62C6\u89E3 3 \u4E2A\u54C1\u724C\u6848\u4F8B", "\u5B9A\u51FA\u6807\u5FD7\u4E0E\u4E3B\u8272", "\u505A\u51FA\u5E94\u7528\u7269\u6599", "\u6574\u7406\u6210\u54C1\u724C\u624B\u518C"],
+          aliases: ["vi", "\u54C1\u724C", "logo"]
+        },
+        {
+          id: "c_phone_photo",
+          name: "\u624B\u673A\u6444\u5F71",
+          domain: "photo",
+          levelGoal: "\u5165\u95E8",
+          goal: "\u80FD\u7528\u624B\u673A\u62CD\u51FA\u6784\u56FE\u5E72\u51C0\u3001\u66DD\u5149\u6B63\u5E38\u7684\u7167\u7247",
+          goals: ["\u638C\u63E1\u6784\u56FE\u4E09\u5206\u4E0E\u7559\u767D", "\u4F1A\u770B\u5149\u7EBF\u65B9\u5411", "\u62CD\u5B8C\u4E00\u7EC4 9 \u5F20\u4E3B\u9898\u7167\u7247", "\u505A\u4E00\u6B21\u6311\u9009\u4E0E\u4FEE\u56FE"],
+          aliases: ["\u6444\u5F71", "\u62CD\u7167", "\u624B\u673A\u6444\u5F71"]
+        },
+        {
+          id: "c_lightroom",
+          name: "Lightroom \u8C03\u8272",
+          domain: "photo",
+          levelGoal: "\u8FDB\u9636",
+          goal: "\u80FD\u8C03\u51FA\u7EDF\u4E00\u98CE\u683C\u7684\u4E00\u7EC4\u7167\u7247",
+          goals: ["\u7406\u89E3\u66DD\u5149\u4E0E\u767D\u5E73\u8861", "\u638C\u63E1\u66F2\u7EBF\u4E0E HSL", "\u5B8C\u6210\u4E00\u5957\u9884\u8BBE", "\u8F93\u51FA\u4E00\u7EC4\u7EDF\u4E00\u98CE\u683C\u6210\u7247"],
+          aliases: ["lr", "\u8C03\u8272", "\u4FEE\u56FE"]
+        },
+        {
+          id: "c_capcut",
+          name: "\u526A\u6620\u77ED\u89C6\u9891\u526A\u8F91",
+          domain: "video",
+          levelGoal: "\u5165\u95E8",
+          goal: "\u80FD\u72EC\u7ACB\u526A\u51FA\u4E00\u6761\u8282\u594F\u987A\u7545\u7684\u77ED\u89C6\u9891",
+          goals: ["\u638C\u63E1\u7C97\u526A\u4E0E\u5220\u5E9F\u7247", "\u4F1A\u52A0\u5B57\u5E55\u4E0E\u914D\u4E50", "\u5904\u7406\u8F6C\u573A\u4E0E\u97F3\u91CF", "\u5BFC\u51FA\u9002\u5408\u5E73\u53F0\u7684\u53C2\u6570"],
+          aliases: ["\u526A\u6620", "\u526A\u8F91", "\u77ED\u89C6\u9891"]
+        },
+        {
+          id: "c_premiere",
+          name: "Premiere \u526A\u8F91",
+          domain: "video",
+          levelGoal: "\u8FDB\u9636",
+          goal: "\u80FD\u7528 PR \u5B8C\u6210\u4E00\u6761\u5B8C\u6574\u7684\u6210\u7247",
+          goals: ["\u719F\u6089\u65F6\u95F4\u7EBF\u4E0E\u8F68\u9053", "\u638C\u63E1\u526A\u8F91\u8282\u594F", "\u5B8C\u6210\u8C03\u8272\u4E0E\u6DF7\u97F3", "\u5BFC\u51FA\u4E00\u7248\u53EF\u4EA4\u4ED8\u6210\u7247"],
+          aliases: ["pr", "premiere", "\u526A\u8F91"]
+        },
+        {
+          id: "c_colorgrade",
+          name: "\u89C6\u9891\u8C03\u8272",
+          domain: "video",
+          levelGoal: "\u8FDB\u9636",
+          goal: "\u80FD\u8C03\u51FA\u7EDF\u4E00\u5F71\u8C03\u7684\u6210\u7247",
+          goals: ["\u7406\u89E3\u4E00\u7EA7\u6821\u8272", "\u638C\u63E1\u4E8C\u7EA7\u8C03\u8272", "\u5EFA\u7ACB\u81EA\u5DF1\u7684 LUT", "\u5B8C\u6210\u4E00\u652F\u77ED\u7247\u8C03\u8272"],
+          aliases: ["\u8C03\u8272", "lut", "\u8FBE\u82AC\u5947"]
+        },
+        // ── 语言 language ────────────────────────────────────────────
+        {
+          id: "c_spoken_en",
+          name: "\u82F1\u8BED\u53E3\u8BED",
+          domain: "language",
+          levelGoal: "\u5165\u95E8",
+          goal: "\u80FD\u5B8C\u6210 5 \u5206\u949F\u65E5\u5E38\u8BDD\u9898\u5BF9\u8BDD",
+          goals: ["\u638C\u63E1 300 \u4E2A\u9AD8\u9891\u8868\u8FBE", "\u8DDF\u8BFB\u7EA0\u6B63\u53D1\u97F3", "\u6BCF\u5929\u5F55\u97F3 3 \u5206\u949F", "\u5B8C\u6210\u4E00\u6B21\u771F\u5B9E\u5BF9\u8BDD"],
+          aliases: ["\u82F1\u8BED", "\u53E3\u8BED", "english"]
+        },
+        {
+          id: "c_jp",
+          name: "\u65E5\u8BED\u5165\u95E8",
+          domain: "language",
+          levelGoal: "\u5165\u95E8",
+          goal: "\u638C\u63E1\u4E94\u5341\u97F3\u5E76\u80FD\u505A\u7B80\u5355\u81EA\u6211\u4ECB\u7ECD",
+          goals: ["\u80CC\u719F\u4E94\u5341\u97F3", "\u638C\u63E1 200 \u4E2A\u57FA\u7840\u8BCD", "\u4F1A\u57FA\u7840\u53E5\u578B", "\u5B8C\u6210\u4E00\u6BB5\u81EA\u6211\u4ECB\u7ECD"],
+          aliases: ["\u65E5\u8BED", "\u4E94\u5341\u97F3", "jlpt"]
+        },
+        {
+          id: "c_listening_en",
+          name: "\u82F1\u8BED\u542C\u529B",
+          domain: "language",
+          levelGoal: "\u8FDB\u9636",
+          goal: "\u80FD\u542C\u61C2\u5E38\u901F\u65E5\u5E38\u5BF9\u8BDD\u4E0E\u64AD\u5BA2",
+          goals: ["\u7CBE\u542C\u4E00\u6BB5 2 \u5206\u949F\u6750\u6599", "\u638C\u63E1\u8FDE\u8BFB\u5F31\u8BFB", "\u6CDB\u542C\u79EF\u7D2F 30 \u5C0F\u65F6", "\u590D\u8FF0\u4E00\u6BB5\u542C\u5230\u7684\u5185\u5BB9"],
+          aliases: ["\u542C\u529B", "\u82F1\u8BED", "podcast"]
+        },
+        {
+          id: "c_wechat_writing",
+          name: "\u516C\u4F17\u53F7\u5199\u4F5C",
+          domain: "writing",
+          levelGoal: "\u5165\u95E8",
+          goal: "\u80FD\u7A33\u5B9A\u5199\u51FA\u7ED3\u6784\u6E05\u6670\u3001\u6709\u4EBA\u613F\u610F\u8BFB\u5B8C\u7684\u6587\u7AE0",
+          goals: ["\u62C6 5 \u7BC7\u540C\u9886\u57DF\u7206\u6B3E", "\u5B66\u4F1A\u6807\u9898\u4E0E\u5F00\u5934", "\u5199\u51FA\u4E00\u7BC7\u5B8C\u6574\u521D\u7A3F", "\u53D1\u5E03\u5E76\u6536\u96C6\u53CD\u9988"],
+          aliases: ["\u5199\u4F5C", "\u516C\u4F17\u53F7", "\u6587\u7AE0"]
+        },
+        {
+          id: "c_doc_writing",
+          name: "\u516C\u6587\u5199\u4F5C",
+          domain: "writing",
+          levelGoal: "\u5165\u95E8",
+          goal: "\u80FD\u5199\u51FA\u683C\u5F0F\u89C4\u8303\u3001\u903B\u8F91\u6E05\u695A\u7684\u516C\u6587",
+          goals: ["\u638C\u63E1\u5E38\u7528\u6587\u79CD", "\u5B66\u4F1A\u603B\u5206\u7ED3\u6784", "\u5B8C\u6210\u4E00\u7BC7\u901A\u77E5\u6216\u603B\u7ED3", "\u8BF7\u4EBA\u6539\u4E00\u7248"],
+          aliases: ["\u516C\u6587", "\u62A5\u544A", "\u603B\u7ED3"]
+        },
+        {
+          id: "c_note_taking",
+          name: "\u8BFB\u4E66\u7B14\u8BB0",
+          domain: "writing",
+          levelGoal: "\u5165\u95E8",
+          goal: "\u80FD\u628A\u4E00\u672C\u4E66\u8BFB\u6210\u81EA\u5DF1\u7684\u7B14\u8BB0",
+          goals: ["\u638C\u63E1\u5212\u91CD\u70B9\u4E0E\u6458\u5F55", "\u7528\u81EA\u5DF1\u7684\u8BDD\u590D\u8FF0", "\u6574\u7406\u6210\u7ED3\u6784\u5316\u7B14\u8BB0", "\u8BB2\u7ED9\u4E00\u4E2A\u4EBA\u542C"],
+          aliases: ["\u7B14\u8BB0", "\u8BFB\u4E66", "\u6458\u5F55"]
+        },
+        // ── 职场与商业 softskill ─────────────────────────────────────
+        {
+          id: "c_time_mgmt",
+          name: "\u65F6\u95F4\u7BA1\u7406",
+          domain: "softskill",
+          levelGoal: "\u5165\u95E8",
+          goal: "\u80FD\u7A33\u5B9A\u628A\u91CD\u8981\u7684\u4E8B\u653E\u8FDB\u65E5\u7A0B\u5E76\u5B8C\u6210",
+          goals: ["\u8BB0\u5F55\u4E00\u5468\u65F6\u95F4\u53BB\u5411", "\u5217\u51FA\u4E09\u4EF6\u8981\u4E8B", "\u7528\u65E5\u7A0B\u5757\u5B89\u6392\u4E00\u5929", "\u5468\u672B\u590D\u76D8\u4E00\u6B21"],
+          aliases: ["\u65F6\u95F4", "\u6548\u7387", "\u65E5\u7A0B"]
+        },
+        {
+          id: "c_communication",
+          name: "\u9AD8\u6548\u6C9F\u901A",
+          domain: "softskill",
+          levelGoal: "\u5165\u95E8",
+          goal: "\u80FD\u5728\u5DE5\u4F5C\u573A\u666F\u628A\u8BDD\u8BF4\u6E05\u695A\u3001\u62FF\u5230\u7ED3\u679C",
+          goals: ["\u5B66\u4F1A\u7ED3\u8BBA\u5148\u884C", "\u638C\u63E1\u63D0\u95EE\u4E0E\u590D\u8FF0", "\u5B8C\u6210\u4E00\u6B21\u96BE\u6C9F\u901A", "\u8BF7\u5BF9\u65B9\u7ED9\u53CD\u9988"],
+          aliases: ["\u6C9F\u901A", "\u8868\u8FBE", "\u6C47\u62A5"]
+        },
+        {
+          id: "c_ppt",
+          name: "\u5DE5\u4F5C\u6C47\u62A5 PPT",
+          domain: "softskill",
+          levelGoal: "\u5165\u95E8",
+          goal: "\u80FD\u505A\u51FA\u7ED3\u6784\u6E05\u695A\u3001\u91CD\u70B9\u7A81\u51FA\u7684\u6C47\u62A5\u6750\u6599",
+          goals: ["\u5148\u5217\u7ED3\u8BBA\u4E0E\u9AA8\u67B6", "\u638C\u63E1\u4E00\u9875\u4E00\u89C2\u70B9", "\u5B8C\u6210\u4E00\u4EFD 10 \u9875\u6C47\u62A5", "\u8BD5\u8BB2\u4E00\u904D\u5E76\u4FEE\u6539"],
+          aliases: ["ppt", "\u6C47\u62A5", "\u5E7B\u706F\u7247"]
+        },
+        {
+          id: "c_team_mgmt",
+          name: "\u56E2\u961F\u7BA1\u7406",
+          domain: "mgmt",
+          levelGoal: "\u8FDB\u9636",
+          goal: "\u80FD\u5E26 3\u20135 \u4EBA\u5C0F\u56E2\u961F\u7A33\u5B9A\u4EA4\u4ED8",
+          goals: ["\u660E\u786E\u76EE\u6807\u4E0E\u5206\u5DE5", "\u5EFA\u7ACB\u4F8B\u4F1A\u4E0E\u540C\u6B65", "\u505A\u4E00\u6B21\u4E00\u5BF9\u4E00\u6C9F\u901A", "\u5B8C\u6210\u4E00\u6B21\u590D\u76D8"],
+          aliases: ["\u7BA1\u7406", "\u5E26\u56E2\u961F", "leader"]
+        },
+        {
+          id: "c_project_mgmt",
+          name: "\u9879\u76EE\u7BA1\u7406",
+          domain: "mgmt",
+          levelGoal: "\u8FDB\u9636",
+          goal: "\u80FD\u63A8\u52A8\u4E00\u4E2A\u9879\u76EE\u6309\u65F6\u6309\u8D28\u4EA4\u4ED8",
+          goals: ["\u62C6\u89E3\u4EFB\u52A1\u4E0E\u91CC\u7A0B\u7891", "\u8BC6\u522B\u5173\u952E\u8DEF\u5F84\u4E0E\u98CE\u9669", "\u5EFA\u7ACB\u8FDB\u5EA6\u540C\u6B65\u673A\u5236", "\u5B8C\u6210\u9879\u76EE\u590D\u76D8"],
+          aliases: ["\u9879\u76EE", "pm", "\u6392\u671F"]
+        },
+        {
+          id: "c_retro",
+          name: "\u590D\u76D8\u65B9\u6CD5",
+          domain: "mgmt",
+          levelGoal: "\u5165\u95E8",
+          goal: "\u80FD\u628A\u4E00\u4EF6\u4E8B\u590D\u76D8\u6210\u53EF\u590D\u7528\u7684\u7ECF\u9A8C",
+          goals: ["\u6309\u4E8B\u5B9E\u8FD8\u539F\u8FC7\u7A0B", "\u627E\u51FA\u5173\u952E\u539F\u56E0", "\u5B9A\u51FA\u6539\u8FDB\u52A8\u4F5C", "\u4E0B\u6B21\u9A8C\u8BC1\u662F\u5426\u6709\u6548"],
+          aliases: ["\u590D\u76D8", "\u603B\u7ED3", "\u6539\u8FDB"]
+        },
+        {
+          id: "c_fund",
+          name: "\u57FA\u91D1\u5B9A\u6295\u5165\u95E8",
+          domain: "biz",
+          levelGoal: "\u5165\u95E8",
+          goal: "\u5EFA\u7ACB\u4E00\u5957\u80FD\u957F\u671F\u6267\u884C\u7684\u5B9A\u6295\u8BA1\u5212",
+          goals: ["\u7406\u89E3\u6307\u6570\u4E0E\u8D39\u7387", "\u5B9A\u51FA\u6BCF\u6708\u91D1\u989D", "\u8BBE\u7F6E\u81EA\u52A8\u5B9A\u6295", "\u6BCF\u5B63\u5EA6\u590D\u76D8\u4E00\u6B21"],
+          aliases: ["\u57FA\u91D1", "\u7406\u8D22", "\u5B9A\u6295"]
+        },
+        {
+          id: "c_bookkeeping",
+          name: "\u4E2A\u4EBA\u8BB0\u8D26",
+          domain: "biz",
+          levelGoal: "\u5165\u95E8",
+          goal: "\u80FD\u575A\u6301\u8BB0\u8D26\u5E76\u770B\u61C2\u81EA\u5DF1\u7684\u94B1\u82B1\u5728\u54EA",
+          goals: ["\u9009\u4E00\u4E2A\u8BB0\u8D26\u5DE5\u5177", "\u5EFA\u7ACB\u6536\u652F\u5206\u7C7B", "\u575A\u6301\u8BB0\u6EE1 30 \u5929", "\u505A\u4E00\u6B21\u6708\u5EA6\u590D\u76D8"],
+          aliases: ["\u8BB0\u8D26", "\u7406\u8D22", "\u9884\u7B97"]
+        },
+        {
+          id: "c_bmc",
+          name: "\u5546\u4E1A\u6A21\u5F0F\u753B\u5E03",
+          domain: "biz",
+          levelGoal: "\u8FDB\u9636",
+          goal: "\u80FD\u7528\u753B\u5E03\u8BB2\u6E05\u4E00\u95E8\u751F\u610F\u600E\u4E48\u8D5A\u94B1",
+          goals: ["\u7406\u89E3\u4E5D\u5BAB\u683C\u8981\u7D20", "\u62C6\u89E3\u4E00\u4E2A\u719F\u6089\u7684\u4EA7\u54C1", "\u753B\u51FA\u81EA\u5DF1\u7684\u65B9\u6848", "\u627E\u4EBA\u6311\u6218\u5E76\u4FEE\u6539"],
+          aliases: ["\u5546\u4E1A", "\u753B\u5E03", "\u521B\u4E1A"]
+        },
+        // ── 生活 life ────────────────────────────────────────────────
+        {
+          id: "c_dinner_plan",
+          name: "\u4E00\u5468\u665A\u9910\u89C4\u5212",
+          domain: "life",
+          levelGoal: "\u5165\u95E8",
+          goal: "\u80FD\u63D0\u524D\u5B89\u6392\u4E00\u5468\u665A\u9910\u5E76\u843D\u5730\u6267\u884C",
+          goals: ["\u5217\u51FA\u4E00\u5468\u83DC\u5355", "\u6309\u83DC\u5355\u91C7\u8D2D", "\u6309\u8BA1\u5212\u505A 3 \u5929", "\u5468\u672B\u590D\u76D8\u8C03\u6574"],
+          aliases: ["\u751F\u6D3B", "\u83DC\u5355", "\u89C4\u5212"]
+        },
+        {
+          id: "c_declutter",
+          name: "\u65AD\u820D\u79BB\u7EC3\u4E60",
+          domain: "life",
+          levelGoal: "\u5165\u95E8",
+          goal: "\u7528\u4E00\u5957\u6807\u51C6\u5904\u7406\u5BB6\u91CC\u4E0D\u518D\u9700\u8981\u7684\u7269\u54C1",
+          goals: ["\u5B9A\u51FA\u53D6\u820D\u6807\u51C6", "\u4ECE\u4E00\u4E2A\u62BD\u5C49\u5F00\u59CB", "\u5B8C\u6210\u4E00\u4E2A\u623F\u95F4", "\u8BB0\u5F55\u5904\u7406\u7ED3\u679C"],
+          aliases: ["\u65AD\u820D\u79BB", "\u6574\u7406", "\u6536\u7EB3"]
+        },
+        {
+          id: "c_home_cooking",
+          name: "\u5BB6\u5E38\u70F9\u996A",
+          domain: "cooking",
+          levelGoal: "\u5165\u95E8",
+          goal: "\u638C\u63E1\u51E0\u9053\u5BB6\u5E38\u83DC\uFF0C\u80FD\u72EC\u7ACB\u5B89\u6392\u4E00\u5468\u665A\u9910",
+          goals: ["\u5B66\u4F1A\u4E09\u9053\u5BB6\u5E38\u83DC", "\u638C\u63E1\u706B\u5019\u4E0E\u8C03\u5473", "\u72EC\u7ACB\u5B8C\u6210\u4E00\u9910", "\u62DB\u5F85\u4E00\u6B21\u670B\u53CB"],
+          aliases: ["\u505A\u996D", "\u505A\u83DC", "\u5BB6\u5E38\u83DC", "\u70F9\u996A"]
+        },
+        {
+          id: "c_soup",
+          name: "\u8001\u706B\u4F8B\u6C64",
+          domain: "cooking",
+          levelGoal: "\u5165\u95E8",
+          goal: "\u638C\u63E1\u7172\u6C64\u706B\u5019\u4E0E\u4E0B\u6599\u987A\u5E8F\uFF0C\u6C64\u6E05\u4E0D\u6D51",
+          goals: ["\u51B7\u6C34\u4E0B\u6599\uFF0C\u712F\u6C34\u53BB\u6D6E\u6CAB", "\u5C0F\u706B 2.5 \u5C0F\u65F6\u4E0D\u6CB8", "\u76D0\u6700\u540E\u653E\uFF0C\u4E0D\u65E9\u8C03", "\u6362\u4E24\u79CD\u98DF\u6750\u5404\u7172\u4E00\u6B21"],
+          aliases: ["\u7172\u6C64", "\u6C64", "\u4F8B\u6C64"]
+        },
+        {
+          id: "c_baking",
+          name: "\u70D8\u7119\u5165\u95E8",
+          domain: "cooking",
+          levelGoal: "\u5165\u95E8",
+          goal: "\u80FD\u72EC\u7ACB\u70E4\u51FA\u4E00\u7089\u7A33\u5B9A\u7684\u9762\u5305\u6216\u86CB\u7CD5",
+          goals: ["\u638C\u63E1\u79F0\u91CF\u4E0E\u914D\u65B9\u6BD4\u4F8B", "\u5B66\u4F1A\u63C9\u9762\u4E0E\u53D1\u9175", "\u70E4\u51FA\u4E00\u7089\u7A33\u5B9A\u6210\u54C1", "\u6362\u914D\u65B9\u590D\u73B0\u4E00\u6B21"],
+          aliases: ["\u70D8\u7119", "\u9762\u5305", "\u86CB\u7CD5"]
+        },
+        {
+          id: "c_coffee",
+          name: "\u624B\u51B2\u5496\u5561",
+          domain: "cooking",
+          levelGoal: "\u5165\u95E8",
+          goal: "\u80FD\u7A33\u5B9A\u51B2\u51FA\u4E00\u676F\u5E72\u51C0\u597D\u559D\u7684\u624B\u51B2",
+          goals: ["\u8BA4\u8BC6\u8C46\u79CD\u4E0E\u70D8\u7119\u5EA6", "\u638C\u63E1\u7814\u78E8\u4E0E\u6C34\u6E29", "\u7A33\u5B9A\u51B2\u716E\u53C2\u6570", "\u76F2\u6D4B\u5BF9\u6BD4\u8C03\u6574"],
+          aliases: ["\u5496\u5561", "\u624B\u51B2", "\u62C9\u82B1"]
+        },
+        {
+          id: "c_closet",
+          name: "\u8863\u6A71\u6536\u7EB3",
+          domain: "home",
+          levelGoal: "\u5165\u95E8",
+          goal: "\u628A\u8863\u6A71\u6574\u7406\u6210\u4E00\u773C\u627E\u5F97\u5230\u3001\u62FF\u5F97\u987A\u624B\u7684\u6837\u5B50",
+          goals: ["\u6E05\u7A7A\u5E76\u5206\u7C7B\u8863\u7269", "\u5B9A\u51FA\u60AC\u6302\u4E0E\u6298\u53E0\u89C4\u5219", "\u6309\u9891\u7387\u5206\u533A\u6446\u653E", "\u7EF4\u6301\u4E00\u4E2A\u6708\u4E0D\u53CD\u5F39"],
+          aliases: ["\u6536\u7EB3", "\u8863\u6A71", "\u6574\u7406"]
+        },
+        {
+          id: "c_kitchen",
+          name: "\u53A8\u623F\u6536\u7EB3",
+          domain: "home",
+          levelGoal: "\u5165\u95E8",
+          goal: "\u8BA9\u53A8\u623F\u53F0\u9762\u6E05\u723D\u3001\u5E38\u7528\u7269\u4F38\u624B\u53EF\u53CA",
+          goals: ["\u6E05\u70B9\u5E76\u4E22\u5F03\u8FC7\u671F\u54C1", "\u6309\u4F7F\u7528\u9891\u7387\u5206\u533A", "\u7ED9\u8C03\u6599\u4E0E\u5C0F\u5DE5\u5177\u5B9A\u4F4D", "\u5B8C\u6210\u4E00\u6B21\u590D\u67E5"],
+          aliases: ["\u53A8\u623F", "\u6536\u7EB3", "\u6574\u7406"]
+        },
+        {
+          id: "c_whole_home",
+          name: "\u5168\u5C4B\u6574\u7406",
+          domain: "home",
+          levelGoal: "\u8FDB\u9636",
+          goal: "\u80FD\u6309\u7A7A\u95F4\u89C4\u5212\u5B8C\u6210\u4E00\u6B21\u5168\u5C4B\u6574\u7406",
+          goals: ["\u753B\u51FA\u7A7A\u95F4\u4E0E\u52A8\u7EBF", "\u5B9A\u51FA\u5404\u533A\u57DF\u7528\u9014", "\u5206\u533A\u6574\u7406\u5E76\u5F52\u4F4D", "\u5EFA\u7ACB\u7EF4\u6301\u673A\u5236"],
+          aliases: ["\u6574\u7406\u5E08", "\u5168\u5C4B", "\u6536\u7EB3"]
+        },
+        {
+          id: "c_moving",
+          name: "\u642C\u5BB6\u6253\u5305",
+          domain: "home",
+          levelGoal: "\u5165\u95E8",
+          goal: "\u80FD\u6709\u5E8F\u6253\u5305\u5E76\u5728\u65B0\u5BB6\u4E00\u6B21\u5F52\u4F4D",
+          goals: ["\u63D0\u524D\u5206\u7C7B\u4E0E\u65AD\u820D\u79BB", "\u6309\u533A\u57DF\u7F16\u53F7\u6253\u5305", "\u6807\u6CE8\u6613\u788E\u4E0E\u5E38\u7528", "\u65B0\u5BB6\u6309\u6E05\u5355\u5F52\u4F4D"],
+          aliases: ["\u642C\u5BB6", "\u6253\u5305", "\u6536\u7EB3"]
+        },
+        {
+          id: "c_early_sleep",
+          name: "\u65E9\u7761\u65E9\u8D77",
+          domain: "health",
+          levelGoal: "\u5165\u95E8",
+          goal: "\u628A\u4F5C\u606F\u7A33\u5B9A\u5230 23 \u70B9\u524D\u5165\u7761",
+          goals: ["\u5B9A\u51FA\u56FA\u5B9A\u8D77\u5E8A\u65F6\u95F4", "\u7761\u524D 1 \u5C0F\u65F6\u4E0D\u770B\u5C4F", "\u8FDE\u7EED 7 \u5929\u505A\u5230", "\u7A33\u5B9A\u5230 21 \u5929"],
+          aliases: ["\u65E9\u7761", "\u4F5C\u606F", "\u7761\u7720"]
+        },
+        {
+          id: "c_meditation",
+          name: "\u51A5\u60F3",
+          domain: "health",
+          levelGoal: "\u5165\u95E8",
+          goal: "\u6BCF\u5929 10 \u5206\u949F\uFF0C\u80FD\u89C9\u5BDF\u8D70\u795E\u5E76\u62C9\u56DE",
+          goals: ["\u627E\u5230\u4E00\u4E2A\u5B89\u9759\u5750\u59FF", "\u4ECE 3 \u5206\u949F\u5F00\u59CB", "\u8FDE\u7EED 7 \u5929\u7EC3\u4E60", "\u5EF6\u957F\u5230 10 \u5206\u949F"],
+          aliases: ["\u51A5\u60F3", "\u6B63\u5FF5", "\u653E\u677E"]
+        },
+        {
+          id: "c_healthy_diet",
+          name: "\u5065\u5EB7\u996E\u98DF",
+          domain: "health",
+          levelGoal: "\u5165\u95E8",
+          goal: "\u80FD\u642D\u914D\u51FA\u8425\u517B\u5747\u8861\u7684\u4E00\u65E5\u4E09\u9910",
+          goals: ["\u4E86\u89E3\u4E09\u5927\u8425\u517B\u7D20", "\u5B66\u4F1A\u770B\u914D\u6599\u8868", "\u6309\u9910\u76D8\u6CD5\u5403\u4E00\u5468", "\u8BB0\u5F55\u5E76\u8C03\u6574"],
+          aliases: ["\u996E\u98DF", "\u8425\u517B", "\u5065\u5EB7"]
+        },
+        {
+          id: "c_balcony_garden",
+          name: "\u9633\u53F0\u79CD\u83DC",
+          domain: "garden",
+          levelGoal: "\u5165\u95E8",
+          goal: "\u80FD\u5728\u9633\u53F0\u79CD\u51FA\u53EF\u4EE5\u4E0A\u684C\u7684\u4E00\u832C\u83DC",
+          goals: ["\u9009\u5BF9\u5149\u7167\u4E0E\u5BB9\u5668", "\u5B66\u4F1A\u64AD\u79CD\u4E0E\u95F4\u82D7", "\u65E5\u5E38\u6D47\u6C34\u65BD\u80A5", "\u6536\u83B7\u5E76\u8BB0\u5F55"],
+          aliases: ["\u79CD\u83DC", "\u9633\u53F0", "\u79CD\u690D"]
+        },
+        {
+          id: "c_houseplant",
+          name: "\u5BA4\u5185\u7EFF\u690D\u517B\u62A4",
+          domain: "garden",
+          levelGoal: "\u5165\u95E8",
+          goal: "\u8BA9\u5BB6\u91CC\u7684\u7EFF\u690D\u7A33\u5B9A\u957F\u597D\u4E0D\u9EC4\u53F6",
+          goals: ["\u8BA4\u8BC6\u5E38\u89C1\u54C1\u79CD\u4E60\u6027", "\u638C\u63E1\u6D47\u6C34\u4E0E\u5149\u7167", "\u5904\u7406\u9EC4\u53F6\u4E0E\u866B\u5BB3", "\u8BB0\u5F55\u517B\u62A4\u5468\u671F"],
+          aliases: ["\u7EFF\u690D", "\u690D\u7269", "\u517B\u82B1"]
+        },
+        {
+          id: "c_flower",
+          name: "\u63D2\u82B1",
+          domain: "garden",
+          levelGoal: "\u5165\u95E8",
+          goal: "\u80FD\u72EC\u7ACB\u5B8C\u6210\u4E00\u4EF6\u6709\u4E3B\u6B21\u7684\u63D2\u82B1\u4F5C\u54C1",
+          goals: ["\u8BA4\u8BC6\u82B1\u6750\u4E0E\u5DE5\u5177", "\u638C\u63E1\u57FA\u672C\u6784\u56FE", "\u5B8C\u6210\u4E00\u4EF6\u74F6\u63D2", "\u62CD\u7167\u590D\u76D8"],
+          aliases: ["\u82B1\u827A", "\u63D2\u82B1", "\u82B1"]
+        },
+        {
+          id: "c_dog_training",
+          name: "\u72D7\u72D7\u57FA\u7840\u8BAD\u7EC3",
+          domain: "pet",
+          levelGoal: "\u5165\u95E8",
+          goal: "\u6559\u4F1A\u72D7\u72D7\u5750\u4E0B\u3001\u7B49\u5F85\u4E0E\u53EC\u56DE",
+          goals: ["\u5EFA\u7ACB\u5956\u52B1\u4E0E\u53E3\u4EE4", "\u6559\u4F1A\u5750\u4E0B\u4E0E\u7B49\u5F85", "\u7EC3\u6210\u53EC\u56DE", "\u5728\u6237\u5916\u590D\u73B0"],
+          aliases: ["\u8BAD\u72AC", "\u72D7", "\u5BA0\u7269"]
+        },
+        {
+          id: "c_cat_care",
+          name: "\u732B\u54AA\u517B\u62A4",
+          domain: "pet",
+          levelGoal: "\u5165\u95E8",
+          goal: "\u638C\u63E1\u732B\u54AA\u65E5\u5E38\u5582\u517B\u4E0E\u5065\u5EB7\u89C2\u5BDF",
+          goals: ["\u4E86\u89E3\u996E\u98DF\u4E0E\u996E\u6C34", "\u5EFA\u7ACB\u94F2\u5C4E\u4E0E\u6E05\u6D01\u8282\u594F", "\u5B66\u4F1A\u89C2\u5BDF\u5F02\u5E38", "\u5B8C\u6210\u4E00\u6B21\u4F53\u68C0\u8BB0\u5F55"],
+          aliases: ["\u517B\u732B", "\u732B", "\u5BA0\u7269"]
+        },
+        {
+          id: "c_pet_nutrition",
+          name: "\u5BA0\u7269\u8425\u517B\u914D\u9910",
+          domain: "pet",
+          levelGoal: "\u8FDB\u9636",
+          goal: "\u80FD\u6309\u4F53\u91CD\u4E0E\u5E74\u9F84\u914D\u51FA\u5408\u7406\u7684\u4E00\u9910",
+          goals: ["\u4E86\u89E3\u86CB\u767D\u4E0E\u70ED\u91CF\u9700\u6C42", "\u5B66\u4F1A\u770B\u7CAE\u888B\u6210\u5206", "\u914D\u51FA\u4E00\u5468\u98DF\u8C31", "\u89C2\u5BDF\u4F53\u6001\u8C03\u6574"],
+          aliases: ["\u5BA0\u7269", "\u8425\u517B", "\u914D\u9910"]
+        },
+        // ── 运动 sports ──────────────────────────────────────────────
+        {
+          id: "c_badminton",
+          name: "\u7FBD\u6BDB\u7403\u6B63\u624B\u9AD8\u8FDC\u7403",
+          domain: "sports",
+          levelGoal: "\u5165\u95E8",
+          goal: "\u628A\u7403\u7A33\u5B9A\u6253\u5230\u5BF9\u65B9\u540E\u573A\u5E95\u7EBF",
+          goals: ["\u51FB\u7403\u70B9\u5728\u53F3\u80A9\u524D\u4E0A\u65B9", "\u62CD\u9762\u89E6\u7403\u77AC\u95F4\u6B63\u5BF9", "\u8FDE\u7EED\u5BF9\u62C9 20 \u62CD\u4E0D\u5931\u8BEF", "\u5728\u5B9E\u6218\u91CC\u7528\u51FA\u6765"],
+          aliases: ["\u7FBD\u6BDB\u7403", "\u9AD8\u8FDC\u7403", "\u6740\u7403"]
+        },
+        {
+          id: "c_pingpong",
+          name: "\u4E52\u4E53\u7403\u6413\u7403",
+          domain: "sports",
+          levelGoal: "\u5165\u95E8",
+          goal: "\u80FD\u63A7\u5236\u6413\u7403\u843D\u70B9\u4E0E\u65CB\u8F6C\uFF0C\u63A5\u4F4F\u5BF9\u65B9\u4E0B\u65CB",
+          goals: ["\u62CD\u9762\u540E\u4EF0\u7EA6 45 \u5EA6", "\u89E6\u7403\u4E2D\u4E0B\u90E8\u5411\u524D\u4E0B\u65B9\u6469\u64E6", "\u8FDE\u7EED\u6413 20 \u677F\u4E0D\u5931\u8BEF", "\u5B9E\u6218\u63A5\u4F4F\u4E0B\u65CB"],
+          aliases: ["\u4E52\u4E53\u7403", "\u6413\u7403", "\u4E52\u4E53"]
+        },
+        {
+          id: "c_tennis",
+          name: "\u7F51\u7403\u53D1\u7403\u4E0A\u65CB",
+          domain: "sports",
+          levelGoal: "\u8FDB\u9636",
+          goal: "\u53D1\u51FA\u7A33\u5B9A\u4E0A\u65CB\uFF0C\u4E8C\u53D1\u4E0D\u53CC\u8BEF",
+          goals: ["\u629B\u7403\u7A0D\u504F\u5DE6\u524D\u4E0A\u65B9", "\u5237\u7403\u7531\u4E0B\u5411\u4E0A\u5305\u4F4F\u7403", "\u8FDE\u7EED 20 \u4E2A\u4E8C\u53D1\u8FDB\u533A", "\u53D1\u7403\u5C40\u4FDD\u53D1\u4E00\u6B21"],
+          aliases: ["\u7F51\u7403", "\u53D1\u7403", "\u4E0A\u65CB"]
+        },
+        {
+          id: "c_run5k",
+          name: "5 \u516C\u91CC\u8DD1\u6B65",
+          domain: "sports",
+          levelGoal: "\u5165\u95E8",
+          goal: "\u80FD\u4E0D\u505C\u6B47\u8DD1\u5B8C 5 \u516C\u91CC",
+          goals: ["\u5B9A\u51FA\u6BCF\u5468\u4E09\u6B21", "\u4ECE\u5FEB\u8D70\u52A0\u6162\u8DD1\u5F00\u59CB", "\u8DD1\u5B8C\u7B2C\u4E00\u4E2A 3 \u516C\u91CC", "\u5B8C\u6210\u4E00\u6B21 5 \u516C\u91CC"],
+          aliases: ["\u8DD1\u6B65", "\u6162\u8DD1", "5\u516C\u91CC"]
+        },
+        {
+          id: "c_strength",
+          name: "\u529B\u91CF\u8BAD\u7EC3\u5165\u95E8",
+          domain: "fitness",
+          levelGoal: "\u5165\u95E8",
+          goal: "\u638C\u63E1\u6DF1\u8E72\u3001\u786C\u62C9\u3001\u5367\u63A8\u7684\u6807\u51C6\u52A8\u4F5C",
+          goals: ["\u5B66\u4F1A\u52A8\u4F5C\u6807\u51C6", "\u4ECE\u7A7A\u6746\u5F00\u59CB\u7EC3", "\u5B9A\u51FA\u6BCF\u5468\u8BA1\u5212", "\u8BB0\u5F55\u91CD\u91CF\u8FDB\u6B65"],
+          aliases: ["\u5065\u8EAB", "\u529B\u91CF", "\u64B8\u94C1"]
+        },
+        {
+          id: "c_stretch",
+          name: "\u62C9\u4F38\u653E\u677E",
+          domain: "fitness",
+          levelGoal: "\u5165\u95E8",
+          goal: "\u7528\u4E00\u5957 10 \u5206\u949F\u62C9\u4F38\u7F13\u89E3\u4E45\u5750\u50F5\u786C",
+          goals: ["\u8BA4\u8BC6\u4E3B\u8981\u808C\u7FA4", "\u638C\u63E1 8 \u4E2A\u52A8\u4F5C", "\u6BCF\u5929\u7EC3 10 \u5206\u949F", "\u8FDE\u7EED\u575A\u6301\u4E24\u5468"],
+          aliases: ["\u62C9\u4F38", "\u653E\u677E", "\u745C\u4F3D"]
+        },
+        {
+          id: "c_core",
+          name: "\u6838\u5FC3\u8BAD\u7EC3",
+          domain: "fitness",
+          levelGoal: "\u5165\u95E8",
+          goal: "\u80FD\u7A33\u5B9A\u5B8C\u6210\u5E73\u677F\u652F\u6491 2 \u5206\u949F",
+          goals: ["\u638C\u63E1\u547C\u5438\u4E0E\u6536\u7D27", "\u4ECE 30 \u79D2\u5F00\u59CB", "\u7EC3\u6EE1 2 \u5206\u949F", "\u52A0\u5165\u52A8\u6001\u52A8\u4F5C"],
+          aliases: ["\u6838\u5FC3", "\u8179\u808C", "\u5E73\u677F\u652F\u6491"]
+        },
+        // ── 艺术 art ─────────────────────────────────────────────────
+        {
+          id: "c_sketch",
+          name: "\u7D20\u63CF\u57FA\u7840",
+          domain: "art",
+          levelGoal: "\u5165\u95E8",
+          goal: "\u638C\u63E1\u7EBF\u6761\u4E0E\u660E\u6697\uFF0C\u80FD\u5B8C\u6210\u4E00\u5E45\u9759\u7269\u7D20\u63CF",
+          goals: ["\u7EC3\u4E60\u7EBF\u6761\u4E0E\u6784\u56FE", "\u7406\u89E3\u660E\u6697\u5173\u7CFB", "\u5B8C\u6210\u4E00\u5E45\u9759\u7269", "\u8BF7\u4EBA\u70B9\u8BC4\u6539\u4E00\u7248"],
+          aliases: ["\u7D20\u63CF", "\u753B\u753B", "\u7ED8\u753B"]
+        },
+        {
+          id: "c_watercolor",
+          name: "\u6C34\u5F69\u5165\u95E8",
+          domain: "art",
+          levelGoal: "\u5165\u95E8",
+          goal: "\u80FD\u72EC\u7ACB\u5B8C\u6210\u4E00\u5E45\u5C0F\u5E45\u6C34\u5F69",
+          goals: ["\u8BA4\u8BC6\u989C\u6599\u4E0E\u7EB8", "\u638C\u63E1\u6C34\u5206\u63A7\u5236", "\u4E34\u6479\u4E00\u5E45\u5C0F\u753B", "\u72EC\u7ACB\u753B\u4E00\u5E45"],
+          aliases: ["\u6C34\u5F69", "\u753B\u753B", "\u7ED8\u753B"]
+        },
+        {
+          id: "c_calligraphy",
+          name: "\u4E66\u6CD5\u5165\u95E8",
+          domain: "art",
+          levelGoal: "\u5165\u95E8",
+          goal: "\u80FD\u5199\u51FA\u7ED3\u6784\u7AEF\u6B63\u7684\u6977\u4E66\u4F5C\u54C1",
+          goals: ["\u9009\u5E16\u5E76\u8BFB\u5E16", "\u638C\u63E1\u57FA\u672C\u7B14\u753B", "\u6BCF\u5929\u4E34\u5199\u4E00\u9875", "\u5B8C\u6210\u4E00\u5E45\u5B8C\u6574\u4F5C\u54C1"],
+          aliases: ["\u4E66\u6CD5", "\u6977\u4E66", "\u7EC3\u5B57"]
+        },
+        {
+          id: "c_guitar",
+          name: "\u5409\u4ED6\u5F39\u5531",
+          domain: "music",
+          levelGoal: "\u5165\u95E8",
+          goal: "\u80FD\u5B8C\u6574\u5F39\u5531\u4E00\u9996\u6B4C",
+          goals: ["\u638C\u63E1\u5E38\u7528\u548C\u5F26", "\u7EC3\u4F1A\u53F3\u624B\u8282\u594F\u578B", "\u5B8C\u6210\u6362\u548C\u5F26\u4E0D\u5361", "\u5B8C\u6574\u5F39\u5531\u4E00\u9996"],
+          aliases: ["\u5409\u4ED6", "\u5F39\u5531", "\u4E50\u5668"]
+        },
+        {
+          id: "c_ukulele",
+          name: "\u5C24\u514B\u91CC\u91CC",
+          domain: "music",
+          levelGoal: "\u5165\u95E8",
+          goal: "\u80FD\u5F39\u5531 3 \u9996\u7B80\u5355\u7684\u6B4C",
+          goals: ["\u8BA4\u8BC6\u6301\u7434\u4E0E\u8C03\u97F3", "\u5B66\u4F1A\u56DB\u4E2A\u57FA\u7840\u548C\u5F26", "\u7EC3\u4F1A\u4E00\u4E2A\u626B\u5F26\u8282\u594F", "\u5B8C\u6574\u5F39\u5531\u4E00\u9996"],
+          aliases: ["\u5C24\u514B\u91CC\u91CC", "\u4E50\u5668", "\u5F39\u5531"]
+        },
+        {
+          id: "c_music_theory",
+          name: "\u4E50\u7406\u57FA\u7840",
+          domain: "music",
+          levelGoal: "\u5165\u95E8",
+          goal: "\u80FD\u770B\u61C2\u7B80\u8C31\u5E76\u8BFB\u61C2\u57FA\u672C\u8282\u594F",
+          goals: ["\u8BA4\u8BC6\u97F3\u540D\u4E0E\u5531\u540D", "\u638C\u63E1\u8282\u62CD\u4E0E\u8282\u594F\u578B", "\u5B66\u4F1A\u7B80\u5355\u8BC6\u8C31", "\u5206\u6790\u4E00\u9996\u559C\u6B22\u7684\u6B4C"],
+          aliases: ["\u4E50\u7406", "\u7B80\u8C31", "\u97F3\u4E50"]
+        },
+        {
+          id: "c_crochet",
+          name: "\u94A9\u7EC7\u5165\u95E8",
+          domain: "handcraft",
+          levelGoal: "\u5165\u95E8",
+          goal: "\u80FD\u72EC\u7ACB\u94A9\u51FA\u4E00\u4E2A\u676F\u57AB\u6216\u5C0F\u6302\u4EF6",
+          goals: ["\u638C\u63E1\u8D77\u9488\u4E0E\u57FA\u672C\u9488\u6CD5", "\u8DDF\u7740\u56FE\u89E3\u94A9\u4E00\u5757", "\u72EC\u7ACB\u94A9\u51FA\u6210\u54C1", "\u6362\u989C\u8272\u505A\u7B2C\u4E8C\u4E2A"],
+          aliases: ["\u94A9\u7EC7", "\u7F16\u7EC7", "\u6BDB\u7EBF"]
+        },
+        {
+          id: "c_perler",
+          name: "\u62FC\u8C46\u624B\u4F5C",
+          domain: "handcraft",
+          levelGoal: "\u5165\u95E8",
+          goal: "\u80FD\u72EC\u7ACB\u5B8C\u6210\u4E00\u4EF6\u62FC\u8C46\u4F5C\u54C1",
+          goals: ["\u8BA4\u8BC6\u8C46\u5B50\u4E0E\u6A21\u677F", "\u5B66\u4F1A\u6392\u8C46\u4E0E\u6446\u56FE", "\u638C\u63E1\u71A8\u70EB\u5B9A\u578B", "\u5B8C\u6210\u4E00\u4E2A\u7ACB\u4F53\u4F5C\u54C1"],
+          aliases: ["\u62FC\u8C46", "\u624B\u4F5C", "diy"]
+        },
+        {
+          id: "c_leather",
+          name: "\u76AE\u5177\u5236\u4F5C",
+          domain: "handcraft",
+          levelGoal: "\u5165\u95E8",
+          goal: "\u80FD\u72EC\u7ACB\u505A\u4E00\u4E2A\u80FD\u7528\u7684\u76AE\u5939\u6216\u5361\u5305",
+          goals: ["\u8BA4\u8BC6\u76AE\u6599\u4E0E\u5DE5\u5177", "\u5B66\u4F1A\u6253\u5B54\u4E0E\u7F1D\u7EBF", "\u5B8C\u6210\u4E00\u4E2A\u5361\u5305", "\u5C01\u8FB9\u6253\u78E8\u5230\u5E73\u6574"],
+          aliases: ["\u76AE\u5177", "\u624B\u5DE5", "diy"]
+        },
+        // ── 其他 other ───────────────────────────────────────────────
+        {
+          id: "c_rubik",
+          name: "\u9B54\u65B9\u8FD8\u539F",
+          domain: "other",
+          levelGoal: "\u5165\u95E8",
+          goal: "\u80FD\u5728 2 \u5206\u949F\u5185\u8FD8\u539F\u4E09\u9636\u9B54\u65B9",
+          goals: ["\u7406\u89E3\u7ED3\u6784\u4E0E\u914D\u8272", "\u5B66\u4F1A\u5E95\u5C42\u5341\u5B57", "\u638C\u63E1\u5C42\u5148\u6CD5", "\u7A33\u5B9A\u5728 2 \u5206\u949F\u5185"],
+          aliases: ["\u9B54\u65B9", "\u4E09\u9636", "\u8FD8\u539F"]
+        }
+      ];
+      function commonSkillById(id) {
+        for (var ci = 0; ci < COMMON_SKILLS.length; ci++) if (COMMON_SKILLS[ci].id === id) return COMMON_SKILLS[ci];
+        return null;
       }
       var LEVELS = [
         { min: 0, name: "\u521D\u5B66\u8005", icon: "\u{1F331}" },
@@ -2207,13 +2882,30 @@
           exportCount: 0
         };
       }
+      function normalizeSkillColors(state) {
+        var changed = false;
+        var skills = state.skills || [];
+        for (var i = 0; i < skills.length; i++) {
+          var s = skills[i];
+          if (!s || typeof s !== "object") continue;
+          var d = findDomain(s.domain);
+          if (d && s.color !== d.color) {
+            s.color = d.color;
+            changed = true;
+          }
+        }
+        return changed;
+      }
       function ensureState() {
         var state = readState();
         if (!state) {
           state = rules.migrateState(buildSeed()).state;
+          normalizeSkillColors(state);
           writeState(state);
         } else {
-          if (syncAwards(state, computeStats(state))) writeState(state);
+          var changed = syncAwards(state, computeStats(state));
+          if (normalizeSkillColors(state)) changed = true;
+          if (changed) writeState(state);
         }
         return state;
       }
@@ -2368,6 +3060,7 @@
           badges,
           domains: DOMAINS,
           groups: GROUPS,
+          commonSkills: COMMON_SKILLS,
           levels: LEVELS,
           theme: require_theme().normalize(state.theme),
           createdAt: state.createdAt
@@ -2785,6 +3478,8 @@
         STORAGE_KEY,
         DOMAINS,
         GROUPS,
+        COMMON_SKILLS,
+        commonSkillById,
         LEVELS,
         ACHIEVEMENTS,
         CONCEPTS: concepts.CONCEPTS,
@@ -4518,7 +5213,7 @@
   // .gen/ast/catalog.json
   var require_catalog = __commonJS({
     ".gen/ast/catalog.json"(exports, module) {
-      module.exports = { t: "el", tag: "root", attrs: {}, children: [{ t: "el", tag: "view", attrs: { class: "{{themeClass}} page" }, children: [{ t: "el", tag: "view", attrs: { class: "catalog-head" }, children: [{ t: "el", tag: "text", attrs: { class: "catalog-title" }, children: [{ t: "txt", v: "\u6280\u80FD\u76EE\u5F55" }], id: 4 }, { t: "el", tag: "text", attrs: { class: "catalog-count" }, children: [{ t: "txt", v: "\u5171 {{totalCount}} \u9879" }], id: 5 }], id: 3 }, { t: "el", tag: "view", attrs: { class: "field" }, children: [{ t: "el", tag: "view", attrs: { class: "field-box field-pick" }, children: [{ t: "el", tag: "input", attrs: { class: "field-input", type: "text", value: "{{keyword}}", bindinput: "onSearch", placeholder: "\u641C\u6280\u80FD\u540D\u3001\u76EE\u6807\u6216\u9886\u57DF\uFF089 \u7C7B\uFF09", "placeholder-class": "field-ph", "confirm-type": "search" }, children: [], id: 8 }, { t: "el", tag: "text", attrs: { class: "field-clear", "wx:if": "{{keyword}}", bindtap: "onClearSearch", "hover-class": "pressed" }, children: [{ t: "txt", v: "\u2715" }], id: 9 }], id: 7 }], id: 6 }, { t: "el", tag: "view", attrs: { class: "seg-bar" }, children: [{ t: "el", tag: "view", attrs: { class: "seg-tab {{activeStatus === item.id ? 'seg-tab-on' : ''}}", "wx:for": "{{statusTabs}}", "wx:key": "id", "data-id": "{{item.id}}", bindtap: "onStatusTap", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "{{item.name}}" }, { t: "el", tag: "text", attrs: { class: "seg-count" }, children: [{ t: "txt", v: "{{item.count}}" }], id: 12 }], id: 11 }], id: 10 }, { t: "el", tag: "scroll-view", attrs: { class: "chip-row", "scroll-x": true }, children: [{ t: "el", tag: "view", attrs: { class: "chip {{activeGroup === 'all' ? 'chip-active' : ''}}", "data-id": "all", bindtap: "onGroupTap", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "\u5168\u90E8\u5206\u7EC4" }], id: 14 }, { t: "el", tag: "view", attrs: { class: "chip {{activeGroup === item.id ? 'chip-active' : ''}}", "wx:for": "{{groups}}", "wx:key": "id", "data-id": "{{item.id}}", bindtap: "onGroupTap", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "{{item.name}}" }], id: 15 }], id: 13 }, { t: "el", tag: "view", attrs: { class: "result-head", "wx:if": "{{totalCount > 0}}" }, children: [{ t: "el", tag: "text", attrs: { class: "result-count" }, children: [{ t: "txt", v: "\u627E\u5230 {{resultCount}} \u9879" }], id: 17 }, { t: "el", tag: "text", attrs: { class: "result-reset", "wx:if": "{{hasFilter}}", bindtap: "onReset", "hover-class": "pressed" }, children: [{ t: "txt", v: "\u6E05\u9664\u7B5B\u9009" }], id: 18 }], id: 16 }, { t: "el", tag: "view", attrs: { class: "group", "wx:for": "{{sections}}", "wx:for-item": "section", "wx:key": "group" }, children: [{ t: "el", tag: "view", attrs: { class: "group-head" }, children: [{ t: "el", tag: "view", attrs: { class: "group-dot", style: "background:{{section.color}}" }, children: [], id: 21 }, { t: "el", tag: "text", attrs: { class: "group-name" }, children: [{ t: "txt", v: "{{section.name}}" }], id: 22 }, { t: "el", tag: "text", attrs: { class: "group-count" }, children: [{ t: "txt", v: "{{section.items.length}}" }], id: 23 }], id: 20 }, { t: "el", tag: "view", attrs: { class: "row", "wx:for": "{{section.items}}", "wx:for-item": "item", "wx:key": "id", "data-id": "{{item.id}}", bindtap: "goDetail", "hover-class": "pressed-soft", "hover-stay-time": "80" }, children: [{ t: "el", tag: "view", attrs: { class: "row-figure" }, children: [{ t: "el", tag: "image", attrs: { class: "row-motif", src: "{{item.motifSrc}}", mode: "aspectFit" }, children: [], id: 26 }], id: 25 }, { t: "el", tag: "view", attrs: { class: "row-body" }, children: [{ t: "el", tag: "view", attrs: { class: "row-head" }, children: [{ t: "el", tag: "text", attrs: { class: "row-name" }, children: [{ t: "txt", v: "{{item.name}}" }], id: 29 }, { t: "el", tag: "text", attrs: { class: "state-chip state-{{item.presentation.kind}}" }, children: [{ t: "txt", v: "{{item.presentation.label}}" }], id: 30 }], id: 28 }, { t: "el", tag: "text", attrs: { class: "row-meta" }, children: [{ t: "txt", v: "{{item.domainName}} \xB7 {{item.levelGoal}} \xB7 {{item.goalDone}}/{{item.goalTotal}} \u76EE\u6807" }], id: 31 }], id: 27 }, { t: "el", tag: "text", attrs: { class: "row-arrow" }, children: [{ t: "txt", v: "\u203A" }], id: 32 }], id: 24 }], id: 19 }, { t: "el", tag: "view", attrs: { class: "empty-card", "wx:if": "{{totalCount > 0 && resultCount === 0}}" }, children: [{ t: "el", tag: "text", attrs: { class: "empty-title" }, children: [{ t: "txt", v: "\u6CA1\u6709\u5339\u914D\u7684\u6280\u80FD" }], id: 34 }, { t: "el", tag: "text", attrs: { class: "empty-desc" }, children: [{ t: "txt", v: "\u6362\u4E2A\u5173\u952E\u8BCD\uFF0C\u6216\u6E05\u9664\u7B5B\u9009\u6761\u4EF6" }], id: 35 }, { t: "el", tag: "view", attrs: { class: "state-chip state-active empty-reset", bindtap: "onReset", "hover-class": "pressed" }, children: [{ t: "txt", v: "\u6E05\u9664\u7B5B\u9009" }], id: 36 }], id: 33 }, { t: "el", tag: "view", attrs: { class: "empty-card", "wx:if": "{{totalCount === 0}}" }, children: [{ t: "el", tag: "text", attrs: { class: "empty-title" }, children: [{ t: "txt", v: "\u76EE\u5F55\u8FD8\u662F\u7A7A\u7684" }], id: 38 }, { t: "el", tag: "text", attrs: { class: "empty-desc" }, children: [{ t: "txt", v: "\u53BB\u5EFA\u7B2C\u4E00\u9879\u6280\u80FD\uFF0C\u5B83\u4F1A\u51FA\u73B0\u5728\u8FD9\u91CC" }], id: 39 }, { t: "el", tag: "view", attrs: { class: "empty-seed", bindtap: "goForm", "hover-class": "pressed" }, children: [{ t: "txt", v: "\u65B0\u5EFA\u6280\u80FD" }], id: 40 }], id: 37 }, { t: "el", tag: "view", attrs: { class: "bottom-space" }, children: [], id: 41 }], id: 2 }], id: 1 };
+      module.exports = { t: "el", tag: "root", attrs: {}, children: [{ t: "el", tag: "view", attrs: { class: "{{themeClass}} page" }, children: [{ t: "el", tag: "view", attrs: { class: "catalog-head" }, children: [{ t: "el", tag: "text", attrs: { class: "catalog-title" }, children: [{ t: "txt", v: "\u6280\u80FD\u76EE\u5F55" }], id: 4 }, { t: "el", tag: "text", attrs: { class: "catalog-count" }, children: [{ t: "txt", v: "\u5171 {{totalCount}} \u9879" }], id: 5 }], id: 3 }, { t: "el", tag: "view", attrs: { class: "field" }, children: [{ t: "el", tag: "view", attrs: { class: "field-box field-pick" }, children: [{ t: "el", tag: "input", attrs: { class: "field-input", type: "text", value: "{{keyword}}", bindinput: "onSearch", placeholder: "\u641C\u6280\u80FD\u540D\u3001\u76EE\u6807\u6216\u9886\u57DF\uFF0825 \u7C7B\uFF09", "placeholder-class": "field-ph", "confirm-type": "search" }, children: [], id: 8 }, { t: "el", tag: "text", attrs: { class: "field-clear", "wx:if": "{{keyword}}", bindtap: "onClearSearch", "hover-class": "pressed" }, children: [{ t: "txt", v: "\u2715" }], id: 9 }], id: 7 }], id: 6 }, { t: "el", tag: "view", attrs: { class: "seg-bar" }, children: [{ t: "el", tag: "view", attrs: { class: "seg-tab {{activeStatus === item.id ? 'seg-tab-on' : ''}}", "wx:for": "{{statusTabs}}", "wx:key": "id", "data-id": "{{item.id}}", bindtap: "onStatusTap", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "{{item.name}}" }, { t: "el", tag: "text", attrs: { class: "seg-count" }, children: [{ t: "txt", v: "{{item.count}}" }], id: 12 }], id: 11 }], id: 10 }, { t: "el", tag: "scroll-view", attrs: { class: "chip-row", "scroll-x": true }, children: [{ t: "el", tag: "view", attrs: { class: "chip {{activeGroup === 'all' ? 'chip-active' : ''}}", "data-id": "all", bindtap: "onGroupTap", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "\u5168\u90E8\u5206\u7EC4" }], id: 14 }, { t: "el", tag: "view", attrs: { class: "chip {{activeGroup === item.id ? 'chip-active' : ''}}", "wx:for": "{{groups}}", "wx:key": "id", "data-id": "{{item.id}}", bindtap: "onGroupTap", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "{{item.name}}" }], id: 15 }], id: 13 }, { t: "el", tag: "view", attrs: { class: "result-head", "wx:if": "{{totalCount > 0}}" }, children: [{ t: "el", tag: "text", attrs: { class: "result-count" }, children: [{ t: "txt", v: "\u627E\u5230 {{resultCount}} \u9879" }], id: 17 }, { t: "el", tag: "text", attrs: { class: "result-reset", "wx:if": "{{hasFilter}}", bindtap: "onReset", "hover-class": "pressed" }, children: [{ t: "txt", v: "\u6E05\u9664\u7B5B\u9009" }], id: 18 }], id: 16 }, { t: "el", tag: "view", attrs: { class: "group", "wx:for": "{{sections}}", "wx:for-item": "section", "wx:key": "group" }, children: [{ t: "el", tag: "view", attrs: { class: "group-head" }, children: [{ t: "el", tag: "view", attrs: { class: "group-dot", style: "background:{{section.color}}" }, children: [], id: 21 }, { t: "el", tag: "text", attrs: { class: "group-name" }, children: [{ t: "txt", v: "{{section.name}}" }], id: 22 }, { t: "el", tag: "text", attrs: { class: "group-count" }, children: [{ t: "txt", v: "{{section.items.length}}" }], id: 23 }], id: 20 }, { t: "el", tag: "view", attrs: { class: "row", "wx:for": "{{section.items}}", "wx:for-item": "item", "wx:key": "id", "data-id": "{{item.id}}", bindtap: "goDetail", "hover-class": "pressed-soft", "hover-stay-time": "80" }, children: [{ t: "el", tag: "view", attrs: { class: "row-figure" }, children: [{ t: "el", tag: "image", attrs: { class: "row-motif", src: "{{item.motifSrc}}", mode: "aspectFit" }, children: [], id: 26 }], id: 25 }, { t: "el", tag: "view", attrs: { class: "row-body" }, children: [{ t: "el", tag: "view", attrs: { class: "row-head" }, children: [{ t: "el", tag: "text", attrs: { class: "row-name" }, children: [{ t: "txt", v: "{{item.name}}" }], id: 29 }, { t: "el", tag: "text", attrs: { class: "state-chip state-{{item.presentation.kind}}" }, children: [{ t: "txt", v: "{{item.presentation.label}}" }], id: 30 }], id: 28 }, { t: "el", tag: "text", attrs: { class: "row-meta" }, children: [{ t: "txt", v: "{{item.domainName}} \xB7 {{item.levelGoal}} \xB7 {{item.goalDone}}/{{item.goalTotal}} \u76EE\u6807" }], id: 31 }], id: 27 }, { t: "el", tag: "text", attrs: { class: "row-arrow" }, children: [{ t: "txt", v: "\u203A" }], id: 32 }], id: 24 }], id: 19 }, { t: "el", tag: "view", attrs: { class: "empty-card", "wx:if": "{{totalCount > 0 && resultCount === 0}}" }, children: [{ t: "el", tag: "text", attrs: { class: "empty-title" }, children: [{ t: "txt", v: "\u6CA1\u6709\u5339\u914D\u7684\u6280\u80FD" }], id: 34 }, { t: "el", tag: "text", attrs: { class: "empty-desc" }, children: [{ t: "txt", v: "\u6362\u4E2A\u5173\u952E\u8BCD\uFF0C\u6216\u6E05\u9664\u7B5B\u9009\u6761\u4EF6" }], id: 35 }, { t: "el", tag: "view", attrs: { class: "state-chip state-active empty-reset", bindtap: "onReset", "hover-class": "pressed" }, children: [{ t: "txt", v: "\u6E05\u9664\u7B5B\u9009" }], id: 36 }], id: 33 }, { t: "el", tag: "view", attrs: { class: "empty-card", "wx:if": "{{totalCount === 0}}" }, children: [{ t: "el", tag: "text", attrs: { class: "empty-title" }, children: [{ t: "txt", v: "\u76EE\u5F55\u8FD8\u662F\u7A7A\u7684" }], id: 38 }, { t: "el", tag: "text", attrs: { class: "empty-desc" }, children: [{ t: "txt", v: "\u53BB\u5EFA\u7B2C\u4E00\u9879\u6280\u80FD\uFF0C\u5B83\u4F1A\u51FA\u73B0\u5728\u8FD9\u91CC" }], id: 39 }, { t: "el", tag: "view", attrs: { class: "empty-seed", bindtap: "goForm", "hover-class": "pressed" }, children: [{ t: "txt", v: "\u65B0\u5EFA\u6280\u80FD" }], id: 40 }], id: 37 }, { t: "el", tag: "view", attrs: { class: "bottom-space" }, children: [], id: 41 }], id: 2 }], id: 1 };
     }
   });
 
@@ -4918,12 +5613,28 @@
       var DOMAIN_DEFAULT = {
         frontend: "concept",
         backend: "concept",
-        language: "concept",
-        softskill: "concept",
+        mobile: "concept",
+        data: "concept",
+        ai: "concept",
         design: "work",
-        art: "craft",
-        sports: "craft",
+        photo: "work",
+        video: "work",
+        language: "concept",
+        writing: "work",
+        softskill: "concept",
+        mgmt: "concept",
+        biz: "concept",
         life: "habit",
+        cooking: "craft",
+        home: "craft",
+        health: "habit",
+        garden: "habit",
+        pet: "habit",
+        sports: "craft",
+        fitness: "habit",
+        art: "craft",
+        music: "craft",
+        handcraft: "craft",
         other: "concept"
       };
       var NAME_HINTS = [
@@ -4980,7 +5691,18 @@
             "\u53D1\u58F0",
             "\u8DF3\u821E",
             "\u526A\u7EB8",
-            "\u7F1D\u7EAB"
+            "\u7F1D\u7EAB",
+            "\u63D2\u82B1",
+            "\u82B1\u827A",
+            "\u6536\u7EB3",
+            "\u6574\u7406",
+            "\u94A9\u7EC7",
+            "\u7F16\u7EC7",
+            "\u76AE\u5177",
+            "\u6728\u5DE5",
+            "\u9676\u827A",
+            "\u56F4\u68CB",
+            "\u9B54\u65B9"
           ]
         },
         {
@@ -5042,7 +5764,13 @@
             "\u6392\u7248",
             "\u5C01\u9762",
             "\u6F2B\u753B",
-            "\u52A8\u753B"
+            "\u52A8\u753B",
+            "\u4FEE\u56FE",
+            "\u8C03\u8272",
+            "\u5199\u4F5C",
+            "\u6587\u6848",
+            "\u62A5\u544A",
+            "\u516C\u6587"
           ]
         },
         {
@@ -5063,7 +5791,14 @@
             "\u559D\u6C34",
             "\u8BB0\u8D26",
             "\u65E5\u8BB0",
-            "\u590D\u76D8"
+            "\u590D\u76D8",
+            "\u79CD\u83DC",
+            "\u56ED\u827A",
+            "\u5BA0\u7269",
+            "\u8BAD\u72AC",
+            "\u517B\u732B",
+            "\u517B\u72D7",
+            "\u4F5C\u606F"
           ]
         }
       ];

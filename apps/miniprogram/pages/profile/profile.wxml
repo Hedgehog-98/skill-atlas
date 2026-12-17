@@ -77,7 +77,7 @@
     </view>
   </view>
 
-  <!-- 领域能力分布：8 个聚合领域摊开。空的那块也留着——
+  <!-- 领域能力分布：9 个分组摊开。空的那块也留着——
        它本身就是信息：那一类我还没开始。不画饼图，用横条，
        因为要比较的是"投入在哪"，不是"占比多精确"。 -->
   <view class="block" wx:if="{{domainDist && domainDist.total > 0}}">
@@ -91,7 +91,7 @@
         <text class="dist-num">{{item.count ? item.lit + '/' + item.count : '—'}}</text>
       </view>
     </view>
-    <!-- 说的是分组（8 类），不是领域（9 类）；领域是技能属性，分组是展示聚合 -->
+    <!-- 说的是分组（9 类），不是领域（25 类）；领域是技能属性，分组是展示聚合 -->
     <text class="dist-note">{{domainDist.touchedGroups}} 个分组有技能，{{domainDist.practice}} 次练习分布在 {{domainDist.list.length}} 类里</text>
   </view>
 

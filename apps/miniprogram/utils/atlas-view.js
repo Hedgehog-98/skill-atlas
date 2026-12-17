@@ -306,9 +306,9 @@ function searchNodes(nodes, keyword) {
   return out;
 }
 
-// 按分组聚合（8 类展示维度）：目录页用。返回 [{ group, name, color, items }]，
+// 按分组聚合（9 类展示维度）：目录页用。返回 [{ group, name, color, items }]，
 // 空组不输出。顺序跟随传入的 groups 数组（UI 的稳定顺序由调用方决定）。
-// 命名纪律：这是 group（分组），不是 domain（领域，9 类数据属性）。
+// 命名纪律：这是 group（分组），不是 domain（领域，25 类数据属性）。
 function groupNodes(nodes, groups) {
   var list = safeArray(nodes);
   var gs = safeArray(groups);
@@ -327,9 +327,9 @@ function groupNodes(nodes, groups) {
 
 // ---- 分组能力分布 --------------------------------------------------------
 // 「我的」页原来说了「点亮领域 3」就没了——3 是几个，但看不出集中在哪、
-// 哪一块是空的。这里把技能按 8 个分组摊开：每块有几项、几项已点亮、练了几次。
+// 哪一块是空的。这里把技能按 9 个分组摊开：每块有几项、几项已点亮、练了几次。
 //
-// 命名纪律：这里按 group（分组，8 类展示维度）统计，不是 domain（领域，9 类）。
+// 命名纪律：这里按 group（分组，9 类展示维度）统计，不是 domain（领域，25 类）。
 // 只输出"有内容的分组"和一个"全部"，空分组由调用方决定要不要显示
 // （「我的」页要显示，因为空的那块本身就是信息：那一类我还没开始）。
 function domainDistribution(nodes, groups, checkins) {

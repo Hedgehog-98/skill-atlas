@@ -1,4 +1,4 @@
-// 四个正交概念：领域 domain(9) / 分组 group(8) / 练法 method(4) / 印类别 category(4)
+// 四个正交概念：领域 domain(25) / 分组 group(9) / 练法 method(4) / 印类别 category(4)
 // 核心断言：数量口径不混、tier 与 category 正交、领域只推荐练法不决定练法
 // 运行：node tests/concepts.test.js
 var pass = 0, fail = 0;
@@ -10,8 +10,8 @@ var templates = require('../utils/templates.js');
 
 // ---- 1. 概念定义自洽 ------------------------------------------------------
 ok('四个概念都定义了', Object.keys(concepts.CONCEPTS).length === 4);
-ok('领域标注 9 类', concepts.of('domain').count === 9 && concepts.of('domain').label === '领域');
-ok('分组标注 8 类', concepts.of('group').count === 8 && concepts.of('group').label === '分组');
+ok('领域标注 25 类', concepts.of('domain').count === 25 && concepts.of('domain').label === '领域');
+ok('分组标注 9 类', concepts.of('group').count === 9 && concepts.of('group').label === '分组');
 ok('练法标注 4 种', concepts.of('method').count === 4 && concepts.of('method').label === '练法');
 ok('印类别标注 4 类', concepts.of('category').count === 4 && concepts.of('category').label === '印类别');
 ok('领域是数据属性', concepts.of('domain').nature === '数据属性');
@@ -19,8 +19,8 @@ ok('分组是展示维度', concepts.of('group').nature === '展示维度');
 ok('未知概念返回 null', concepts.of('nope') === null);
 
 // ---- 2. 数量口径与实际数据一致（防止文档说 9、数据变 10）------------------
-ok('DOMAINS 确实是 9 个', store.DOMAINS.length === 9);
-ok('GROUPS 确实是 8 个', store.GROUPS.length === 8);
+ok('DOMAINS 确实是 25 个', store.DOMAINS.length === 25);
+ok('GROUPS 确实是 9 个', store.GROUPS.length === 9);
 ok('每个领域都归属一个分组', store.DOMAINS.every(function (d) {
   return store.GROUPS.some(function (g) { return g.id === d.group; });
 }));
@@ -34,8 +34,40 @@ ok('每个练法都有 id/name/goals', templates.list().every(function (t) {
   return t.id && t.name && Array.isArray(t.goals) && t.goals.length > 0;
 }));
 
+// ---- 2b. 领域继承分组色 + 常用技能库 --------------------------------------
+ok('每个领域的颜色都等于所属分组色', store.DOMAINS.every(function (d) {
+  var g = store.GROUPS.filter(function (x) { return x.id === d.group; })[0];
+  return !!g && d.color === g.color;
+}));
+ok('分组色两两不同（组间色唯一）', (function () {
+  var seen = {};
+  for (var i = 0; i < store.GROUPS.length; i++) {
+    if (seen[store.GROUPS[i].color]) return false;
+    seen[store.GROUPS[i].color] = 1;
+  }
+  return true;
+})());
+ok('旧 9 个领域 id 全部保留', ['frontend','backend','design','language','softskill','life','sports','art','other']
+  .every(function (id) { return store.DOMAINS.some(function (d) { return d.id === id; }); }));
+ok('常用技能库非空且每条领域有效', store.COMMON_SKILLS.length >= 50 && store.COMMON_SKILLS.every(function (c) {
+  return !!c.id && !!c.name && store.DOMAINS.some(function (d) { return d.id === c.domain; });
+}));
+ok('常用技能库 id 唯一', (function () {
+  var seen = {};
+  for (var i = 0; i < store.COMMON_SKILLS.length; i++) { if (seen[store.COMMON_SKILLS[i].id]) return false; seen[store.COMMON_SKILLS[i].id] = 1; }
+  return true;
+})());
+ok('常用技能每条有 3–4 步子目标与别名', store.COMMON_SKILLS.every(function (c) {
+  return Array.isArray(c.goals) && c.goals.length >= 3 && c.goals.length <= 4 &&
+    Array.isArray(c.aliases) && c.aliases.length > 0 && typeof c.goal === 'string' && c.goal.length > 0;
+}));
+ok('常用技能库按 id 可查', (function () {
+  var x = store.commonSkillById('c_capcut');
+  return !!x && x.domain === 'video' && store.commonSkillById('nope') === null;
+})());
+
 // ---- 3. 领域与练法正交：领域只推荐练法，不决定练法 -------------------------
-ok('9 个领域都有练法推荐', (function () {
+ok('25 个领域都有练法推荐', (function () {
   return store.DOMAINS.every(function (d) {
     return templates.list().some(function (t) { return t.id === templates.suggestFor(d.id, ''); });
   });

@@ -1,5 +1,5 @@
-// 技能目录独立页：全技能检索 + 分组（8 类，展示维度）+ 状态筛选。
-// 注意：这里的 group 是「分组」，不是技能表单里的「领域」(domain，9 类)。
+// 技能目录独立页：全技能检索 + 分组（9 类，展示维度）+ 状态筛选。
+// 注意：这里的 group 是「分组」，不是技能表单里的「领域」(domain，25 类)。
 // 数据全部复用 store/atlas-view 的纯函数，不复制图谱页逻辑。
 var store = require('../../utils/store.js');
 var view = require('../../utils/atlas-view.js');
@@ -32,7 +32,7 @@ Page({
     var nodes = view.deriveNodes(d.skills);
     var groups = d.groups || store.GROUPS;
 
-    // 搜索 → 状态筛选 → 分组（用 8 类 group 作浏览维度；领域是 9 类数据属性，不在这层）
+    // 搜索 → 状态筛选 → 分组（用 9 类 group 作浏览维度；领域是 25 类数据属性，不在这层）
     var searched = view.searchNodes(nodes, this.data.keyword);
     var statusFiltered = view.filterNodes(searched, 'all', this.data.activeStatus);
     var activeGroup = this.data.activeGroup;

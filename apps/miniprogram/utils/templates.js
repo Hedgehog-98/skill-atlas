@@ -1,7 +1,7 @@
 // 新建技能的「起步骨架」= 四种练法（method）
 //
 // 概念定位（见 utils/concepts.js）：这里的 TEMPLATES 本质是「怎么练」的骨架，
-// 共 4 种练法——技法/概念/作品/习惯。它与领域（domain，9 类）正交：
+// 共 4 种练法——技法/概念/作品/习惯。它与领域（domain，25 类）正交：
 //   · 领域回答「这项技能属于哪一行」，写进 skill.domain，是数据属性
 //   · 练法回答「这类事通常怎么练到位」，只是建技能时的起步建议，不写进数据
 // 下面的 DOMAIN_DEFAULT 是「领域 → 推荐练法」的映射，不是「领域分类」——
@@ -77,12 +77,28 @@ var TEMPLATES = [
 var DOMAIN_DEFAULT = {
   frontend: 'concept',
   backend: 'concept',
-  language: 'concept',
-  softskill: 'concept',
+  mobile: 'concept',
+  data: 'concept',
+  ai: 'concept',
   design: 'work',
-  art: 'craft',
-  sports: 'craft',
+  photo: 'work',
+  video: 'work',
+  language: 'concept',
+  writing: 'work',
+  softskill: 'concept',
+  mgmt: 'concept',
+  biz: 'concept',
   life: 'habit',
+  cooking: 'craft',
+  home: 'craft',
+  health: 'habit',
+  garden: 'habit',
+  pet: 'habit',
+  sports: 'craft',
+  fitness: 'habit',
+  art: 'craft',
+  music: 'craft',
+  handcraft: 'craft',
   other: 'concept'
 };
 
@@ -105,7 +121,8 @@ var NAME_HINTS = [
       '煲汤', '老火', '炒菜', '做菜', '烧菜', '做饭', '粤菜', '川菜', '家常菜', '烹饪',
       '厨艺', '刀工', '烘焙', '揉面', '面点', '烤肉', '火锅', '拉花', '手冲', '泡茶',
       '吉他', '钢琴', '尤克里里', '小提琴', '架子鼓', '书法', '硬笔', '素描', '水彩', '油画',
-      '唱歌', '发声', '跳舞', '剪纸', '缝纫'
+      '唱歌', '发声', '跳舞', '剪纸', '缝纫', '插花', '花艺', '收纳', '整理', '钩织', '编织',
+      '皮具', '木工', '陶艺', '围棋', '魔方'
     ]
   },
   {
@@ -121,14 +138,16 @@ var NAME_HINTS = [
     id: 'work',
     words: [
       '作品集', '海报', '插画', '小说', '短篇', '散文', '文章', '剧本', '视频', '剪辑',
-      '摄影', '拍照', '专辑', '品牌', '原型', '界面', '排版', '封面', '漫画', '动画'
+      '摄影', '拍照', '专辑', '品牌', '原型', '界面', '排版', '封面', '漫画', '动画',
+      '修图', '调色', '写作', '文案', '报告', '公文'
     ]
   },
   {
     id: 'habit',
     words: [
       '习惯', '早睡', '早起', '冥想', '背单词', '单词', '健身', '跑步', '慢跑',
-      '俯卧撑', '引体向上', '拉伸', '喝水', '记账', '日记', '复盘'
+      '俯卧撑', '引体向上', '拉伸', '喝水', '记账', '日记', '复盘',
+      '种菜', '园艺', '宠物', '训犬', '养猫', '养狗', '作息'
     ]
   }
 ];

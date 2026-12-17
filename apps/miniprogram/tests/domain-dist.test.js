@@ -1,4 +1,4 @@
-// 领域能力分布：8 组摊开、点亮占比、空组保留
+// 领域能力分布：9 组摊开、点亮占比、空组保留
 // 运行：node tests/domain-dist.test.js
 var pass = 0, fail = 0;
 function ok(n, c) { if (c) { pass++; console.log('PASS ' + n); } else { fail++; console.log('FAIL ' + n); } }
@@ -36,12 +36,12 @@ var store = require('../utils/store.js');
 var view = require('../utils/atlas-view.js');
 store.init();
 
-// ── 1. 纯函数：8 组全出，空组保留而不是被过滤掉 ─────────────
+// ── 1. 纯函数：9 组全出，空组保留而不是被过滤掉 ─────────────
 var d = store.getState().data;
 var nodes = view.deriveNodes(d.skills);
 var dist = view.domainDistribution(nodes, d.groups, d.checkins);
 ok('组数等于 GROUPS 长度', dist.list.length === store.GROUPS.length);
-ok('GROUPS 是 8 组', store.GROUPS.length === 8);
+ok('GROUPS 是 9 组', store.GROUPS.length === 9);
 ok('空组也保留', dist.list.some(function (x) { return x.empty; }));
 ok('每组带领域色', dist.list.every(function (x) { return typeof x.color === 'string' && x.color.charAt(0) === '#'; }));
 ok('每组带点亮占比', dist.list.every(function (x) { return typeof x.litPercent === 'number' && x.litPercent >= 0 && x.litPercent <= 100; }));
@@ -76,7 +76,7 @@ ok('练习数只落在有练习的组上', withPractice.every(function (x) { ret
 
 // ── 5. 空数据集不炸 ───────────────────────────────────────
 var empty = view.domainDistribution([], store.GROUPS, []);
-ok('空数据集返回 8 组', empty.list.length === 8);
+ok('空数据集返回 9 组', empty.list.length === 9);
 ok('空数据集总数为 0', empty.total === 0 && empty.lit === 0 && empty.practice === 0);
 ok('空数据集 touchedGroups 为 0', empty.touchedGroups === 0);
 ok('全部为空组', empty.list.every(function (x) { return x.empty; }));
@@ -91,7 +91,7 @@ ok('无 group 的节点不被塞进任何组', dirty.list.filter(function (g) { 
 // ── 7. 页面：我的页真的把分布挂上去了 ─────────────────────
 var p = loadPage('../pages/profile/profile.js');
 p.refresh();
-ok('我的页带出领域分布', !!p.data.domainDist && p.data.domainDist.list.length === 8);
+ok('我的页带出领域分布', !!p.data.domainDist && p.data.domainDist.list.length === store.GROUPS.length);
 ok('我的页分布合计与数据一致', p.data.domainDist.total === store.getState().data.skills.length);
 
 console.log('\n=== 领域分布测试: ' + pass + ' passed, ' + fail + ' failed ===');

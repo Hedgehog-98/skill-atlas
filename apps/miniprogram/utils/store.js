@@ -7,35 +7,379 @@ var concepts = require('./concepts.js');
 var SCHEMA_VERSION = rules.SCHEMA_VERSION;
 var STORAGE_KEY = 'skill_atlas_state_v1';
 
-// 领域聚合分组（8 组）：前端/后端归入「编程开发」，其余一对一。
-// 9 个 domain id 一个不改，只加 group 字段做展示聚合——改 id 会迁移所有用户数据、打断旧备份。
+// 领域聚合分组（9 组）：分组持有颜色，领域只继承所属分组色（见 docs/设计系统规范.md 1.3）。
+// 顶层分组不再增加：25 个领域聚成 9 类，已是「一眼扫得完」的上限。
 var GROUPS = [
   { id: 'dev', name: '编程开发', color: '#52697A' },
-  { id: 'design', name: '设计', color: '#9C6249' },
+  { id: 'data', name: '数据与 AI', color: '#6B5F96' },
+  { id: 'design', name: '设计·影像', color: '#9C6249' },
   { id: 'language', name: '语言', color: '#5E7357' },
-  { id: 'softskill', name: '软技能', color: '#8A743D' },
+  { id: 'softskill', name: '职场与商业', color: '#8A743D' },
   { id: 'life', name: '生活', color: '#A8622B' },
   { id: 'sports', name: '运动', color: '#3F6E6B' },
   { id: 'art', name: '艺术', color: '#8A5A6B' },
   { id: 'other', name: '其他', color: '#7B7669' }
 ];
 
-// 领域配置（含主题色，用于图谱着色）。group 指向 GROUPS。
-var DOMAINS = [
-  { id: 'frontend', name: '前端开发', color: '#52697A', icon: '🎨', group: 'dev' },
-  { id: 'backend', name: '后端开发', color: '#6B6252', icon: '⚙️', group: 'dev' },
-  { id: 'design', name: '设计', color: '#9C6249', icon: '✏️', group: 'design' },
-  { id: 'language', name: '语言', color: '#5E7357', icon: '🌍', group: 'language' },
-  { id: 'softskill', name: '软技能', color: '#8A743D', icon: '💡', group: 'softskill' },
-  { id: 'life', name: '生活', color: '#A8622B', icon: '🏠', group: 'life' },
-  { id: 'sports', name: '运动', color: '#3F6E6B', icon: '🏃', group: 'sports' },
-  { id: 'art', name: '艺术', color: '#8A5A6B', icon: '🎭', group: 'art' },
-  { id: 'other', name: '其他', color: '#7B7669', icon: '✨', group: 'other' }
+// 领域配置：25 个。旧 9 个 id 一个不改（改了要迁移用户数据、旧备份失配），
+// 新增 16 个只用于新选择。color 不手写——由 group 派生（同组同色、组间色唯一），
+// 这样扩领域零配色成本，改色只改 GROUPS 一处。
+// 注意：手作领域 id 用 handcraft，避开练法模板 id 'craft'（两者 id 空间不重叠，有测试守着）。
+var DOMAIN_DEFS = [
+  { id: 'frontend', name: '前端开发', icon: '🎨', group: 'dev' },
+  { id: 'backend', name: '后端开发', icon: '⚙️', group: 'dev' },
+  { id: 'mobile', name: '移动开发', icon: '📱', group: 'dev' },
+  { id: 'data', name: '数据分析', icon: '📊', group: 'data' },
+  { id: 'ai', name: '人工智能', icon: '🤖', group: 'data' },
+  { id: 'design', name: '设计', icon: '✏️', group: 'design' },
+  { id: 'photo', name: '摄影影像', icon: '📷', group: 'design' },
+  { id: 'video', name: '视频剪辑', icon: '🎬', group: 'design' },
+  { id: 'language', name: '语言', icon: '🌍', group: 'language' },
+  { id: 'writing', name: '写作表达', icon: '✍️', group: 'language' },
+  { id: 'softskill', name: '职场技能', icon: '💡', group: 'softskill' },
+  { id: 'mgmt', name: '管理领导力', icon: '🧭', group: 'softskill' },
+  { id: 'biz', name: '商业理财', icon: '💰', group: 'softskill' },
+  { id: 'life', name: '生活', icon: '🏠', group: 'life' },
+  { id: 'cooking', name: '烹饪烘焙', icon: '🍳', group: 'life' },
+  { id: 'home', name: '居家收纳', icon: '🧺', group: 'life' },
+  { id: 'health', name: '健康养生', icon: '🌿', group: 'life' },
+  { id: 'garden', name: '园艺花艺', icon: '🌱', group: 'life' },
+  { id: 'pet', name: '宠物养护', icon: '🐾', group: 'life' },
+  { id: 'sports', name: '运动', icon: '🏃', group: 'sports' },
+  { id: 'fitness', name: '健身训练', icon: '💪', group: 'sports' },
+  { id: 'art', name: '艺术', icon: '🎭', group: 'art' },
+  { id: 'music', name: '音乐', icon: '🎵', group: 'art' },
+  { id: 'handcraft', name: '手作', icon: '🧶', group: 'art' },
+  { id: 'other', name: '其他', icon: '✨', group: 'other' }
 ];
+
+function findGroup(id) {
+  for (var gi = 0; gi < GROUPS.length; gi++) if (GROUPS[gi].id === id) return GROUPS[gi];
+  return null;
+}
+
+// 领域色 = 所属分组色。派生而不是手写：9 色唯一、同组同色。
+var DOMAINS = [];
+for (var di = 0; di < DOMAIN_DEFS.length; di++) {
+  var dd = DOMAIN_DEFS[di];
+  var gg = findGroup(dd.group) || GROUPS[GROUPS.length - 1];
+  DOMAINS.push({ id: dd.id, name: dd.name, color: gg.color, icon: dd.icon, group: dd.group });
+}
 
 function groupOfDomain(domainId) {
   for (var i = 0; i < DOMAINS.length; i++) if (DOMAINS[i].id === domainId) return DOMAINS[i].group;
   return 'other';
+}
+
+// 常用技能库（内置精选，本地 JSON，不联网）：解决「面对空表单不知道填什么」。
+// 字段：id / name / domain / levelGoal / goal / goals（3–4 步预设子目标）/ aliases（别名，供搜索）。
+// 领域 id 必须存在于 DOMAINS；goals 是可改的起点，不是标准答案。
+// 「常用」不是领域也不是标签：它是入口（新建页顶部选一条，一键带入名称、领域、练法骨架），
+// 检索侧由 aliases 承接跨领域搜索（如 PS→设计、剪映→视频剪辑、整理师→居家收纳）。
+var COMMON_SKILLS = [
+  // ── 编程开发 dev ─────────────────────────────────────────────
+  { id: 'c_react', name: 'React 开发', domain: 'frontend', levelGoal: '进阶',
+    goal: '能用 React 独立开发交互页面',
+    goals: ['理解组件与 JSX', '掌握状态与副作用', '完成一个多页面小项目', '写出可复用的自定义 Hook'],
+    aliases: ['react', 'reactjs', '前端框架'] },
+  { id: 'c_typescript', name: 'TypeScript 入门', domain: 'frontend', levelGoal: '入门',
+    goal: '能给现有 JS 项目加上可靠类型',
+    goals: ['掌握基础类型与接口', '会用泛型与类型收窄', '把一个小项目迁到 TS', '能读懂并写出类型声明'],
+    aliases: ['ts', '类型', 'javascript'] },
+  { id: 'c_node', name: 'Node.js 服务端', domain: 'backend', levelGoal: '进阶',
+    goal: '能独立写一个带接口与数据库的服务',
+    goals: ['掌握模块与异步 I/O', '用 Express 或 Koa 写接口', '接上数据库完成增删改查', '部署并跑通一次请求'],
+    aliases: ['node', 'nodejs', '后端', '接口'] },
+  { id: 'c_sql', name: 'SQL 数据库', domain: 'backend', levelGoal: '入门',
+    goal: '能独立设计表并写出常用查询',
+    goals: ['掌握建表与主外键', '写清 JOIN 与聚合查询', '理解索引与慢查询', '完成一个小型数据建模'],
+    aliases: ['mysql', '数据库', '查询'] },
+  { id: 'c_miniprogram', name: '微信小程序开发', domain: 'mobile', levelGoal: '入门',
+    goal: '能独立上线一个可用的小程序',
+    goals: ['掌握 WXML、WXSS 与页面生命周期', '会用 setData 与事件', '接入本地存储与页面跳转', '完成一次预览上传'],
+    aliases: ['小程序', 'wechat', 'mp'] },
+  { id: 'c_flutter', name: 'Flutter 跨端开发', domain: 'mobile', levelGoal: '进阶',
+    goal: '能用一套代码做出可运行的 App',
+    goals: ['掌握 Widget 与布局', '理解状态管理', '完成列表与表单页面', '打包出安装包'],
+    aliases: ['跨端', 'dart', 'app'] },
+
+  // ── 数据与 AI data ───────────────────────────────────────────
+  { id: 'c_excel', name: 'Excel 数据分析', domain: 'data', levelGoal: '入门',
+    goal: '能用函数与透视表完成日常分析',
+    goals: ['掌握常用函数与引用', '会用数据透视表', '做出两张可读的图表', '完成一次真实报表'],
+    aliases: ['excel', '表格', '透视表'] },
+  { id: 'c_sql_analysis', name: 'SQL 数据分析', domain: 'data', levelGoal: '入门',
+    goal: '能用 SQL 回答业务问题',
+    goals: ['掌握 SELECT 与过滤', '会用分组聚合', '写窗口函数做排名', '独立完成一份分析结论'],
+    aliases: ['数据分析', '取数', 'sql'] },
+  { id: 'c_python_data', name: 'Python 数据分析', domain: 'data', levelGoal: '进阶',
+    goal: '能用 pandas 完成清洗与分析',
+    goals: ['掌握 pandas 读写', '会做缺失值与异常处理', '完成分组聚合与可视化', '输出一份分析报告'],
+    aliases: ['python', 'pandas', '数据处理'] },
+  { id: 'c_prompt', name: '提示词工程', domain: 'ai', levelGoal: '入门',
+    goal: '能稳定写出可复用的高质量提示词',
+    goals: ['掌握角色与任务拆解', '会给示例与约束', '建立自己的提示词库', '用同一任务对比三版效果'],
+    aliases: ['prompt', 'ai 提示词', 'chatgpt'] },
+  { id: 'c_ml', name: '机器学习入门', domain: 'ai', levelGoal: '进阶',
+    goal: '能跑通从数据到模型评估的完整流程',
+    goals: ['掌握监督与无监督的区别', '跑通一次分类任务', '会看准确率与混淆矩阵', '完成一个小项目并讲清楚'],
+    aliases: ['ml', '机器学习', '模型'] },
+
+  // ── 设计·影像 design ─────────────────────────────────────────
+  { id: 'c_figma', name: 'Figma 界面设计', domain: 'design', levelGoal: '入门',
+    goal: '能独立完成一套页面设计稿',
+    goals: ['掌握画框与自动布局', '建立组件与样式', '完成 5 屏高保真稿', '交付可点击原型'],
+    aliases: ['figma', 'ui', '界面'] },
+  { id: 'c_graphic', name: '平面设计基础', domain: 'design', levelGoal: '入门',
+    goal: '能做出符合基本规范的平面作品',
+    goals: ['掌握版式与对齐', '理解色彩与字体搭配', '临摹 3 张优秀海报', '独立完成一张海报'],
+    aliases: ['ps', 'photoshop', '海报'] },
+  { id: 'c_brand', name: '品牌视觉', domain: 'design', levelGoal: '进阶',
+    goal: '能为一件事物搭出完整视觉识别',
+    goals: ['拆解 3 个品牌案例', '定出标志与主色', '做出应用物料', '整理成品牌手册'],
+    aliases: ['vi', '品牌', 'logo'] },
+  { id: 'c_phone_photo', name: '手机摄影', domain: 'photo', levelGoal: '入门',
+    goal: '能用手机拍出构图干净、曝光正常的照片',
+    goals: ['掌握构图三分与留白', '会看光线方向', '拍完一组 9 张主题照片', '做一次挑选与修图'],
+    aliases: ['摄影', '拍照', '手机摄影'] },
+  { id: 'c_lightroom', name: 'Lightroom 调色', domain: 'photo', levelGoal: '进阶',
+    goal: '能调出统一风格的一组照片',
+    goals: ['理解曝光与白平衡', '掌握曲线与 HSL', '完成一套预设', '输出一组统一风格成片'],
+    aliases: ['lr', '调色', '修图'] },
+  { id: 'c_capcut', name: '剪映短视频剪辑', domain: 'video', levelGoal: '入门',
+    goal: '能独立剪出一条节奏顺畅的短视频',
+    goals: ['掌握粗剪与删废片', '会加字幕与配乐', '处理转场与音量', '导出适合平台的参数'],
+    aliases: ['剪映', '剪辑', '短视频'] },
+  { id: 'c_premiere', name: 'Premiere 剪辑', domain: 'video', levelGoal: '进阶',
+    goal: '能用 PR 完成一条完整的成片',
+    goals: ['熟悉时间线与轨道', '掌握剪辑节奏', '完成调色与混音', '导出一版可交付成片'],
+    aliases: ['pr', 'premiere', '剪辑'] },
+  { id: 'c_colorgrade', name: '视频调色', domain: 'video', levelGoal: '进阶',
+    goal: '能调出统一影调的成片',
+    goals: ['理解一级校色', '掌握二级调色', '建立自己的 LUT', '完成一支短片调色'],
+    aliases: ['调色', 'lut', '达芬奇'] },
+
+  // ── 语言 language ────────────────────────────────────────────
+  { id: 'c_spoken_en', name: '英语口语', domain: 'language', levelGoal: '入门',
+    goal: '能完成 5 分钟日常话题对话',
+    goals: ['掌握 300 个高频表达', '跟读纠正发音', '每天录音 3 分钟', '完成一次真实对话'],
+    aliases: ['英语', '口语', 'english'] },
+  { id: 'c_jp', name: '日语入门', domain: 'language', levelGoal: '入门',
+    goal: '掌握五十音并能做简单自我介绍',
+    goals: ['背熟五十音', '掌握 200 个基础词', '会基础句型', '完成一段自我介绍'],
+    aliases: ['日语', '五十音', 'jlpt'] },
+  { id: 'c_listening_en', name: '英语听力', domain: 'language', levelGoal: '进阶',
+    goal: '能听懂常速日常对话与播客',
+    goals: ['精听一段 2 分钟材料', '掌握连读弱读', '泛听积累 30 小时', '复述一段听到的内容'],
+    aliases: ['听力', '英语', 'podcast'] },
+  { id: 'c_wechat_writing', name: '公众号写作', domain: 'writing', levelGoal: '入门',
+    goal: '能稳定写出结构清晰、有人愿意读完的文章',
+    goals: ['拆 5 篇同领域爆款', '学会标题与开头', '写出一篇完整初稿', '发布并收集反馈'],
+    aliases: ['写作', '公众号', '文章'] },
+  { id: 'c_doc_writing', name: '公文写作', domain: 'writing', levelGoal: '入门',
+    goal: '能写出格式规范、逻辑清楚的公文',
+    goals: ['掌握常用文种', '学会总分结构', '完成一篇通知或总结', '请人改一版'],
+    aliases: ['公文', '报告', '总结'] },
+  { id: 'c_note_taking', name: '读书笔记', domain: 'writing', levelGoal: '入门',
+    goal: '能把一本书读成自己的笔记',
+    goals: ['掌握划重点与摘录', '用自己的话复述', '整理成结构化笔记', '讲给一个人听'],
+    aliases: ['笔记', '读书', '摘录'] },
+
+  // ── 职场与商业 softskill ─────────────────────────────────────
+  { id: 'c_time_mgmt', name: '时间管理', domain: 'softskill', levelGoal: '入门',
+    goal: '能稳定把重要的事放进日程并完成',
+    goals: ['记录一周时间去向', '列出三件要事', '用日程块安排一天', '周末复盘一次'],
+    aliases: ['时间', '效率', '日程'] },
+  { id: 'c_communication', name: '高效沟通', domain: 'softskill', levelGoal: '入门',
+    goal: '能在工作场景把话说清楚、拿到结果',
+    goals: ['学会结论先行', '掌握提问与复述', '完成一次难沟通', '请对方给反馈'],
+    aliases: ['沟通', '表达', '汇报'] },
+  { id: 'c_ppt', name: '工作汇报 PPT', domain: 'softskill', levelGoal: '入门',
+    goal: '能做出结构清楚、重点突出的汇报材料',
+    goals: ['先列结论与骨架', '掌握一页一观点', '完成一份 10 页汇报', '试讲一遍并修改'],
+    aliases: ['ppt', '汇报', '幻灯片'] },
+  { id: 'c_team_mgmt', name: '团队管理', domain: 'mgmt', levelGoal: '进阶',
+    goal: '能带 3–5 人小团队稳定交付',
+    goals: ['明确目标与分工', '建立例会与同步', '做一次一对一沟通', '完成一次复盘'],
+    aliases: ['管理', '带团队', 'leader'] },
+  { id: 'c_project_mgmt', name: '项目管理', domain: 'mgmt', levelGoal: '进阶',
+    goal: '能推动一个项目按时按质交付',
+    goals: ['拆解任务与里程碑', '识别关键路径与风险', '建立进度同步机制', '完成项目复盘'],
+    aliases: ['项目', 'pm', '排期'] },
+  { id: 'c_retro', name: '复盘方法', domain: 'mgmt', levelGoal: '入门',
+    goal: '能把一件事复盘成可复用的经验',
+    goals: ['按事实还原过程', '找出关键原因', '定出改进动作', '下次验证是否有效'],
+    aliases: ['复盘', '总结', '改进'] },
+  { id: 'c_fund', name: '基金定投入门', domain: 'biz', levelGoal: '入门',
+    goal: '建立一套能长期执行的定投计划',
+    goals: ['理解指数与费率', '定出每月金额', '设置自动定投', '每季度复盘一次'],
+    aliases: ['基金', '理财', '定投'] },
+  { id: 'c_bookkeeping', name: '个人记账', domain: 'biz', levelGoal: '入门',
+    goal: '能坚持记账并看懂自己的钱花在哪',
+    goals: ['选一个记账工具', '建立收支分类', '坚持记满 30 天', '做一次月度复盘'],
+    aliases: ['记账', '理财', '预算'] },
+  { id: 'c_bmc', name: '商业模式画布', domain: 'biz', levelGoal: '进阶',
+    goal: '能用画布讲清一门生意怎么赚钱',
+    goals: ['理解九宫格要素', '拆解一个熟悉的产品', '画出自己的方案', '找人挑战并修改'],
+    aliases: ['商业', '画布', '创业'] },
+
+  // ── 生活 life ────────────────────────────────────────────────
+  { id: 'c_dinner_plan', name: '一周晚餐规划', domain: 'life', levelGoal: '入门',
+    goal: '能提前安排一周晚餐并落地执行',
+    goals: ['列出一周菜单', '按菜单采购', '按计划做 3 天', '周末复盘调整'],
+    aliases: ['生活', '菜单', '规划'] },
+  { id: 'c_declutter', name: '断舍离练习', domain: 'life', levelGoal: '入门',
+    goal: '用一套标准处理家里不再需要的物品',
+    goals: ['定出取舍标准', '从一个抽屉开始', '完成一个房间', '记录处理结果'],
+    aliases: ['断舍离', '整理', '收纳'] },
+  { id: 'c_home_cooking', name: '家常烹饪', domain: 'cooking', levelGoal: '入门',
+    goal: '掌握几道家常菜，能独立安排一周晚餐',
+    goals: ['学会三道家常菜', '掌握火候与调味', '独立完成一餐', '招待一次朋友'],
+    aliases: ['做饭', '做菜', '家常菜', '烹饪'] },
+  { id: 'c_soup', name: '老火例汤', domain: 'cooking', levelGoal: '入门',
+    goal: '掌握煲汤火候与下料顺序，汤清不浑',
+    goals: ['冷水下料，焯水去浮沫', '小火 2.5 小时不沸', '盐最后放，不早调', '换两种食材各煲一次'],
+    aliases: ['煲汤', '汤', '例汤'] },
+  { id: 'c_baking', name: '烘焙入门', domain: 'cooking', levelGoal: '入门',
+    goal: '能独立烤出一炉稳定的面包或蛋糕',
+    goals: ['掌握称量与配方比例', '学会揉面与发酵', '烤出一炉稳定成品', '换配方复现一次'],
+    aliases: ['烘焙', '面包', '蛋糕'] },
+  { id: 'c_coffee', name: '手冲咖啡', domain: 'cooking', levelGoal: '入门',
+    goal: '能稳定冲出一杯干净好喝的手冲',
+    goals: ['认识豆种与烘焙度', '掌握研磨与水温', '稳定冲煮参数', '盲测对比调整'],
+    aliases: ['咖啡', '手冲', '拉花'] },
+  { id: 'c_closet', name: '衣橱收纳', domain: 'home', levelGoal: '入门',
+    goal: '把衣橱整理成一眼找得到、拿得顺手的样子',
+    goals: ['清空并分类衣物', '定出悬挂与折叠规则', '按频率分区摆放', '维持一个月不反弹'],
+    aliases: ['收纳', '衣橱', '整理'] },
+  { id: 'c_kitchen', name: '厨房收纳', domain: 'home', levelGoal: '入门',
+    goal: '让厨房台面清爽、常用物伸手可及',
+    goals: ['清点并丢弃过期品', '按使用频率分区', '给调料与小工具定位', '完成一次复查'],
+    aliases: ['厨房', '收纳', '整理'] },
+  { id: 'c_whole_home', name: '全屋整理', domain: 'home', levelGoal: '进阶',
+    goal: '能按空间规划完成一次全屋整理',
+    goals: ['画出空间与动线', '定出各区域用途', '分区整理并归位', '建立维持机制'],
+    aliases: ['整理师', '全屋', '收纳'] },
+  { id: 'c_moving', name: '搬家打包', domain: 'home', levelGoal: '入门',
+    goal: '能有序打包并在新家一次归位',
+    goals: ['提前分类与断舍离', '按区域编号打包', '标注易碎与常用', '新家按清单归位'],
+    aliases: ['搬家', '打包', '收纳'] },
+  { id: 'c_early_sleep', name: '早睡早起', domain: 'health', levelGoal: '入门',
+    goal: '把作息稳定到 23 点前入睡',
+    goals: ['定出固定起床时间', '睡前 1 小时不看屏', '连续 7 天做到', '稳定到 21 天'],
+    aliases: ['早睡', '作息', '睡眠'] },
+  { id: 'c_meditation', name: '冥想', domain: 'health', levelGoal: '入门',
+    goal: '每天 10 分钟，能觉察走神并拉回',
+    goals: ['找到一个安静坐姿', '从 3 分钟开始', '连续 7 天练习', '延长到 10 分钟'],
+    aliases: ['冥想', '正念', '放松'] },
+  { id: 'c_healthy_diet', name: '健康饮食', domain: 'health', levelGoal: '入门',
+    goal: '能搭配出营养均衡的一日三餐',
+    goals: ['了解三大营养素', '学会看配料表', '按餐盘法吃一周', '记录并调整'],
+    aliases: ['饮食', '营养', '健康'] },
+  { id: 'c_balcony_garden', name: '阳台种菜', domain: 'garden', levelGoal: '入门',
+    goal: '能在阳台种出可以上桌的一茬菜',
+    goals: ['选对光照与容器', '学会播种与间苗', '日常浇水施肥', '收获并记录'],
+    aliases: ['种菜', '阳台', '种植'] },
+  { id: 'c_houseplant', name: '室内绿植养护', domain: 'garden', levelGoal: '入门',
+    goal: '让家里的绿植稳定长好不黄叶',
+    goals: ['认识常见品种习性', '掌握浇水与光照', '处理黄叶与虫害', '记录养护周期'],
+    aliases: ['绿植', '植物', '养花'] },
+  { id: 'c_flower', name: '插花', domain: 'garden', levelGoal: '入门',
+    goal: '能独立完成一件有主次的插花作品',
+    goals: ['认识花材与工具', '掌握基本构图', '完成一件瓶插', '拍照复盘'],
+    aliases: ['花艺', '插花', '花'] },
+  { id: 'c_dog_training', name: '狗狗基础训练', domain: 'pet', levelGoal: '入门',
+    goal: '教会狗狗坐下、等待与召回',
+    goals: ['建立奖励与口令', '教会坐下与等待', '练成召回', '在户外复现'],
+    aliases: ['训犬', '狗', '宠物'] },
+  { id: 'c_cat_care', name: '猫咪养护', domain: 'pet', levelGoal: '入门',
+    goal: '掌握猫咪日常喂养与健康观察',
+    goals: ['了解饮食与饮水', '建立铲屎与清洁节奏', '学会观察异常', '完成一次体检记录'],
+    aliases: ['养猫', '猫', '宠物'] },
+  { id: 'c_pet_nutrition', name: '宠物营养配餐', domain: 'pet', levelGoal: '进阶',
+    goal: '能按体重与年龄配出合理的一餐',
+    goals: ['了解蛋白与热量需求', '学会看粮袋成分', '配出一周食谱', '观察体态调整'],
+    aliases: ['宠物', '营养', '配餐'] },
+
+  // ── 运动 sports ──────────────────────────────────────────────
+  { id: 'c_badminton', name: '羽毛球正手高远球', domain: 'sports', levelGoal: '入门',
+    goal: '把球稳定打到对方后场底线',
+    goals: ['击球点在右肩前上方', '拍面触球瞬间正对', '连续对拉 20 拍不失误', '在实战里用出来'],
+    aliases: ['羽毛球', '高远球', '杀球'] },
+  { id: 'c_pingpong', name: '乒乓球搓球', domain: 'sports', levelGoal: '入门',
+    goal: '能控制搓球落点与旋转，接住对方下旋',
+    goals: ['拍面后仰约 45 度', '触球中下部向前下方摩擦', '连续搓 20 板不失误', '实战接住下旋'],
+    aliases: ['乒乓球', '搓球', '乒乓'] },
+  { id: 'c_tennis', name: '网球发球上旋', domain: 'sports', levelGoal: '进阶',
+    goal: '发出稳定上旋，二发不双误',
+    goals: ['抛球稍偏左前上方', '刷球由下向上包住球', '连续 20 个二发进区', '发球局保发一次'],
+    aliases: ['网球', '发球', '上旋'] },
+  { id: 'c_run5k', name: '5 公里跑步', domain: 'sports', levelGoal: '入门',
+    goal: '能不停歇跑完 5 公里',
+    goals: ['定出每周三次', '从快走加慢跑开始', '跑完第一个 3 公里', '完成一次 5 公里'],
+    aliases: ['跑步', '慢跑', '5公里'] },
+  { id: 'c_strength', name: '力量训练入门', domain: 'fitness', levelGoal: '入门',
+    goal: '掌握深蹲、硬拉、卧推的标准动作',
+    goals: ['学会动作标准', '从空杆开始练', '定出每周计划', '记录重量进步'],
+    aliases: ['健身', '力量', '撸铁'] },
+  { id: 'c_stretch', name: '拉伸放松', domain: 'fitness', levelGoal: '入门',
+    goal: '用一套 10 分钟拉伸缓解久坐僵硬',
+    goals: ['认识主要肌群', '掌握 8 个动作', '每天练 10 分钟', '连续坚持两周'],
+    aliases: ['拉伸', '放松', '瑜伽'] },
+  { id: 'c_core', name: '核心训练', domain: 'fitness', levelGoal: '入门',
+    goal: '能稳定完成平板支撑 2 分钟',
+    goals: ['掌握呼吸与收紧', '从 30 秒开始', '练满 2 分钟', '加入动态动作'],
+    aliases: ['核心', '腹肌', '平板支撑'] },
+
+  // ── 艺术 art ─────────────────────────────────────────────────
+  { id: 'c_sketch', name: '素描基础', domain: 'art', levelGoal: '入门',
+    goal: '掌握线条与明暗，能完成一幅静物素描',
+    goals: ['练习线条与构图', '理解明暗关系', '完成一幅静物', '请人点评改一版'],
+    aliases: ['素描', '画画', '绘画'] },
+  { id: 'c_watercolor', name: '水彩入门', domain: 'art', levelGoal: '入门',
+    goal: '能独立完成一幅小幅水彩',
+    goals: ['认识颜料与纸', '掌握水分控制', '临摹一幅小画', '独立画一幅'],
+    aliases: ['水彩', '画画', '绘画'] },
+  { id: 'c_calligraphy', name: '书法入门', domain: 'art', levelGoal: '入门',
+    goal: '能写出结构端正的楷书作品',
+    goals: ['选帖并读帖', '掌握基本笔画', '每天临写一页', '完成一幅完整作品'],
+    aliases: ['书法', '楷书', '练字'] },
+  { id: 'c_guitar', name: '吉他弹唱', domain: 'music', levelGoal: '入门',
+    goal: '能完整弹唱一首歌',
+    goals: ['掌握常用和弦', '练会右手节奏型', '完成换和弦不卡', '完整弹唱一首'],
+    aliases: ['吉他', '弹唱', '乐器'] },
+  { id: 'c_ukulele', name: '尤克里里', domain: 'music', levelGoal: '入门',
+    goal: '能弹唱 3 首简单的歌',
+    goals: ['认识持琴与调音', '学会四个基础和弦', '练会一个扫弦节奏', '完整弹唱一首'],
+    aliases: ['尤克里里', '乐器', '弹唱'] },
+  { id: 'c_music_theory', name: '乐理基础', domain: 'music', levelGoal: '入门',
+    goal: '能看懂简谱并读懂基本节奏',
+    goals: ['认识音名与唱名', '掌握节拍与节奏型', '学会简单识谱', '分析一首喜欢的歌'],
+    aliases: ['乐理', '简谱', '音乐'] },
+  { id: 'c_crochet', name: '钩织入门', domain: 'handcraft', levelGoal: '入门',
+    goal: '能独立钩出一个杯垫或小挂件',
+    goals: ['掌握起针与基本针法', '跟着图解钩一块', '独立钩出成品', '换颜色做第二个'],
+    aliases: ['钩织', '编织', '毛线'] },
+  { id: 'c_perler', name: '拼豆手作', domain: 'handcraft', levelGoal: '入门',
+    goal: '能独立完成一件拼豆作品',
+    goals: ['认识豆子与模板', '学会排豆与摆图', '掌握熨烫定型', '完成一个立体作品'],
+    aliases: ['拼豆', '手作', 'diy'] },
+  { id: 'c_leather', name: '皮具制作', domain: 'handcraft', levelGoal: '入门',
+    goal: '能独立做一个能用的皮夹或卡包',
+    goals: ['认识皮料与工具', '学会打孔与缝线', '完成一个卡包', '封边打磨到平整'],
+    aliases: ['皮具', '手工', 'diy'] },
+
+  // ── 其他 other ───────────────────────────────────────────────
+  { id: 'c_rubik', name: '魔方还原', domain: 'other', levelGoal: '入门',
+    goal: '能在 2 分钟内还原三阶魔方',
+    goals: ['理解结构与配色', '学会底层十字', '掌握层先法', '稳定在 2 分钟内'],
+    aliases: ['魔方', '三阶', '还原'] }
+];
+
+// 按 id 取一条（新建页从常用库带入时用）；不存在返回 null
+function commonSkillById(id) {
+  for (var ci = 0; ci < COMMON_SKILLS.length; ci++) if (COMMON_SKILLS[ci].id === id) return COMMON_SKILLS[ci];
+  return null;
 }
 
 // 等级体系：按累计经验划分
@@ -346,16 +690,33 @@ function buildSeed() {
   };
 }
 
+// 旧技能上持久化的 skill.color 可能是改色前的旧值（如后端 #6B6252、生活 #A0525D→#A8622B）。
+// 领域色现在由分组派生，读取时把不一致的旧色统一回新分组色；返回是否有改动。
+function normalizeSkillColors(state) {
+  var changed = false;
+  var skills = state.skills || [];
+  for (var i = 0; i < skills.length; i++) {
+    var s = skills[i];
+    if (!s || typeof s !== 'object') continue;
+    var d = findDomain(s.domain);
+    if (d && s.color !== d.color) { s.color = d.color; changed = true; }
+  }
+  return changed;
+}
+
 function ensureState() {
   var state = readState();
   if (!state) {
     // 新种子也走一次迁移，统一补齐 badge/whyLearn/schemaVersion，避免新旧数据形态分叉
     state = rules.migrateState(buildSeed()).state;
+    normalizeSkillColors(state);
     writeState(state);
   } else {
-    // 旧数据升级后首次读取：把已达成的成就固化一次，之后断签也不丢。
-    // 只在真的新增时写盘，避免每次读取都产生一次存储写入。
-    if (syncAwards(state, computeStats(state))) writeState(state);
+    // 旧数据升级后首次读取：把已达成的成就固化一次，之后断签也不丢；
+    // 旧领域色也在这里统一到分组色。只在真的变更时写盘，避免每次读取都写存储。
+    var changed = syncAwards(state, computeStats(state));
+    if (normalizeSkillColors(state)) changed = true;
+    if (changed) writeState(state);
   }
   return state;
 }
@@ -500,6 +861,7 @@ function decorateState(state) {
     badges: badges,
     domains: DOMAINS,
     groups: GROUPS,
+    commonSkills: COMMON_SKILLS,
     levels: LEVELS,
     theme: require('./theme.js').normalize(state.theme),
     createdAt: state.createdAt
@@ -949,6 +1311,8 @@ module.exports = {
   STORAGE_KEY: STORAGE_KEY,
   DOMAINS: DOMAINS,
   GROUPS: GROUPS,
+  COMMON_SKILLS: COMMON_SKILLS,
+  commonSkillById: commonSkillById,
   LEVELS: LEVELS,
   ACHIEVEMENTS: ACHIEVEMENTS,
   CONCEPTS: concepts.CONCEPTS,

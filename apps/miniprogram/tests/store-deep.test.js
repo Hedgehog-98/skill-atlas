@@ -113,9 +113,17 @@ ok('新分类领域色互不相同', (function () {
   for (var i = 0; i < s0.domains.length; i++) if (want.indexOf(s0.domains[i].id) >= 0) colors.push(s0.domains[i].color);
   return colors.length === 3 && colors[0] !== colors[1] && colors[1] !== colors[2] && colors[0] !== colors[2];
 })());
-ok('全部领域色唯一（无撞色）', (function () {
-  var seen = {}, arr = s0.domains, dup = false;
-  for (var i = 0; i < arr.length; i++) { if (seen[arr[i].color]) dup = true; seen[arr[i].color] = 1; }
+ok('领域色继承分组：同组同色、组间色唯一', (function () {
+  var groupColor = {}, colorSeen = {}, dup = false;
+  for (var i = 0; i < s0.groups.length; i++) groupColor[s0.groups[i].id] = s0.groups[i].color;
+  for (var j = 0; j < s0.domains.length; j++) {
+    var d = s0.domains[j];
+    if (groupColor[d.group] !== d.color) return false;
+  }
+  for (var k = 0; k < s0.groups.length; k++) {
+    if (colorSeen[s0.groups[k].color]) dup = true;
+    colorSeen[s0.groups[k].color] = 1;
+  }
   return !dup;
 })());
 ok('生活类种子技能可查', (function () {
