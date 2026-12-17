@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>技能图谱 · 领域继承分组色方案</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; overflow: hidden; background: #EFEADF; color: #26241F;
+    font-family: -apple-system, "PingFang SC", "Noto Sans SC", "Helvetica Neue", sans-serif; }
+  .board { width: 1560px; height: 1216px; padding: 34px 44px 0; position: relative; }
+  .kicker { font-size: 12px; letter-spacing: 3px; color: #6B6558; margin-bottom: 6px; }
+  h1 { font-size: 26px; margin: 0 0 4px; letter-spacing: 1px; }
+  .sub { font-size: 13px; color: #5F594D; line-height: 1.7; }
+  .sub b { color: #26241F; }
+
+  .sec { margin-top: 26px; }
+  .sec-title { display: flex; align-items: baseline; gap: 10px; margin-bottom: 12px; }
+  .sec-title i { width: 4px; height: 15px; background: #9E3D2F; border-radius: 1px; display: inline-block; }
+  .sec-title b { font-size: 16px; letter-spacing: 2px; }
+  .sec-title span { font-size: 12px; color: #6B6558; }
+
+  /* 9 组色卡 */
+  .grid { display: grid; grid-template-columns: repeat(9, 1fr); gap: 10px; }
+  .sw { background: #FCFAF5; border: 1px solid #DCD5C4; border-radius: 10px; padding: 10px 10px 12px; }
+  .sw .chipc { height: 54px; border-radius: 6px; margin-bottom: 9px; }
+  .sw .nm { font-size: 12.5px; font-weight: 700; letter-spacing: .5px; }
+  .sw .id { font-size: 10.5px; color: #8C8474; font-family: "SF Mono", Menlo, monospace; margin-top: 1px; }
+  .sw .hex { font-size: 11px; color: #5F594D; font-family: "SF Mono", Menlo, monospace; margin-top: 5px; }
+  .sw .cr { font-size: 10px; color: #8C8474; margin-top: 2px; }
+  .sw .tag { display: inline-block; font-size: 9.5px; padding: 1px 5px; border-radius: 3px; margin-top: 6px; }
+  .tag-new { background: #F0DFD9; color: #7A2C22; }
+  .tag-chg { background: #F0EBDE; color: #6B6558; border: 1px solid #E4DED0; }
+  .tag-keep { background: #EAE5D9; color: #6B6558; }
+
+  /* 领域继承 */
+  .inherit { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px 14px; }
+  .grp { background: #FCFAF5; border: 1px solid #DCD5C4; border-radius: 10px; padding: 11px 13px 12px; position: relative; overflow: hidden; }
+  .grp::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--c); }
+  .grp-h { display: flex; align-items: center; gap: 7px; margin-bottom: 9px; }
+  .grp-h .d { width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
+  .grp-h b { font-size: 13px; letter-spacing: 1px; }
+  .grp-h em { font-style: normal; font-size: 10px; color: #8C8474; font-family: "SF Mono", Menlo, monospace; margin-left: auto; }
+  .doms { display: flex; flex-wrap: wrap; gap: 6px; }
+  .dom { display: flex; align-items: center; gap: 5px; font-size: 11.5px; padding: 4px 9px; border-radius: 999px;
+    background: #F4F1E9; border: 1px solid #EAE5D9; color: #26241F; }
+  .dom i { width: 6px; height: 6px; border-radius: 50%; background: var(--c); display: inline-block; }
+  .dom.new { border-style: dashed; color: #6B6558; }
+  .dom small { font-size: 9.5px; color: #A69E8E; font-family: "SF Mono", Menlo, monospace; margin-left: 1px; }
+
+  /* 变更对照 */
+  .diff { display: flex; gap: 12px; }
+  .dcard { flex: 1; background: #FCFAF5; border: 1px solid #DCD5C4; border-radius: 10px; padding: 12px 14px; }
+  .dcard .t { font-size: 12px; font-weight: 700; letter-spacing: 1px; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+  .dcard .t span { font-size: 10.5px; font-weight: 400; color: #8C8474; letter-spacing: 0; margin-left: auto; }
+  .ba { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px dashed #EAE5D9; font-size: 11.5px; }
+  .ba:last-child { border-bottom: none; }
+  .ba .lab { width: 70px; color: #5F594D; }
+  .ba .box { width: 26px; height: 18px; border-radius: 4px; border: 1px solid rgba(38,36,31,.12); }
+  .ba code { font-family: "SF Mono", Menlo, monospace; font-size: 10.5px; color: #5F594D; }
+  .ba .arr { color: #A69E8E; }
+  .ba .note { margin-left: auto; font-size: 10px; color: #8C8474; text-align: right; line-height: 1.4; }
+
+  /* 场景示意 */
+  .demos { display: grid; grid-template-columns: 1.1fr 1fr 1fr; gap: 14px; }
+  .demo { background: #FCFAF5; border: 1px solid #DCD5C4; border-radius: 10px; padding: 12px 14px; }
+  .demo .t { font-size: 11.5px; color: #6B6558; margin-bottom: 9px; letter-spacing: .5px; }
+  .demo .row { display: flex; align-items: center; gap: 8px; padding: 5px 0; font-size: 12px; }
+  .demo .row i { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+  .demo .row span { font-size: 10.5px; color: #8C8474; margin-left: auto; }
+  .demo .row-off { color: #A69E8E; }
+  .bar { display: flex; align-items: center; gap: 8px; padding: 4px 0; font-size: 11px; }
+  .bar .nm { width: 62px; color: #5F594D; }
+  .bar .track { flex: 1; height: 6px; border-radius: 999px; background: #EFEADC; overflow: hidden; }
+  .bar .fill { height: 100%; border-radius: 999px; }
+  .bar .num { width: 40px; text-align: right; font-size: 10px; color: #8C8474; }
+  .pick { display: flex; align-items: center; gap: 7px; border: 1px solid #DCD5C4; border-radius: 7px; background: #FCFAF5; padding: 8px 11px; font-size: 12px; margin-bottom: 7px; }
+  .pick i { width: 9px; height: 9px; border-radius: 2px; }
+
+  .foot { position: absolute; left: 44px; right: 44px; bottom: 18px; display: flex; gap: 14px; align-items: center; font-size: 11px; color: #6B6558; border-top: 1px solid #DCD5C4; padding-top: 11px; }
+  .foot .swm { display: flex; align-items: center; gap: 5px; }
+  .foot .swm i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+</style>
+</head>
+<body>
+<div class="board">
+  <div class="kicker">SKILL ATLAS · DESIGN PROPOSAL · 2026-12-17</div>
+  <h1>领域继承分组色 · 配色方案（预览稿）</h1>
+  <div class="sub">
+    方案要点：<b>9 个分组各持一色</b>（原 8 组 + 新增「数据与 AI」），<b>21 个领域直接继承所属分组的颜色</b>，领域不再单独配色。
+    旧 9 个领域色里只有 <b>2 处变更</b>（后端改继承 dev、生活避开朱砂），其余 7 个与分组色本就一致。
+  </div>
+
+  <!-- 01 分组色 -->
+  <div class="sec">
+    <div class="sec-title"><i></i><b>一、9 个分组色（色板真源）</b><span>色值全部落在既有「墨与纸」低饱和大地色系；对比度 = 色值 on 卡片纸底 #FCFAF5</span></div>
+    <div class="grid">
+      <div class="sw">
+        <div class="chipc" style="background:#52697A"></div>
+        <div class="nm">编程开发</div><div class="id">dev</div>
+        <div class="hex">#52697A</div><div class="cr">对比 5.50</div>
+        <div><span class="tag tag-keep">沿用</span></div>
+      </div>
+      <div class="sw">
+        <div class="chipc" style="background:#6B5F96"></div>
+        <div class="nm">数据与 AI</div><div class="id">data</div>
+        <div class="hex">#6B5F96</div><div class="cr">对比 5.44</div>
+        <div><span class="tag tag-new">新增组</span></div>
+      </div>
+      <div class="sw">
+        <div class="chipc" style="background:#9C6249"></div>
+        <div class="nm">设计</div><div class="id">design</div>
+        <div class="hex">#9C6249</div><div class="cr">对比 4.73</div>
+        <div><span class="tag tag-keep">沿用</span></div>
+      </div>
+      <div class="sw">
+        <div class="chipc" style="background:#5E7357"></div>
+        <div class="nm">语言</div><div class="id">language</div>
+        <div class="hex">#5E7357</div><div class="cr">对比 4.95</div>
+        <div><span class="tag tag-keep">沿用</span></div>
+      </div>
+      <div class="sw">
+        <div class="chipc" style="background:#8A743D"></div>
+        <div class="nm">职场与商业</div><div class="id">softskill</div>
+        <div class="hex">#8A743D</div><div class="cr">对比 4.33</div>
+        <div><span class="tag tag-keep">沿用</span></div>
+      </div>
+      <div class="sw">
+        <div class="chipc" style="background:#A8622B"></div>
+        <div class="nm">生活</div><div class="id">life</div>
+        <div class="hex">#A8622B</div><div class="cr">对比 4.53</div>
+        <div><span class="tag tag-chg">微调</span></div>
+      </div>
+      <div class="sw">
+        <div class="chipc" style="background:#3F6E6B"></div>
+        <div class="nm">运动</div><div class="id">sports</div>
+        <div class="hex">#3F6E6B</div><div class="cr">对比 5.51</div>
+        <div><span class="tag tag-keep">沿用</span></div>
+      </div>
+      <div class="sw">
+        <div class="chipc" style="background:#8A5A6B"></div>
+        <div class="nm">艺术</div><div class="id">art</div>
+        <div class="hex">#8A5A6B</div><div class="cr">对比 5.36</div>
+        <div><span class="tag tag-keep">沿用</span></div>
+      </div>
+      <div class="sw">
+        <div class="chipc" style="background:#7B7669"></div>
+        <div class="nm">其他</div><div class="id">other</div>
+        <div class="hex">#7B7669</div><div class="cr">对比 4.34</div>
+        <div><span class="tag tag-keep">沿用</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 02 领域继承 -->
+  <div class="sec">
+    <div class="sec-title"><i></i><b>二、21 个领域继承分组色</b><span>虚线 chip = 新增领域（12 个）；实线 = 现有 9 个（id 不变）；圆点色即所属分组色</span></div>
+    <div class="inherit">
+      <div class="grp" style="--c:#52697A">
+        <div class="grp-h"><span class="d"></span><b>编程开发</b><em>#52697A · 3</em></div>
+        <div class="doms">
+          <span class="dom"><i></i>前端开发<small>frontend</small></span>
+          <span class="dom"><i></i>后端开发<small>backend</small></span>
+          <span class="dom new"><i></i>移动开发<small>mobile</small></span>
+        </div>
+      </div>
+      <div class="grp" style="--c:#6B5F96">
+        <div class="grp-h"><span class="d"></span><b>数据与 AI</b><em>#6B5F96 · 2</em></div>
+        <div class="doms">
+          <span class="dom new"><i></i>数据分析<small>data</small></span>
+          <span class="dom new"><i></i>人工智能<small>ai</small></span>
+        </div>
+      </div>
+      <div class="grp" style="--c:#9C6249">
+        <div class="grp-h"><span class="d"></span><b>设计</b><em>#9C6249 · 2</em></div>
+        <div class="doms">
+          <span class="dom"><i></i>设计<small>design</small></span>
+          <span class="dom new"><i></i>摄影影像<small>photo</small></span>
+        </div>
+      </div>
+      <div class="grp" style="--c:#5E7357">
+        <div class="grp-h"><span class="d"></span><b>语言</b><em>#5E7357 · 2</em></div>
+        <div class="doms">
+          <span class="dom"><i></i>语言<small>language</small></span>
+          <span class="dom new"><i></i>写作表达<small>writing</small></span>
+        </div>
+      </div>
+      <div class="grp" style="--c:#8A743D">
+        <div class="grp-h"><span class="d"></span><b>职场与商业</b><em>#8A743D · 3</em></div>
+        <div class="doms">
+          <span class="dom"><i></i>职场技能<small>softskill</small></span>
+          <span class="dom new"><i></i>管理领导力<small>mgmt</small></span>
+          <span class="dom new"><i></i>商业理财<small>biz</small></span>
+        </div>
+      </div>
+      <div class="grp" style="--c:#A8622B">
+        <div class="grp-h"><span class="d"></span><b>生活</b><em>#A8622B · 3</em></div>
+        <div class="doms">
+          <span class="dom"><i></i>生活<small>life</small></span>
+          <span class="dom new"><i></i>健康养生<small>health</small></span>
+          <span class="dom new"><i></i>居家生活<small>home</small></span>
+        </div>
+      </div>
+      <div class="grp" style="--c:#3F6E6B">
+        <div class="grp-h"><span class="d"></span><b>运动</b><em>#3F6E6B · 2</em></div>
+        <div class="doms">
+          <span class="dom"><i></i>运动<small>sports</small></span>
+          <span class="dom new"><i></i>健身训练<small>fitness</small></span>
+        </div>
+      </div>
+      <div class="grp" style="--c:#8A5A6B">
+        <div class="grp-h"><span class="d"></span><b>艺术</b><em>#8A5A6B · 3</em></div>
+        <div class="doms">
+          <span class="dom"><i></i>艺术<small>art</small></span>
+          <span class="dom new"><i></i>音乐<small>music</small></span>
+          <span class="dom new"><i></i>手作<small>craft</small></span>
+        </div>
+      </div>
+      <div class="grp" style="--c:#7B7669">
+        <div class="grp-h"><span class="d"></span><b>其他</b><em>#7B7669 · 1</em></div>
+        <div class="doms">
+          <span class="dom"><i></i>其他<small>other</small></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 03 变更对照 -->
+  <div class="sec">
+    <div class="sec-title"><i></i><b>三、旧 9 个领域色 → 继承后（只需要动 2 个）</b><span>色差 ΔE 为 LAB 色差；与朱砂 #9E3D2F 的 ΔE 低于 20 会被误读为强调色</span></div>
+    <div class="diff">
+      <div class="dcard">
+        <div class="t">后端开发 backend<span>归属 dev</span></div>
+        <div class="ba"><span class="lab">旧</span><span class="box" style="background:#6B6252"></span><code>#6B6252</code><span class="arr">→</span><span class="box" style="background:#52697A"></span><code>#52697A</code><span class="note">改继承 dev<br>原色与 dev 色差 23.2</span></div>
+        <div class="ba"><span class="lab">原因</span><span style="font-size:11px;color:#5F594D;line-height:1.6">同属「编程开发」组却两个色，正是上一轮诊断的「分组与领域一一对应、信息增量为零」——继承后前端/后端/移动同色，靠名称与器具区分。</span></div>
+      </div>
+      <div class="dcard">
+        <div class="t">生活 life<span>归属 life</span></div>
+        <div class="ba"><span class="lab">旧</span><span class="box" style="background:#A0522D"></span><code>#A0522D</code><span class="arr">→</span><span class="box" style="background:#A8622B"></span><code>#A8622B</code><span class="note">ΔE 与朱砂 12.8 → 22.3<br>与设计色 14.9 → 18.4</span></div>
+        <div class="ba"><span class="lab">原因</span><span style="font-size:11px;color:#5F594D;line-height:1.6">旧赭棕与全站唯一强调色朱砂色差仅 12.8，圆点/横条会被读成「强调」；提亮到 #A8622B，既保住赭棕语义又把与朱砂的色差拉到 22.3。</span></div>
+      </div>
+      <div class="dcard">
+        <div class="t">其余 7 个领域<span>无需动色</span></div>
+        <div class="ba"><span class="lab">现状</span><span style="font-size:11px;color:#5F594D;line-height:1.6">设计 / 语言 / 软技能 / 生活 / 运动 / 艺术 / 其他 这 7 个领域的现值本来就等于所属分组色（#9C6249 / #5E7357 / #8A743D / #3F6E6B / #8A5A6B / #7B7669，frontend 亦同）。</span></div>
+        <div class="ba"><span class="lab">新增</span><span style="font-size:11px;color:#5F594D;line-height:1.6">新增「数据与 AI」组取 <code style="font-family:monospace">#6B5F96</code> 靛紫（与最接近的艺术 #8A5A6B 色差 27.0、与靛青主题强调 #2F5A7A 色差 23.8）。</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 04 场景示意 -->
+  <div class="sec">
+    <div class="sec-title"><i></i><b>四、落点示意</b><span>现在真实用色的 3 个地方——继承后同组领域共用一色</span></div>
+    <div class="demos">
+      <div class="demo">
+        <div class="t">目录页分组圆点（.group-dot）</div>
+        <div class="row"><i style="background:#52697A"></i>编程开发<span>前端 · 后端 · 移动</span></div>
+        <div class="row"><i style="background:#6B5F96"></i>数据与 AI<span>数据 · AI</span></div>
+        <div class="row"><i style="background:#9C6249"></i>设计<span>设计 · 摄影</span></div>
+        <div class="row"><i style="background:#A8622B"></i>生活<span>生活 · 健康 · 居家</span></div>
+        <div class="row row-off"><i style="background:#EFEADC"></i>（空组保留）<span>—</span></div>
+      </div>
+      <div class="demo">
+        <div class="t">我的页分组分布横条（.dist-fill）</div>
+        <div class="bar"><span class="nm">编程开发</span><span class="track"><span class="fill" style="display:block;width:36%;background:#52697A"></span></span><span class="num">4/8</span></div>
+        <div class="bar"><span class="nm">运动</span><span class="track"><span class="fill" style="display:block;width:50%;background:#3F6E6B"></span></span><span class="num">2/4</span></div>
+        <div class="bar"><span class="nm">生活</span><span class="track"><span class="fill" style="display:block;width:25%;background:#A8622B"></span></span><span class="num">1/4</span></div>
+        <div class="bar"><span class="nm">艺术</span><span class="track"><span class="fill" style="display:block;width:20%;background:#8A5A6B"></span></span><span class="num">1/5</span></div>
+      </div>
+      <div class="demo">
+        <div class="t">新建技能表单领域选择（.prereq-dot）</div>
+        <div class="pick"><i style="background:#52697A"></i>前端开发 <span style="margin-left:auto;color:#A69E8E">▾</span></div>
+        <div class="pick"><i style="background:#52697A"></i>后端开发 <span style="margin-left:auto;color:#A69E8E">▾</span></div>
+        <div class="pick"><i style="background:#6B5F96"></i>数据分析 <span style="margin-left:auto;color:#A69E8E">▾</span></div>
+        <div style="font-size:10px;color:#8C8474;line-height:1.5;margin-top:4px">同色后需靠文字区分；建议下拉里在名字后加所属组，如「前端开发 · 编程开发」</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <span style="font-weight:700;color:#26241F">色板真源：分组 9 色</span>
+    <span class="swm"><i style="background:#52697A"></i>#52697A</span>
+    <span class="swm"><i style="background:#6B5F96"></i>#6B5F96</span>
+    <span class="swm"><i style="background:#9C6249"></i>#9C6249</span>
+    <span class="swm"><i style="background:#5E7357"></i>#5E7357</span>
+    <span class="swm"><i style="background:#8A743D"></i>#8A743D</span>
+    <span class="swm"><i style="background:#A8622B"></i>#A8622B</span>
+    <span class="swm"><i style="background:#3F6E6B"></i>#3F6E6B</span>
+    <span class="swm"><i style="background:#8A5A6B"></i>#8A5A6B</span>
+    <span class="swm"><i style="background:#7B7669"></i>#7B7669</span>
+    <span style="margin-left:auto">方案预览 · 未改代码 · 待裁决</span>
+  </div>
+</div>
+</body>
+</html>
