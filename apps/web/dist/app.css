@@ -1,4 +1,4 @@
-/* 技能图谱 · 网页版基础壳层（移动端 750rpx 口径 + 通用组件）
+/* 技能图谱 · 网页版基础壳层（移动端 calc(750 * var(--rpx)) 口径 + 通用组件）
    小程序 WXSS 经构建转成 calc(N * var(--rpx))，这里定义 --rpx 的换算与壳层。 */
 
 :root {
@@ -71,17 +71,17 @@ input.wx-input::placeholder, textarea.wx-textarea::placeholder { color: #857C6C;
 
 .sa-tabbar {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
-  height: 104rpx;
+  height: calc(104 * var(--rpx));
   background: var(--paper);
   border-top: 1px solid #E6E0D2;
-  display: flex; padding-top: 9rpx;
+  display: flex; padding-top: calc(9 * var(--rpx));
   padding-bottom: env(safe-area-inset-bottom, 0px);
   box-sizing: content-box;
 }
-.sa-tab { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4rpx; color: #8C8474; font-size: 20rpx; cursor: pointer; }
+.sa-tab { flex: 1; display: flex; flex-direction: column; align-items: center; gap: calc(4 * var(--rpx)); color: #8C8474; font-size: calc(20 * var(--rpx)); cursor: pointer; }
 .sa-tab:hover { background: rgba(38, 36, 31, .045); }
 .sa-tab:active { background: rgba(38, 36, 31, .09); }
-.sa-tab img { width: 46rpx; height: 46rpx; }
+.sa-tab img { width: calc(46 * var(--rpx)); height: calc(46 * var(--rpx)); }
 .sa-tab.on { color: var(--accent); font-weight: 700; }
 
 /* 非 tab 页顶部导航（移动端）：返回 + 标题 */

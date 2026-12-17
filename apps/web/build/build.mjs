@@ -200,7 +200,8 @@ for (const m of pageMeta) {
   const src = fs.readFileSync(path.join(MP, 'pages', m.id, m.id + '.wxss'), 'utf8');
   pageCss += scopeCss(rpx(src), '[data-page="' + m.id + '"]') + '\n';
 }
-const baseCss = fs.readFileSync(path.join(WEB, 'src', 'static', 'base.css'), 'utf8');
+// base.css 里的壳层尺寸也按 750rpx 口径书写，这里统一转成 calc(N * var(--rpx))，避免浏览器丢弃非法单位
+const baseCss = rpx(fs.readFileSync(path.join(WEB, 'src', 'static', 'base.css'), 'utf8'));
 const pcCss = fs.readFileSync(path.join(WEB, 'src', 'static', 'pc.css'), 'utf8');
 fs.writeFileSync(path.join(DIST, 'app.css'), baseCss + '\n' + appCss + '\n' + pageCss + '\n' + pcCss);
 
