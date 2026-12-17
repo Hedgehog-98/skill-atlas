@@ -14,7 +14,7 @@ var GROUPS = [
   { id: 'design', name: '设计', color: '#9C6249' },
   { id: 'language', name: '语言', color: '#5E7357' },
   { id: 'softskill', name: '软技能', color: '#8A743D' },
-  { id: 'life', name: '生活', color: '#A0522D' },
+  { id: 'life', name: '生活', color: '#A8622B' },
   { id: 'sports', name: '运动', color: '#3F6E6B' },
   { id: 'art', name: '艺术', color: '#8A5A6B' },
   { id: 'other', name: '其他', color: '#7B7669' }
@@ -27,7 +27,7 @@ var DOMAINS = [
   { id: 'design', name: '设计', color: '#9C6249', icon: '✏️', group: 'design' },
   { id: 'language', name: '语言', color: '#5E7357', icon: '🌍', group: 'language' },
   { id: 'softskill', name: '软技能', color: '#8A743D', icon: '💡', group: 'softskill' },
-  { id: 'life', name: '生活', color: '#A0522D', icon: '🏠', group: 'life' },
+  { id: 'life', name: '生活', color: '#A8622B', icon: '🏠', group: 'life' },
   { id: 'sports', name: '运动', color: '#3F6E6B', icon: '🏃', group: 'sports' },
   { id: 'art', name: '艺术', color: '#8A5A6B', icon: '🎭', group: 'art' },
   { id: 'other', name: '其他', color: '#7B7669', icon: '✨', group: 'other' }
@@ -259,7 +259,7 @@ function buildSeed() {
       goal: '掌握几道家常菜，能独立安排一周晚餐', prereqIds: [], goals: [
         { id: 'g1', text: '学会三道家常菜', done: true },
         { id: 'g2', text: '独立完成一餐', done: false }
-      ], status: 'active', createdAt: addDays(t, -6), completedAt: '', color: '#A0522D'
+      ], status: 'active', createdAt: addDays(t, -6), completedAt: '', color: '#A8622B'
     },
     {
       id: 'sk_run', name: '规律跑步', icon: '🏃', domain: 'sports', levelGoal: '入门',
@@ -304,7 +304,7 @@ function buildSeed() {
         { id: 'g1', text: '冷水下料，焯水去浮沫', done: true },
         { id: 'g2', text: '小火 2.5 小时不沸', done: false },
         { id: 'g3', text: '盐最后放，不早调', done: false }
-      ], status: 'active', createdAt: addDays(t, -7), completedAt: '', color: '#A0522D'
+      ], status: 'active', createdAt: addDays(t, -7), completedAt: '', color: '#A8622B'
     }
   ];
   var events = [

@@ -121,11 +121,11 @@ UI 纪律：目录页写「全部分组」不写「全部领域」；「我的�
 
 #### E. 领域色（9，不可增删改名）
 
-`color/domain/frontend #52697A`、`backend #6B6252`、`design #9C6249`、`language #5E7357`、`softskill #8A743D`、`life #A0522D`、`sports #3F6E6B`、`art #8A5A6B`、`other #7B7669`。
+`color/domain/frontend #52697A`、`backend #6B6252`、`design #9C6249`、`language #5E7357`、`softskill #8A743D`、`life #A8622B`、`sports #3F6E6B`、`art #8A5A6B`、`other #7B7669`。
 
 #### F. 分组色（8）
 
-`color/group/dev #52697A`、`design #9C6249`、`language #5E7357`、`softskill #8A743D`、`life #A0522D`、`sports #3F6E6B`、`art #8A5A6B`、`other #7B7669`。
+`color/group/dev #52697A`、`design #9C6249`、`language #5E7357`、`softskill #8A743D`、`life #A8622B`、`sports #3F6E6B`、`art #8A5A6B`、`other #7B7669`。
 （与领域色 6 个同名同值，建议在 Pixso 用 **alias** 指向领域色，避免两份真源。）
 
 #### G. 组件细节色（易漏，逐条列）

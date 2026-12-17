@@ -120,7 +120,7 @@ ok('全部领域色唯一（无撞色）', (function () {
 })());
 ok('生活类种子技能可查', (function () {
   var x = s0.skills.filter(function (k) { return k.id === 'sk_cook'; })[0];
-  return !!x && x.domain === 'life' && x.domainName === '生活' && x.domainColor === '#A0522D';
+  return !!x && x.domain === 'life' && x.domainName === '生活' && x.domainColor === '#A8622B';
 })());
 ok('运动/艺术类种子技能可查', (function () {
   var r = s0.skills.filter(function (k) { return k.id === 'sk_run'; })[0];
@@ -131,7 +131,7 @@ ok('新增分类不改变已完成数', s0.stats.doneSkills === 2 && s0.skills.l
 ok('新增技能走表单写入生活类', (function () {
   var r = store.addSkill({ name: '园艺', domain: 'life', goals: ['浇水', '修剪'] });
   var x = r.data.skills.filter(function (k) { return k.name === '园艺'; })[0];
-  return r.error === null && x && x.domainName === '生活' && x.domainColor === '#A0522D';
+  return r.error === null && x && x.domainName === '生活' && x.domainColor === '#A8622B';
 })());
 
 // ---- 动作守卫：未解锁/已点亮不可改子目标，打卡与计划校验入参 ----

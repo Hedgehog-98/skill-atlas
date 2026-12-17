@@ -9,7 +9,7 @@ var view = require('../utils/atlas-view.js');
 var skills = [
   { id: 's1', name: '羽毛球', domainColor: '#3F6E6B', motif: 'badminton',
     goals: [{ id: 'g1', text: '正手高远球' }, { id: 'g2', text: '搓球' }] },
-  { id: 's2', name: '煲汤', domainColor: '#A0522D', motif: 'pot', goals: [] }
+  { id: 's2', name: '煲汤', domainColor: '#A8622B', motif: 'pot', goals: [] }
 ];
 var checkins = [
   { id: 'c1', skillId: 's1', date: '2026-12-16', content: '对拉', note: '击球点偏后', duration: 30, goalId: 'g1' },

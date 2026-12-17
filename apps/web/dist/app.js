@@ -1776,7 +1776,7 @@
         { id: "design", name: "\u8BBE\u8BA1", color: "#9C6249" },
         { id: "language", name: "\u8BED\u8A00", color: "#5E7357" },
         { id: "softskill", name: "\u8F6F\u6280\u80FD", color: "#8A743D" },
-        { id: "life", name: "\u751F\u6D3B", color: "#A0522D" },
+        { id: "life", name: "\u751F\u6D3B", color: "#A8622B" },
         { id: "sports", name: "\u8FD0\u52A8", color: "#3F6E6B" },
         { id: "art", name: "\u827A\u672F", color: "#8A5A6B" },
         { id: "other", name: "\u5176\u4ED6", color: "#7B7669" }
@@ -1787,7 +1787,7 @@
         { id: "design", name: "\u8BBE\u8BA1", color: "#9C6249", icon: "\u270F\uFE0F", group: "design" },
         { id: "language", name: "\u8BED\u8A00", color: "#5E7357", icon: "\u{1F30D}", group: "language" },
         { id: "softskill", name: "\u8F6F\u6280\u80FD", color: "#8A743D", icon: "\u{1F4A1}", group: "softskill" },
-        { id: "life", name: "\u751F\u6D3B", color: "#A0522D", icon: "\u{1F3E0}", group: "life" },
+        { id: "life", name: "\u751F\u6D3B", color: "#A8622B", icon: "\u{1F3E0}", group: "life" },
         { id: "sports", name: "\u8FD0\u52A8", color: "#3F6E6B", icon: "\u{1F3C3}", group: "sports" },
         { id: "art", name: "\u827A\u672F", color: "#8A5A6B", icon: "\u{1F3AD}", group: "art" },
         { id: "other", name: "\u5176\u4ED6", color: "#7B7669", icon: "\u2728", group: "other" }
@@ -2061,7 +2061,7 @@
             status: "active",
             createdAt: addDays(t, -6),
             completedAt: "",
-            color: "#A0522D"
+            color: "#A8622B"
           },
           {
             id: "sk_run",
@@ -2166,7 +2166,7 @@
             status: "active",
             createdAt: addDays(t, -7),
             completedAt: "",
-            color: "#A0522D"
+            color: "#A8622B"
           }
         ];
         var events = [

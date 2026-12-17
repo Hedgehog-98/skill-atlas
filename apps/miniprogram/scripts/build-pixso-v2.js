@@ -511,7 +511,7 @@ var s00 = page({
     swatches([['朱砂', '#9E3D2F'], ['朱砂深', '#7A2C22'], ['朱砂底', '#F0DFD9'], ['靛青', '#2F5A7A'], ['靛青深', '#22455E'], ['靛青底', '#DCE7EE']]) +
 
     '<div class="lab">语 义 色 · 状 态 与 领 域</div>' +
-    swatches([['苔绿', '#5E7357'], ['石板蓝', '#52697A'], ['芥黄', '#8A743D'], ['赭石', '#A0522D'], ['青灰', '#3F6E6B'], ['绛紫', '#8A5A6B']]) +
+    swatches([['苔绿', '#5E7357'], ['石板蓝', '#52697A'], ['芥黄', '#8A743D'], ['赭石', '#A8622B'], ['青灰', '#3F6E6B'], ['绛紫', '#8A5A6B']]) +
 
     '<div class="lab">字 号 阶 梯</div>' +
     '<div class="rowx"><span style="font-size:25px;font-weight:700">图谱 25</span><span style="font-size:9px;color:#8A8478">H1 · 页首唯一</span></div>' +
