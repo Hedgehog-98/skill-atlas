@@ -8,6 +8,28 @@
 /* 搜索框里的清除按钮 */
 .field-clear { font-size: 26rpx; color: #857C6C; padding-left: 16rpx; flex-shrink: 0; }
 
+/* 常用快捷筛选：两个 chip，与分组 chip 同形但用浅底区分 */
+.quick-row { display: flex; margin-top: 18rpx; }
+.quick-chip {
+  display: inline-flex; align-items: center;
+  padding: 12rpx 22rpx; margin-right: 14rpx;
+  background: #FCFAF5; border: 2rpx solid #DCD5C4; border-radius: 8rpx;
+  font-size: 24rpx; color: #5F594D;
+}
+.quick-count { font-size: 20rpx; color: #6B6558; margin-left: 8rpx; }
+.quick-on { background: var(--accent-tint); border-color: var(--accent); color: var(--accent-deep); font-weight: 700; }
+.quick-on .quick-count { color: var(--accent-deep); }
+
+/* 常用技能库条目：名称 + 领域/等级 + 一句目标 */
+.common-row {
+  background: #FCFAF5; border: 2rpx solid #DCD5C4; border-radius: 10rpx;
+  padding: 18rpx 20rpx; margin-bottom: 12rpx;
+}
+.common-row-main { display: flex; align-items: baseline; justify-content: space-between; }
+.common-row-name { font-size: 28rpx; font-weight: 700; color: #26241F; }
+.common-row-meta { font-size: 21rpx; color: #6B6558; margin-left: 16rpx; flex-shrink: 0; }
+.common-row-goal { display: block; font-size: 23rpx; color: #5F594D; margin-top: 6rpx; line-height: 1.5; }
+
 /* 结果统计行 */
 .result-head { display: flex; align-items: center; justify-content: space-between; margin: 24rpx 4rpx 8rpx; }
 .result-count { font-size: 24rpx; color: #5F594D; }

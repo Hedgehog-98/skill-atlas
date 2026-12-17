@@ -117,17 +117,27 @@ ok('保存的学习目标来自模板', !!saved && saved.goal.length > 0);
 var k = loadForm();
 k.onLoad({});
 k.onTplTap(tap('craft'));
-var domains = k.data.domains;
-var lifeIdx = -1, designIdx = -1;
-for (var m = 0; m < domains.length; m++) {
-  if (domains[m].id === 'life') lifeIdx = m;
-  if (domains[m].id === 'design') designIdx = m;
-}
-k.onDomainChange({ detail: { value: lifeIdx } });
+// 领域选择改成两级：先切分组（onGroupTap），再在组内选（onDomainChange）。
+// 直接按 id 选走 onDomainPick（常用库带入也走它）。
+k.onDomainPick('life');
 ok('切到生活领域后推荐位变成习惯养成', k.data.tplSuggestId === 'habit');
 ok('切领域不覆盖用户已选的模板', k.data.tplId === 'craft');
-k.onDomainChange({ detail: { value: designIdx } });
+ok('选生活领域后分组自动定位到 life', k.data.activeGroup === 'life');
+k.onDomainPick('design');
 ok('切到设计领域后推荐位变成作品交付', k.data.tplSuggestId === 'work');
+
+// 两级选择：点分组只切分组（当前领域不在该组时落到组内第一个），再点组内领域才改 domain
+var t = loadForm();
+t.onLoad({});
+ok('默认停在编程开发组', t.data.activeGroup === 'dev' && t.data.groupDomains.length === 3);
+t.onGroupTap(tap('life'));
+ok('点生活分组后组内是 6 个领域', t.data.activeGroup === 'life' && t.data.groupDomains.length === 6);
+ok('点分组后领域落到组内第一个（生活）', t.data.domain === t.data.groupDomains[0].id);
+var cookIdx = -1;
+for (var q2 = 0; q2 < t.data.groupDomains.length; q2++) if (t.data.groupDomains[q2].id === 'cooking') cookIdx = q2;
+t.onDomainChange({ detail: { value: cookIdx } });
+ok('组内选烹饪烘焙后 domain 与推荐位都变', t.data.domain === 'cooking' && t.data.tplSuggestId === 'craft');
+ok('组内选领域后分组不变', t.data.activeGroup === 'life');
 
 // ---- 推荐随名字变：名字比领域准 ----
 var n = loadForm();
@@ -145,10 +155,7 @@ ok('退回领域默认时依据也换回按领域猜', /前端开发/.test(n.dat
 
 // 名字和领域一起看：领域改错时名字优先
 n.onNameInput({ detail: { value: '海报设计' } });
-n.onDomainChange({ detail: { value: (function () {
-  for (var i = 0; i < n.data.domains.length; i++) if (n.data.domains[i].id === 'life') return i;
-  return 0;
-})() } });
+n.onDomainPick('life');
 ok('名字命中时领域改动不会把推荐带偏', n.data.tplSuggestId === 'work');
 
 // 已经挑过骨架后，不再显示「推荐」标（避免两个高亮抢主次）

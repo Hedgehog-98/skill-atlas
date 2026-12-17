@@ -798,6 +798,18 @@ function decorateSkill(skill, state) {
     domainName: domain ? domain.name : '其他', domainColor: domain ? domain.color : skill.color || '#8C8474',
     levelGoal: skill.levelGoal, goal: skill.goal, prereqIds: prereqs,
     whyLearn: typeof skill.whyLearn === 'string' ? skill.whyLearn : '',
+    // 别名：从常用库带入的用自己存的；手写或旧技能按同名常用条目补（PS→平面设计基础），
+    // 只做只读派生，不写回存储——用户没建过常用库里的技能就自然没有别名
+    aliases: (Array.isArray(skill.aliases) && skill.aliases.length)
+      ? skill.aliases
+      : (function () {
+          var hit = null;
+          for (var ai = 0; ai < COMMON_SKILLS.length; ai++) {
+            if (COMMON_SKILLS[ai].name === skill.name) { hit = COMMON_SKILLS[ai]; break; }
+          }
+          return hit ? hit.aliases.slice() : [];
+        })(),
+    commonId: typeof skill.commonId === 'string' ? skill.commonId : '',
     motif: typeof skill.motif === 'string' ? skill.motif : '',
     badge: skill.badge || null,
     badgeHistory: Array.isArray(skill.badgeHistory) ? skill.badgeHistory : [],
@@ -937,6 +949,18 @@ function setTheme(id) {
   return r.error ? r : { data: decorateState(state), error: null };
 }
 
+// 别名清洗：只留字符串、去空、去重、截断 20 字、最多 8 个。
+// 别名只用于搜索匹配，不进任何展示文案，脏数据不会露脸。
+function cleanAliases(list) {
+  var out = [];
+  if (!Array.isArray(list)) return out;
+  for (var i = 0; i < list.length && out.length < 8; i++) {
+    var a = rules.sanitizeText(list[i] || '', 20).toLowerCase();
+    if (a && out.indexOf(a) < 0) out.push(a);
+  }
+  return out;
+}
+
 function addSkill(payload) {
   var state = ensureState();
   if (!payload.name) return { data: null, error: 'INVALID_PAYLOAD' };
@@ -958,6 +982,9 @@ function addSkill(payload) {
     levelGoal: payload.levelGoal || '入门', goal: rules.sanitizeText(payload.goal || '', 120),
     whyLearn: rules.sanitizeText(payload.whyLearn || '', 120),
     motif: rules.sanitizeText(payload.motif || '', 20),
+    // 从常用技能库带入时记下来源与别名（搜索用；手写技能这两个字段为空）
+    commonId: rules.sanitizeText(payload.commonId || '', 40),
+    aliases: cleanAliases(payload.aliases),
     prereqIds: pre, goals: goals, status: 'active', badge: null,
     createdAt: todayStr(), completedAt: '', color: domain.color
   };
@@ -991,6 +1018,8 @@ function updateSkill(id, payload) {
   if (payload.goal !== undefined) skill.goal = rules.sanitizeText(payload.goal, 120);
   if (payload.whyLearn !== undefined) skill.whyLearn = rules.sanitizeText(payload.whyLearn, 120);
   if (payload.motif !== undefined) skill.motif = rules.sanitizeText(payload.motif, 20);
+  if (payload.aliases !== undefined) skill.aliases = cleanAliases(payload.aliases);
+  if (payload.commonId !== undefined) skill.commonId = rules.sanitizeText(payload.commonId, 40);
   if (payload.goals !== undefined) {
     var old = skill.goals || [];
     var ng = [];

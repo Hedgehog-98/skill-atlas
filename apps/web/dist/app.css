@@ -665,6 +665,24 @@ button { border-radius: calc(16 * var(--rpx)); }
 [data-page="catalog"] .catalog-title { font-size: calc(38 * var(--rpx)); font-weight: 800; color: #26241F; }
 [data-page="catalog"] .catalog-count { font-size: calc(22 * var(--rpx)); color: #6B6558; }
 [data-page="catalog"] .field-clear { font-size: calc(26 * var(--rpx)); color: #857C6C; padding-left: calc(16 * var(--rpx)); flex-shrink: 0; }
+[data-page="catalog"] .quick-row { display: flex; margin-top: calc(18 * var(--rpx)); }
+[data-page="catalog"] .quick-chip {
+  display: inline-flex; align-items: center;
+  padding: calc(12 * var(--rpx)) calc(22 * var(--rpx)); margin-right: calc(14 * var(--rpx));
+  background: #FCFAF5; border: calc(2 * var(--rpx)) solid #DCD5C4; border-radius: calc(8 * var(--rpx));
+  font-size: calc(24 * var(--rpx)); color: #5F594D;
+}
+[data-page="catalog"] .quick-count { font-size: calc(20 * var(--rpx)); color: #6B6558; margin-left: calc(8 * var(--rpx)); }
+[data-page="catalog"] .quick-on { background: var(--accent-tint); border-color: var(--accent); color: var(--accent-deep); font-weight: 700; }
+[data-page="catalog"] .quick-on .quick-count { color: var(--accent-deep); }
+[data-page="catalog"] .common-row {
+  background: #FCFAF5; border: calc(2 * var(--rpx)) solid #DCD5C4; border-radius: calc(10 * var(--rpx));
+  padding: calc(18 * var(--rpx)) calc(20 * var(--rpx)); margin-bottom: calc(12 * var(--rpx));
+}
+[data-page="catalog"] .common-row-main { display: flex; align-items: baseline; justify-content: space-between; }
+[data-page="catalog"] .common-row-name { font-size: calc(28 * var(--rpx)); font-weight: 700; color: #26241F; }
+[data-page="catalog"] .common-row-meta { font-size: calc(21 * var(--rpx)); color: #6B6558; margin-left: calc(16 * var(--rpx)); flex-shrink: 0; }
+[data-page="catalog"] .common-row-goal { display: block; font-size: calc(23 * var(--rpx)); color: #5F594D; margin-top: calc(6 * var(--rpx)); line-height: 1.5; }
 [data-page="catalog"] .result-head { display: flex; align-items: center; justify-content: space-between; margin: calc(24 * var(--rpx)) calc(4 * var(--rpx)) calc(8 * var(--rpx)); }
 [data-page="catalog"] .result-count { font-size: calc(24 * var(--rpx)); color: #5F594D; }
 [data-page="catalog"] .result-reset { font-size: calc(24 * var(--rpx)); color: var(--accent-deep); text-decoration: underline; }
@@ -717,6 +735,36 @@ button { border-radius: calc(16 * var(--rpx)); }
 [data-page="practice"] .pr-add-btn { background: var(--accent); color: #FCFAF5; text-align: center; padding: calc(24 * var(--rpx)) 0; border-radius: calc(8 * var(--rpx)); font-size: calc(28 * var(--rpx)); font-weight: 700; }
 
 [data-page="skill-form"] .form-card { background: #FCFAF5; border: calc(2 * var(--rpx)) solid #DCD5C4; border-radius: calc(12 * var(--rpx)); padding: calc(8 * var(--rpx)) calc(28 * var(--rpx)) calc(28 * var(--rpx)); }
+[data-page="skill-form"] .common-entry {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-top: calc(20 * var(--rpx)); padding: calc(20 * var(--rpx)) calc(22 * var(--rpx));
+  background: var(--accent-tint); border: calc(2 * var(--rpx)) solid var(--accent-line); border-radius: calc(10 * var(--rpx));
+}
+[data-page="skill-form"] .common-entry-main { display: flex; flex-direction: column; min-width: 0; }
+[data-page="skill-form"] .common-entry-title { font-size: calc(27 * var(--rpx)); font-weight: 700; color: var(--accent-deep); }
+[data-page="skill-form"] .common-entry-sub { font-size: calc(21 * var(--rpx)); color: #6B6558; margin-top: calc(6 * var(--rpx)); line-height: 1.45; }
+[data-page="skill-form"] .common-entry-arrow { font-size: calc(32 * var(--rpx)); color: var(--accent-deep); margin-left: calc(12 * var(--rpx)); flex-shrink: 0; }
+[data-page="skill-form"] .group-row { white-space: nowrap; margin-bottom: calc(14 * var(--rpx)); }
+[data-page="skill-form"] .group-chip {
+  display: inline-flex; align-items: center;
+  padding: calc(12 * var(--rpx)) calc(20 * var(--rpx)); margin-right: calc(12 * var(--rpx));
+  background: #F7F4EC; border: calc(2 * var(--rpx)) solid #E2DCCB; border-radius: calc(8 * var(--rpx));
+  font-size: calc(24 * var(--rpx)); color: #5F594D;
+}
+[data-page="skill-form"] .group-chip-dot { width: calc(14 * var(--rpx)); height: calc(14 * var(--rpx)); border-radius: 50%; margin-right: calc(10 * var(--rpx)); flex-shrink: 0; }
+[data-page="skill-form"] .group-chip-on { border-color: var(--accent); background: var(--accent-tint); color: var(--accent-deep); font-weight: 700; }
+[data-page="skill-form"] .group-chip-on .group-chip-name { font-weight: 700; }
+[data-page="skill-form"] .common-panel { max-height: 78vh; display: flex; flex-direction: column; }
+[data-page="skill-form"] .common-groups { margin: calc(20 * var(--rpx)) 0 calc(6 * var(--rpx)); flex-shrink: 0; }
+[data-page="skill-form"] .common-list { flex: 1; min-height: 0; max-height: 52vh; margin-top: calc(8 * var(--rpx)); }
+[data-page="skill-form"] .common-item {
+  padding: calc(20 * var(--rpx)) calc(8 * var(--rpx)); border-bottom: calc(1 * var(--rpx)) solid #EAE5D9;
+}
+[data-page="skill-form"] .common-item:last-child { border-bottom: none; }
+[data-page="skill-form"] .common-item-main { display: flex; align-items: baseline; justify-content: space-between; }
+[data-page="skill-form"] .common-item-name { font-size: calc(28 * var(--rpx)); font-weight: 700; color: #26241F; }
+[data-page="skill-form"] .common-item-meta { font-size: calc(21 * var(--rpx)); color: #6B6558; margin-left: calc(16 * var(--rpx)); flex-shrink: 0; }
+[data-page="skill-form"] .common-item-goal { display: block; font-size: calc(23 * var(--rpx)); color: #5F594D; margin-top: calc(6 * var(--rpx)); line-height: 1.5; }
 [data-page="skill-form"] .field { margin-top: calc(30 * var(--rpx)); }
 [data-page="skill-form"] .field-first { margin-top: calc(22 * var(--rpx)); }
 [data-page="skill-form"] .field-label-row { display: flex; align-items: baseline; justify-content: space-between; }
@@ -1093,6 +1141,11 @@ button { border-radius: calc(16 * var(--rpx)); }
 .pc-row-grid .row-head { justify-content: flex-start; gap: 6px; }
 .pc-row-grid .row-head .row-name { flex: 0 1 auto; }
 .pc-row-grid .row-arrow { display: none; }
+.pc-row-grid .common-row { margin-bottom: 0; padding: 10px 12px; border-radius: 8px; }
+.pc-row-grid .common-row-main { display: flex; align-items: baseline; justify-content: space-between; }
+.pc-row-grid .common-row-name { font-size: 13px; }
+.pc-row-grid .common-row-meta { font-size: 10.5px; }
+.pc-row-grid .common-row-goal { font-size: 11px; margin-top: 4px; }
 .pc-row-grid .row-head { flex-wrap: nowrap; }
 
 /* 通用：卡片化 sheet / colophon */

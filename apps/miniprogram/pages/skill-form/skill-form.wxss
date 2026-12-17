@@ -1,5 +1,41 @@
 .form-card { background: #FCFAF5; border: 2rpx solid #DCD5C4; border-radius: 12rpx; padding: 8rpx 28rpx 28rpx; }
 
+/* 常用技能库入口：表单顶部一条，和输入框同宽同圆角，不做成横幅 */
+.common-entry {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-top: 20rpx; padding: 20rpx 22rpx;
+  background: var(--accent-tint); border: 2rpx solid var(--accent-line); border-radius: 10rpx;
+}
+.common-entry-main { display: flex; flex-direction: column; min-width: 0; }
+.common-entry-title { font-size: 27rpx; font-weight: 700; color: var(--accent-deep); }
+.common-entry-sub { font-size: 21rpx; color: #6B6558; margin-top: 6rpx; line-height: 1.45; }
+.common-entry-arrow { font-size: 32rpx; color: var(--accent-deep); margin-left: 12rpx; flex-shrink: 0; }
+
+/* 领域两级选择：分组横滑 chip 一排（9 个分组，色块 = 分组色） */
+.group-row { white-space: nowrap; margin-bottom: 14rpx; }
+.group-chip {
+  display: inline-flex; align-items: center;
+  padding: 12rpx 20rpx; margin-right: 12rpx;
+  background: #F7F4EC; border: 2rpx solid #E2DCCB; border-radius: 8rpx;
+  font-size: 24rpx; color: #5F594D;
+}
+.group-chip-dot { width: 14rpx; height: 14rpx; border-radius: 50%; margin-right: 10rpx; flex-shrink: 0; }
+.group-chip-on { border-color: var(--accent); background: var(--accent-tint); color: var(--accent-deep); font-weight: 700; }
+.group-chip-on .group-chip-name { font-weight: 700; }
+
+/* 常用技能库弹层 */
+.common-panel { max-height: 78vh; display: flex; flex-direction: column; }
+.common-groups { margin: 20rpx 0 6rpx; flex-shrink: 0; }
+.common-list { flex: 1; min-height: 0; max-height: 52vh; margin-top: 8rpx; }
+.common-item {
+  padding: 20rpx 8rpx; border-bottom: 1rpx solid #EAE5D9;
+}
+.common-item:last-child { border-bottom: none; }
+.common-item-main { display: flex; align-items: baseline; justify-content: space-between; }
+.common-item-name { font-size: 28rpx; font-weight: 700; color: #26241F; }
+.common-item-meta { font-size: 21rpx; color: #6B6558; margin-left: 16rpx; flex-shrink: 0; }
+.common-item-goal { display: block; font-size: 23rpx; color: #5F594D; margin-top: 6rpx; line-height: 1.5; }
+
 /* 字段标题行：左边标签，右边字数或"选填" */
 .field { margin-top: 30rpx; }
 .field-first { margin-top: 22rpx; }

@@ -10,7 +10,7 @@
   <view class="field">
     <view class="field-box field-pick">
       <input class="field-input" type="text" value="{{keyword}}" bindinput="onSearch"
-             placeholder="搜技能名、目标或领域（25 类）" placeholder-class="field-ph" confirm-type="search" />
+             placeholder="搜技能名、目标、领域或别名（PS / 剪映 / 整理师）" placeholder-class="field-ph" confirm-type="search" />
       <text class="field-clear" wx:if="{{keyword}}" bindtap="onClearSearch" hover-class="pressed">✕</text>
     </view>
   </view>
@@ -33,13 +33,44 @@
           hover-class="pressed" hover-stay-time="80">{{item.name}}</view>
   </scroll-view>
 
-  <!-- 结果统计 + 重置 -->
-  <view class="result-head" wx:if="{{totalCount > 0}}">
-    <text class="result-count">找到 {{resultCount}} 项</text>
-    <text class="result-reset" wx:if="{{hasFilter}}" bindtap="onReset" hover-class="pressed">清除筛选</text>
+  <!-- 常用：两个视图口径。不是领域也不是标签——
+       我的常用 = 本地派生（按练习次数倒序）；常用技能库 = 内置 70 条精选。 -->
+  <view class="quick-row">
+    <view class="quick-chip {{activeQuick === 'mine' ? 'quick-on' : ''}}" data-id="mine" bindtap="onQuickTap" hover-class="pressed" hover-stay-time="80">
+      我的常用<text class="quick-count">{{frequentCount}}</text>
+    </view>
+    <view class="quick-chip {{activeQuick === 'lib' ? 'quick-on' : ''}}" data-id="lib" bindtap="onQuickTap" hover-class="pressed" hover-stay-time="80">
+      常用技能库<text class="quick-count">{{commonCount}}</text>
+    </view>
   </view>
 
-  <!-- 分组目录 -->
+  <!-- 结果统计 + 重置 -->
+  <view class="result-head" wx:if="{{totalCount > 0 || activeQuick === 'lib'}}">
+    <text class="result-count">{{activeQuick === 'lib' ? '常用技能库 ' + commonCount + ' 条' : '找到 ' + resultCount + ' 项'}}</text>
+    <text class="result-reset" wx:if="{{hasFilter && activeQuick !== 'lib'}}" bindtap="onReset" hover-class="pressed">清除筛选</text>
+  </view>
+
+  <!-- 常用技能库：按分组列出 70 条精选，点一条进新建表单带入骨架 -->
+  <block wx:if="{{activeQuick === 'lib'}}">
+    <view class="group" wx:for="{{commonGroups}}" wx:for-item="section" wx:key="group">
+      <view class="group-head">
+        <view class="group-dot" style="background:{{section.color}}"></view>
+        <text class="group-name">{{section.name}}</text>
+        <text class="group-count">{{section.items.length}}</text>
+      </view>
+      <view class="common-row" wx:for="{{section.items}}" wx:for-item="item" wx:key="id"
+            data-id="{{item.id}}" bindtap="goFormCommon" hover-class="pressed-soft" hover-stay-time="80">
+        <view class="common-row-main">
+          <text class="common-row-name">{{item.name}}</text>
+          <text class="common-row-meta">{{item.domainName}} · {{item.levelGoal}}</text>
+        </view>
+        <text class="common-row-goal">{{item.goal}}</text>
+      </view>
+    </view>
+  </block>
+
+  <!-- 分组目录（常用库视图下不显示技能目录） -->
+  <block wx:if="{{activeQuick !== 'lib'}}">
   <view class="group" wx:for="{{sections}}" wx:for-item="section" wx:key="group">
     <view class="group-head">
       <view class="group-dot" style="background:{{section.color}}"></view>
@@ -61,10 +92,23 @@
       <text class="row-arrow">›</text>
     </view>
   </view>
+  </block>
 
-  <!-- 空态：有技能但筛选没命中 -->
-  <view class="empty-card" wx:if="{{totalCount > 0 && resultCount === 0}}">
+  <!-- 空态：我的常用还没有内容（一次都没练过） -->
+  <view class="empty-card" wx:if="{{activeQuick === 'mine' && frequentCount === 0 && totalCount > 0}}">
+    <text class="empty-title">还没有练过的技能</text>
+    <text class="empty-desc">练过一次就会出现在这里，按次数从多到少排</text>
+    <view class="state-chip state-active empty-reset" bindtap="onReset" hover-class="pressed">看全部技能</view>
+  </view>
+
+  <!-- 空态：有技能但筛选没命中（我的常用有内容但筛空，走下面那条） -->
+  <view class="empty-card" wx:if="{{activeQuick !== 'lib' && activeQuick !== 'mine' && totalCount > 0 && resultCount === 0}}">
     <text class="empty-title">没有匹配的技能</text>
+    <text class="empty-desc">换个关键词，或清除筛选条件</text>
+    <view class="state-chip state-active empty-reset" bindtap="onReset" hover-class="pressed">清除筛选</view>
+  </view>
+  <view class="empty-card" wx:if="{{activeQuick === 'mine' && frequentCount > 0 && resultCount === 0}}">
+    <text class="empty-title">常用里没有匹配的技能</text>
     <text class="empty-desc">换个关键词，或清除筛选条件</text>
     <view class="state-chip state-active empty-reset" bindtap="onReset" hover-class="pressed">清除筛选</view>
   </view>

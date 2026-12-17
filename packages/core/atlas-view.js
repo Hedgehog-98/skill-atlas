@@ -241,6 +241,9 @@ function deriveNodes(rawSkills) {
       isDone: status === 'done',
       isLocked: status === 'locked',
       completedAt: typeof s.completedAt === 'string' ? s.completedAt : (s.status === 'done' ? '已完成' : ''),
+      // 常用技能库带入的别名与来源（新建时从常用库选过才有）：供搜索匹配、目录标记
+      aliases: safeArray(s.aliases).filter(function (a) { return typeof a === 'string' && a; }),
+      commonId: typeof s.commonId === 'string' ? s.commonId : '',
       presentation: statusPresentation(status)
     };
     node.guardText = guardText(node);
@@ -290,8 +293,9 @@ function filterNodes(nodes, domainId, statusId) {
   return out;
 }
 
-// 目录页搜索：名称 / 学习目标 / 领域名，任一命中即可。
-// 大小写不敏感（拉丁名），trim 后空串视为"不搜"。纯函数，输入决定输出。
+// 目录页搜索：名称 / 学习目标 / 领域名 / 别名，任一命中即可。
+// 别名来自常用技能库（PS→设计、剪映→视频剪辑、整理师→居家收纳），
+// 让用户用「自己会说的词」也能搜到规范名称。大小写不敏感，trim 后空串视为"不搜"。
 function searchNodes(nodes, keyword) {
   var list = safeArray(nodes);
   var q = typeof keyword === 'string' ? keyword.trim().toLowerCase() : '';
@@ -300,10 +304,40 @@ function searchNodes(nodes, keyword) {
   for (var i = 0; i < list.length; i++) {
     var n = list[i];
     if (!n) continue;
-    var hay = [n.name, n.goal, n.domainName, n.levelGoal].join(' ').toLowerCase();
+    var aliases = safeArray(n.aliases).join(' ');
+    var hay = [n.name, n.goal, n.domainName, n.levelGoal, aliases].join(' ').toLowerCase();
     if (hay.indexOf(q) >= 0) out.push(n);
   }
   return out;
+}
+
+// 「我的常用」：本地派生，不存字段。练过的技能按练习次数倒序，次数相同保持原顺序。
+// 不是「常用技能库」——那是内置的 70 条精选（store.COMMON_SKILLS）；
+// 这里是用户自己练出来的常用，两者同名不同物，所以函数叫 frequentNodes。
+function frequentNodes(nodes, checkins) {
+  var list = safeArray(nodes);
+  var cks = safeArray(checkins);
+  var count = {};
+  for (var c = 0; c < cks.length; c++) {
+    var sid = cks[c] && cks[c].skillId;
+    if (typeof sid === 'string' && sid) count[sid] = (count[sid] || 0) + 1;
+  }
+  var rows = [];
+  for (var i = 0; i < list.length; i++) {
+    var n = list[i];
+    if (!n) continue;
+    var k = count[n.id] || 0;
+    if (k > 0) {
+      var copy = {};
+      for (var key in n) if (Object.prototype.hasOwnProperty.call(n, key)) copy[key] = n[key];
+      copy.practiceCount = k;
+      copy._order = i;
+      rows.push(copy);
+    }
+  }
+  rows.sort(function (a, b) { return (b.practiceCount - a.practiceCount) || (a._order - b._order); });
+  for (var j = 0; j < rows.length; j++) delete rows[j]._order;
+  return rows;
 }
 
 // 按分组聚合（9 类展示维度）：目录页用。返回 [{ group, name, color, items }]，
@@ -636,6 +670,7 @@ module.exports = {
   tabsWithCounts: tabsWithCounts,
   filterNodes: filterNodes,
   searchNodes: searchNodes,
+  frequentNodes: frequentNodes,
   groupNodes: groupNodes,
   domainDistribution: domainDistribution,
   practiceRows: practiceRows,

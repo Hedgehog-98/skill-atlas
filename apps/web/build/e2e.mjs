@@ -115,6 +115,43 @@ async function run(browser, label, viewport) {
     ok(label + ' 目录搜索命中 1 项（实际 ' + rows + '）', rows === 1);
   }
 
+  // 6b. 新建表单：两级领域选择 + 常用技能库带入
+  await page.evaluate(() => { location.hash = '#/pages/skill-form/skill-form'; });
+  await page.waitForTimeout(350);
+  const groupChips = await page.$$eval('.group-chip', (els) => els.length);
+  ok(label + ' 表单领域选择是 9 个分组 chip', groupChips === 9);
+  const commonEntry = await page.$('.common-entry');
+  ok(label + ' 表单顶部有常用技能库入口', !!commonEntry);
+  if (commonEntry) {
+    await commonEntry.click();
+    await page.waitForTimeout(250);
+    const commonCount = await page.$$eval('.common-item', (els) => els.length);
+    ok(label + ' 常用技能库弹层列出 70 条（实际 ' + commonCount + '）', commonCount === 70);
+    // 按生活分组筛
+    const lifeChip = (await page.$$('.common-groups .chip'))[6];
+    if (lifeChip) { await lifeChip.click(); await page.waitForTimeout(300); }
+    const lifeCount = await page.$$eval('.common-item', (els) => els.length);
+    ok(label + ' 常用库按生活分组筛出 19 条（实际 ' + lifeCount + '）', lifeCount === 19);
+    await page.click('.common-item');
+    await page.waitForTimeout(350);
+    const picked = await page.evaluate(() => {
+      const s = window.__sa.state().data;
+      return { name: s.name, domain: s.domain, activeGroup: s.activeGroup, goals: s.goalInputs.length, show: s.showCommon };
+    });
+    ok(label + ' 点常用条目带入名称/领域/子目标', picked.name === '一周晚餐规划' && picked.domain === 'life' && picked.activeGroup === 'life' && picked.goals === 4 && picked.show === false);
+  }
+  // 切分组 → 组内领域跟着变
+  const designChip = (await page.$$('.group-chip'))[2];
+  if (designChip) {
+    await designChip.click();
+    await page.waitForTimeout(250);
+    const inDesign = await page.evaluate(() => {
+      const s = window.__sa.state().data;
+      return { g: s.activeGroup, n: s.groupDomains.length, first: s.domain };
+    });
+    ok(label + ' 点设计·影像分组后组内 3 个领域', inDesign.g === 'design' && inDesign.n === 3 && inDesign.first === 'design');
+  }
+
   // 7. 徽章页：切成就印 tab + 打开成就详情
   await page.evaluate(() => { location.hash = '#/pages/badges/badges'; });
   await page.waitForTimeout(350);

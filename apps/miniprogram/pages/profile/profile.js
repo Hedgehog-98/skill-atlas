@@ -51,7 +51,7 @@ Page({
       levelText: this.levelLine(d.stats.level, d.stats.levelIndex || 0),
       // 主指标收敛：这里不再重复一遍所有数字，只给一个"我在变强"的答案
       head: view.headStat(d.stats, d.skills, d.checkins),
-      // 领域分布：8 组摊开，空的那块也留着——它本身就是信息
+      // 分组分布：9 组摊开，空的那块也留着——它本身就是信息
       domainDist: view.domainDistribution(nodes, d.groups, d.checkins),
       // 镜像是否真的在：不打空头支票，能显示才说"已开启自动兜底"
       mirrorOn: store.hasMirror(),

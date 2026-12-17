@@ -180,6 +180,9 @@ function migrateState(raw) {
     if (!Array.isArray(s.goals)) { s.goals = []; changes.push('补 goals'); }
     if (typeof s.whyLearn !== 'string') { s.whyLearn = ''; changes.push('补 whyLearn'); }
     if (typeof s.motif !== 'string') { s.motif = ''; changes.push('补 motif'); }
+    // 别名与常用库来源：只给新字段缺省的技能补空，不改变已有值
+    if (!Array.isArray(s.aliases)) { s.aliases = []; changes.push('补 aliases'); }
+    if (typeof s.commonId !== 'string') { s.commonId = ''; changes.push('补 commonId'); }
     if (!('badge' in s)) {
       s.badge = s.status === 'done' ? buildBadgeEvidence(s, state.skills, s.completedAt || state.createdAt) : null;
       changes.push('补 badge');

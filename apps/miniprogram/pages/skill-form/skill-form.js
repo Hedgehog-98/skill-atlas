@@ -33,6 +33,17 @@ Page({
     icon: DEFAULT_ICON,
     domain: 'frontend',
     domains: [],
+    // 领域 25 个，单层下拉太长：改成「先选分组（9 个横滑 chip）→ 再选该组下的领域（1–6 个）」两级。
+    // domains 仍是全量（搜索/校验/测试用）；groupDomains 是当前分组下的子集；domainIndex 是组内下标。
+    groups: [],
+    activeGroup: 'dev',
+    groupDomains: [],
+    commonTotal: 0,
+    commonId: '',
+    aliases: [],
+    showCommon: false,
+    commonGroup: 'all',
+    commonList: [],
     levelGoal: '入门',
     levelGoals: ['入门', '进阶', '精通'],
     goal: '',
@@ -71,6 +82,20 @@ Page({
     // 标题跟着场景走：新建和编辑不是一回事
     wx.setNavigationBarTitle({ title: options.id ? '编辑技能' : '新建技能' });
     var domains = state.domains;
+    var groups = state.groups || store.GROUPS;
+    // 常用技能库：带领域名，供弹层列表展示（数据全在本地，不联网）
+    var commonSkills = state.commonSkills || store.COMMON_SKILLS || [];
+    var commonAll = [];
+    for (var ci = 0; ci < commonSkills.length; ci++) {
+      var cs = commonSkills[ci];
+      var cd = null;
+      for (var cj = 0; cj < domains.length; cj++) if (domains[cj].id === cs.domain) cd = domains[cj];
+      commonAll.push({
+        id: cs.id, name: cs.name, domain: cs.domain, domainName: cd ? cd.name : '其他',
+        levelGoal: cs.levelGoal, goal: cs.goal, goals: cs.goals.slice(), aliases: cs.aliases.slice()
+      });
+    }
+    this._commonAll = commonAll;
     // 前置技能候选：所有非当前技能
     var id = options.id || '';
     var self = this;
@@ -95,11 +120,12 @@ Page({
         for (var k = 0; k < prereqOptions.length; k++) {
           if (selected.indexOf(prereqOptions[k].id) >= 0) prereqOptions[k].checked = true;
         }
-        var dIdx = 0;
-        for (var m = 0; m < domains.length; m++) if (domains[m].id === found.domain) dIdx = m;
+        var located = this.locateDomain(domains, groups, found.domain);
         this.setData({
           id: id, isEdit: true, name: found.name, icon: found.icon,
-          domain: found.domain, domainIndex: dIdx, levelGoal: found.levelGoal,
+          domain: found.domain, domainIndex: located.index, activeGroup: located.group,
+          groupDomains: located.list, groups: groups,
+          levelGoal: found.levelGoal,
           goal: found.goal, whyLearn: found.whyLearn || '', goalInputs: inputs, prereqOptions: prereqOptions,
           selectedPrereqs: selected, domains: domains,
           motif: found.motif || '', motifChosen: !!found.motif,
@@ -111,13 +137,22 @@ Page({
       }
     }
     var auto = view.motifOf({ name: '', icon: this.data.icon, domain: this.data.domain });
+    var loc = this.locateDomain(domains, groups, this.data.domain);
     this.setData({
       domains: domains, prereqOptions: prereqOptions,
+      groups: groups, activeGroup: loc.group, groupDomains: loc.list, domainIndex: loc.index,
+      commonTotal: commonAll.length,
       motifAuto: auto, motifAutoName: this.motifName(auto), motifScrollTo: 'm-' + auto
     });
     // 只"推荐"，不自动套用：自动套用等于替用户写了他的目标，
     // 而且会让"我已经填了内容"这件事变得真假不明。
     this.syncTplSuggest();
+    // 从目录「常用技能库」点进来：带 ?common=id，直接把那条的骨架填进表单
+    if (options.common) {
+      var picked = null;
+      for (var pi2 = 0; pi2 < commonAll.length; pi2++) if (commonAll[pi2].id === options.common) picked = commonAll[pi2];
+      if (picked) this.applyCommon(picked);
+    }
   },
 
   // 推荐位随「名字 + 领域」一起变。名字命中的关键词比领域准得多，所以名字优先。
@@ -182,13 +217,131 @@ Page({
 
 
 
+  // 给定领域 id，算出它属于哪个分组、在组内排第几（两级选择用）
+  locateDomain: function (domains, groups, domainId) {
+    var list = domains || [];
+    var gs = groups || [];
+    var target = null;
+    for (var i = 0; i < list.length; i++) if (list[i].id === domainId) target = list[i];
+    var gid = target ? target.group : (gs[0] ? gs[0].id : 'dev');
+    var sub = [];
+    for (var j = 0; j < list.length; j++) if (list[j].group === gid) sub.push(list[j]);
+    var idx = 0;
+    for (var k = 0; k < sub.length; k++) if (sub[k].id === domainId) idx = k;
+    return { group: gid, list: sub, index: idx };
+  },
+
+  // 第一级：切分组。当前领域若不在新组里，自动落到该组第一个领域。
+  onGroupTap: function (e) {
+    var gid = e.currentTarget.dataset.id;
+    if (!gid || gid === this.data.activeGroup) return;
+    var sub = [];
+    var list = this.data.domains || [];
+    for (var i = 0; i < list.length; i++) if (list[i].group === gid) sub.push(list[i]);
+    if (!sub.length) return;
+    var keep = -1;
+    for (var k = 0; k < sub.length; k++) if (sub[k].id === this.data.domain) keep = k;
+    var idx = keep >= 0 ? keep : 0;
+    var d = sub[idx].id;
+    this.setData({ activeGroup: gid, groupDomains: sub, domainIndex: idx, domain: d });
+    this.syncTplSuggest({ domain: d });
+    this.syncAutoMotif({ domain: d });
+  },
+
+  // 第二级：组内选领域（value 是 groupDomains 的下标）
   onDomainChange: function (e) {
     var idx = e.detail.value;
-    var d = this.data.domains[idx].id;
+    var sub = this.data.groupDomains || [];
+    if (!sub[idx]) return;
+    var d = sub[idx].id;
     this.setData({ domainIndex: idx, domain: d });
     // 推荐位跟着领域走；已经选过模板的，选择本身不改（那是用户的选择，不是推荐）
     this.syncTplSuggest({ domain: d });
     this.syncAutoMotif({ domain: d });
+  },
+
+  // 直接按领域 id 选（常用库带入、测试与外部调用用）：自动定位分组与组内下标
+  onDomainPick: function (domainId) {
+    var list = this.data.domains || [];
+    var hit = false;
+    for (var i = 0; i < list.length; i++) if (list[i].id === domainId) hit = true;
+    if (!hit) return;
+    var loc = this.locateDomain(list, this.data.groups, domainId);
+    this.setData({ activeGroup: loc.group, groupDomains: loc.list, domainIndex: loc.index, domain: domainId });
+    this.syncTplSuggest({ domain: domainId });
+    this.syncAutoMotif({ domain: domainId });
+  },
+
+  // ── 常用技能库 ───────────────────────────────────────────────
+  noop: function () {},
+
+  openCommon: function () {
+    this.setData({ showCommon: true, commonGroup: 'all', commonList: this.filterCommon('all') });
+  },
+
+  closeCommon: function () { this.setData({ showCommon: false }); },
+
+  filterCommon: function (group) {
+    var all = this._commonAll || [];
+    if (group === 'all') return all.slice();
+    var out = [];
+    for (var i = 0; i < all.length; i++) {
+      var d = this.domainOf(all[i].domain);
+      if (d && d.group === group) out.push(all[i]);
+    }
+    return out;
+  },
+
+  domainOf: function (domainId) {
+    var list = this.data.domains || [];
+    for (var i = 0; i < list.length; i++) if (list[i].id === domainId) return list[i];
+    return null;
+  },
+
+  onCommonGroupTap: function (e) {
+    var gid = e.currentTarget.dataset.id || 'all';
+    this.setData({ commonGroup: gid, commonList: this.filterCommon(gid) });
+  },
+
+  onCommonPick: function (e) {
+    var id = e.currentTarget.dataset.id;
+    var all = this._commonAll || [];
+    var item = null;
+    for (var i = 0; i < all.length; i++) if (all[i].id === id) item = all[i];
+    if (!item) return;
+    var self = this;
+    if (this.hasOwnContent() || this.data.name.trim()) {
+      wx.showModal({
+        title: '套用这条常用技能？',
+        content: '会替换已填的名称、领域、学习目标与子目标，其他字段不动。',
+        confirmText: '替换',
+        success: function (res) { if (res.confirm) self.applyCommon(item); }
+      });
+      return;
+    }
+    this.applyCommon(item);
+  },
+
+  // 带入一条常用技能：名称、领域、目标等级、学习目标、子目标骨架。
+  // 器具不写死（留给自动派生，用户可再改）；别名与来源记下来，搜索能命中「剪映」「PS」这类说法。
+  applyCommon: function (item) {
+    var loc = this.locateDomain(this.data.domains, this.data.groups, item.domain);
+    this.setData({
+      name: item.name,
+      domain: item.domain,
+      activeGroup: loc.group,
+      groupDomains: loc.list,
+      domainIndex: loc.index,
+      levelGoal: item.levelGoal,
+      goal: item.goal,
+      goalInputs: item.goals.slice(),
+      tplId: '',
+      commonId: item.id,
+      aliases: item.aliases.slice(),
+      showCommon: false
+    });
+    this.syncTplSuggest({ name: item.name, domain: item.domain });
+    this.syncAutoMotif({ name: item.name, domain: item.domain });
   },
 
   onLevelTap: function (e) { this.setData({ levelGoal: e.currentTarget.dataset.level }); },
@@ -299,6 +452,8 @@ Page({
       whyLearn: (this.data.whyLearn || '').trim(),
       motif: this.data.motif || '',
       goals: goals,
+      commonId: this.data.commonId || '',
+      aliases: this.data.aliases || [],
       prereqIds: this.data.selectedPrereqs
     };
     var res;

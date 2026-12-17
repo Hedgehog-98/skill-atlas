@@ -22,7 +22,7 @@ apps/web/
 │  ├─ build.mjs    构建：AST 抽取 + esbuild 打包 + WXSS 转换 + 资源拷贝 → dist/
 │  ├─ serve.mjs    本地静态服务器（默认 4173）
 │  ├─ shot.mjs     Playwright 截图（H5 390×844 / PC 1440×896，9 页）
-│  └─ e2e.mjs      端到端冒烟（引导→详情→打卡→计划→新建→搜索→徽章→主题→导出，40 断言）
+│  └─ e2e.mjs      端到端冒烟（引导→详情→打卡→计划→新建→搜索→常用库/两级领域→徽章→主题→导出，52 断言）
 ├─ src/
 │  ├─ runtime.js   运行时：wx 兼容、WXML 渲染与 morph、路由、TabBar / PC 壳层
 │  ├─ registry.js  Page()/App() 捕获

@@ -22,7 +22,7 @@ skill-atlas/
 
 | 端 | 目录 | 状态 |
 |---|---|---|
-| 微信小程序 | `apps/miniprogram` | ✅ 已实现，9 页 + 数据层 + 21 套单测 |
+| 微信小程序 | `apps/miniprogram` | ✅ 已实现，9 页 + 数据层 + 22 套单测 |
 | 网页版 | `apps/web` | ✅ 已上线（H5 + PC 响应式），复用小程序页面与 `packages/core`，本地存储 |
 | 手机端（H5 / App） | `apps/mobile` | ⏳ 待定，建议直接复用 `apps/web`（PWA） |
 
@@ -47,7 +47,7 @@ node build/e2e.mjs    # 端到端冒烟：H5 + PC 各 20 条断言
 ```bash
 cd apps/miniprogram
 npm install
-npm run verify        # 静态检查 1448 项 + 21 套单测 943 项断言
+npm run verify        # 静态检查 1569 项 + 22 套单测 992 项断言
 ```
 
 用微信开发者工具打开 `apps/miniprogram` 即可预览（AppID 见 `project.config.json`，当前为他人归属的测试 AppID，真机预览前需换成本人 AppID）。

@@ -61,6 +61,7 @@
 | 技能 | 用户要掌握的一项能力 | `skill` |
 | 领域 | 技能属于哪一行，数据属性，25 类（旧 9 id 保留 + 新增 16） | `domain` |
 | 分组 | 展示聚合维度，9 类（分组持有颜色，领域继承分组色） | `group` |
+| 常用 | 两个视图口径：常用技能库（70 条内置精选）+ 我的常用（本地派生，按练习次数倒序）；不是领域也不是标签 | 无（派生） |
 | 练法 | 建技能时的起步骨架，4 种，与领域正交 | 模板 id |
 | 印类别 | 成就印属于哪类成就，4 类 | `category` |
 | 稀有度 | 成就印的多难得程度（青铜/白银/黄金/钻石） | `tier` |
@@ -162,6 +163,9 @@
 | FR-11 | 首次必须展示三步引导 | 功能 | Should | Given 新用户首次打开，When 进入首页，Then 展示三步引导且只弹一次 |
 | FR-12 | 删除技能必须级联清理 | 业务规则 | Must | Given 技能有练习记录与计划，When 删除，Then 关联记录与计划一并清除，事件保留 |
 | FR-17 | 计划必须支持修改 | 功能 | Should | Given 已有计划，When 点"改"并保存，Then 标题/日期/关联技能被修改，不产生新「制定计划」流水 |
+| FR-18 | 新建表单领域选择必须两级（分组 → 领域） | 功能 | Must | Given 打开新建技能，When 选领域，Then 先看到 9 个分组 chip，点分组后组内列出该组领域并可选择 |
+| FR-19 | 常用技能库必须可带入骨架 | 功能 | Should | Given 新建技能，When 打开常用技能库并点一条，Then 名称、领域、目标等级、学习目标、子目标被带入且可修改 |
+| FR-20 | 搜索必须支持别名 | 功能 | Should | Given 目录页搜索，When 输入「PS」或「剪映」，Then 命中带该别名的技能 |
 
 ### 7.2 数据规则
 
@@ -314,6 +318,9 @@ Schema 版本：v3（迁移自动补字段，兼容旧数据与备份导入）�
 | FR-14 | 7.2 | utils/store 文件镜像 + 恢复 | store-mirror.test.js |
 | FR-15 | 7.2 | utils/store.importData | store-deep.test.js |
 | FR-16 | 7.2 | utils/store 容错加载 + 迁移补字段 | store-mirror.test.js, store-deep.test.js |
+| FR-18 | 7.1 | pages/skill-form 两级领域选择（onGroupTap / onDomainChange / onDomainPick） | catalog-common.test.js, form-template.test.js |
+| FR-19 | 7.1 | pages/skill-form 常用技能库弹层 + store.addSkill(commonId/aliases) | catalog-common.test.js |
+| FR-20 | 7.1 | utils/atlas-view.searchNodes(aliases) | catalog-common.test.js, catalog.test.js |
 | 概念区分 | 三、七 | utils/concepts.js | concepts.test.js |
 | M1/M2/M3 指标 | 2.3、10.2 | stats.doneSkills / rules.activeWeeks / store.recordExport | metrics.test.js |
 

@@ -208,15 +208,23 @@ function arrangeSimple(root, inst, id) {
     const tabs = (d.filterTabs || []).map((t) => '<div class="pc-kv"><span>' + t.name + '</span><b>' + t.count + ' 条</b></div>').join('');
     side.appendChild(card('记录构成', d.totalEvents ? d.totalEvents + ' 条' : '', tabs));
   } else if (id === 'catalog') {
-    const secs = (d.sections || []).map((s) =>
+    const isLib = d.activeQuick === 'lib';
+    const secList = isLib ? (d.commonGroups || []) : (d.sections || []);
+    const secs = secList.map((s) =>
       '<div class="pc-kv"><span><i class="pc-dot" style="background:' + s.color + '"></i>' + s.name + '</span><b>' + s.items.length + '</b></div>').join('');
-    side.appendChild(card('分组', (d.totalCount || 0) + ' 项', secs));
+    side.appendChild(card(isLib ? '常用技能库' : '分组', (isLib ? (d.commonCount || 0) : (d.totalCount || 0)) + ' 项', secs));
     const sections = Array.from(main.querySelectorAll('.group'));
     sections.forEach((s) => {
       const rows = Array.from(s.querySelectorAll('.row'));
       if (rows.length) {
         const grid = el('div', 'pc-row-grid pc-row-grid-2');
         rows.forEach((r) => grid.appendChild(r));
+        s.appendChild(grid);
+      }
+      const commonRows = Array.from(s.querySelectorAll('.common-row'));
+      if (commonRows.length) {
+        const grid = el('div', 'pc-row-grid pc-row-grid-2');
+        commonRows.forEach((r) => grid.appendChild(r));
         s.appendChild(grid);
       }
     });

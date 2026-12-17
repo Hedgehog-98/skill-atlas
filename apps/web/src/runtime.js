@@ -243,7 +243,9 @@ function bindEvents(node, el, scope, inst) {
     el.addEventListener(domEv, (ev) => {
       if (isCatch) ev.stopPropagation();
       if (evName === 'confirm' && ev.key !== 'Enter') return;
-      const dataset = readDataset(node, scope);
+      const liveNode = el.__node || node;
+      const liveScope = el.__scope || scope;
+      const dataset = readDataset(liveNode, liveScope);
       let detail = {};
       if (evName === 'input' || evName === 'change' || evName === 'confirm') detail = { value: ev.target.value };
       if (evName === 'focus' || evName === 'blur') {
@@ -379,6 +381,10 @@ function renderNode(node, scope, inst, key) {
     el.classList.add(String(attrs['placeholder-class']));
   }
 
+  // 事件处理器在触发时读 el.__node / el.__scope：morph 复用旧节点时会把它们换成
+  // 新树的（作用域是新的），否则 wx:for 里复用节点的 dataset 会读到上一次渲染的旧 item。
+  el.__node = node;
+  el.__scope = scope;
   if (tag === 'picker') bindPicker(node, el, scope, inst);
   bindEvents(node, el, scope, inst);
   applyHover(node, el, scope);
@@ -417,7 +423,7 @@ function bindPicker(node, el, scope, inst) {
   ctrl.addEventListener('change', (ev) => {
     const fn = inst[handler];
     if (typeof fn === 'function') {
-      fn({ currentTarget: { dataset: readDataset(node, scope) }, detail: { value: mode === 'date' ? ev.target.value : Number(ev.target.value) } });
+      fn({ currentTarget: { dataset: readDataset(el.__node || node, el.__scope || scope) }, detail: { value: mode === 'date' ? ev.target.value : Number(ev.target.value) } });
     }
   });
   el.appendChild(ctrl);
@@ -572,6 +578,9 @@ function morphNode(oldNode, newNode) {
     return oldNode;
   }
 
+  // 事件绑定用的「当前 AST 节点 + 作用域」跟着新树走（wx:for 复用节点时 dataset 才是新的）
+  if (newNode.__node) oldNode.__node = newNode.__node;
+  if (newNode.__scope) oldNode.__scope = newNode.__scope;
   // 子节点合并：keyed 节点按 data-k 对齐；无 key 的节点（文本、PC 编排容器）按同类顺序复用
   morphChildren(oldNode, Array.from(newNode.childNodes));
   return oldNode;
@@ -652,6 +661,27 @@ function render() {
     if (sideUser) sideUser.textContent = (inst.data.profile && inst.data.profile.name) || '学习者';
     const ava = oldRoot.querySelector('.pc-top-ava');
     if (ava) ava.textContent = ((inst.data.profile && inst.data.profile.name) || '学').slice(0, 1);
+    // PC 目录页侧栏「分组」卡：切常用视图/清除筛选后统计要跟着变（数据在 inst.data 里）
+    const sideCard = oldRoot.querySelector('.pc-col-side .pc-card');
+    if (currentMeta.id === 'catalog' && sideCard) {
+      const isLib = inst.data.activeQuick === 'lib';
+      const secList = isLib ? (inst.data.commonGroups || []) : (inst.data.sections || []);
+      const kicker = sideCard.querySelector('.pc-card-kicker');
+      if (kicker && kicker.childNodes[0]) {
+        kicker.childNodes[0].nodeValue = isLib ? '常用技能库' : '分组';
+        const tag = kicker.querySelector('.pc-card-tag');
+        if (tag) tag.textContent = (isLib ? (inst.data.commonCount || 0) : (inst.data.totalCount || 0)) + ' 项';
+      }
+      const kvs = sideCard.querySelectorAll('.pc-kv');
+      if (kvs.length === secList.length) {
+        secList.forEach((sec, i) => {
+          const kv = kvs[i];
+          if (!kv) return;
+          const b = kv.querySelector('b');
+          if (b) b.textContent = String(sec.items.length);
+        });
+      }
+    }
     // 面包屑：详情页技能名等是异步 setData 后才有的，每次合并后重算一遍
     const crumb = oldRoot.querySelector('.pc-crumb');
     if (crumb) {

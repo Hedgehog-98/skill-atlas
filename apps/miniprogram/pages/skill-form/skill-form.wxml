@@ -1,6 +1,16 @@
 <view class="{{themeClass}} page">
   <view class="form-card">
 
+    <!-- 常用技能库入口：解决「面对空表单不知道填什么」。点开按分组挑一条，
+         一键带入名称、领域、目标等级、学习目标与子目标骨架（都能再改）。 -->
+    <view class="common-entry" wx:if="{{!isEdit && commonTotal > 0}}" bindtap="openCommon" hover-class="pressed" hover-stay-time="80">
+      <view class="common-entry-main">
+        <text class="common-entry-title">从常用技能库选</text>
+        <text class="common-entry-sub">{{commonTotal}} 条精选 · 按分组挑一条，一键带入骨架</text>
+      </view>
+      <text class="common-entry-arrow">›</text>
+    </view>
+
     <view class="field field-first">
       <view class="field-label-row">
         <text class="field-label">技能名称</text>
@@ -38,14 +48,25 @@
     </view>
 
     <view class="field">
-      <text class="field-label">所属领域</text>
-      <picker mode="selector" range="{{domains}}" range-key="name" value="{{domainIndex}}" bindchange="onDomainChange">
+      <view class="field-label-row">
+        <text class="field-label">所属领域</text>
+        <text class="field-opt">先选分组，再选领域</text>
+      </view>
+      <!-- 领域 25 个，单层下拉太长；分组只有 9 个，横滑一排就能扫完。
+           分组色块 = 该组下所有领域的颜色（领域继承分组色），和图谱筛选条同一套语言。 -->
+      <scroll-view class="group-row" scroll-x>
+        <view class="group-chip {{activeGroup === item.id ? 'group-chip-on' : ''}}"
+              wx:for="{{groups}}" wx:key="id" data-id="{{item.id}}" bindtap="onGroupTap"
+              hover-class="pressed" hover-stay-time="80">
+          <view class="group-chip-dot" style="background:{{item.color}}"></view>
+          <text class="group-chip-name">{{item.name}}</text>
+        </view>
+      </scroll-view>
+      <picker mode="selector" range="{{groupDomains}}" range-key="name" value="{{domainIndex}}" bindchange="onDomainChange">
         <view class="field-box field-pick">
-          <!-- 领域不用 emoji：🎨⚙️🏠 这类图形与领域色无关，也和下方「目标等级」的
-               纯文字选项不是一套语言。改用该领域自己的色块，和图谱页筛选条一致。 -->
           <view class="pick-val-wrap">
-            <view class="prereq-dot" style="background:{{domains[domainIndex].color}}"></view>
-            <text class="field-pick-val">{{domains[domainIndex].name}}</text>
+            <view class="prereq-dot" style="background:{{groupDomains[domainIndex].color}}"></view>
+            <text class="field-pick-val">{{groupDomains[domainIndex].name}}</text>
           </view>
           <text class="field-pick-arrow">▾</text>
         </view>
@@ -147,5 +168,34 @@
 
   <view class="save-bar">
     <view class="save-btn {{name ? '' : 'save-disabled'}}" bindtap="onSave" hover-class="pressed" hover-stay-time="80">{{isEdit ? '保存修改' : '创建技能'}}</view>
+  </view>
+</view>
+
+<!-- 常用技能库弹层：按分组筛，点一条带入骨架 -->
+<view class="{{themeClass}} mask" wx:if="{{showCommon}}" bindtap="closeCommon">
+  <view class="sheet-panel common-panel" catchtap="noop">
+    <view class="sheet-grip"></view>
+    <text class="sheet-title">常用技能库</text>
+    <text class="sheet-sub">挑一条带入名称、领域、目标等级与子目标骨架，带入后都能改。</text>
+
+    <scroll-view class="chip-row common-groups" scroll-x>
+      <view class="chip {{commonGroup === 'all' ? 'chip-active' : ''}}" data-id="all" bindtap="onCommonGroupTap" hover-class="pressed" hover-stay-time="80">全部</view>
+      <view class="chip {{commonGroup === item.id ? 'chip-active' : ''}}" wx:for="{{groups}}" wx:key="id" data-id="{{item.id}}" bindtap="onCommonGroupTap" hover-class="pressed" hover-stay-time="80">{{item.name}}</view>
+    </scroll-view>
+
+    <scroll-view class="common-list" scroll-y>
+      <view class="common-item" wx:for="{{commonList}}" wx:key="id" data-id="{{item.id}}" bindtap="onCommonPick" hover-class="pressed-soft" hover-stay-time="80">
+        <view class="common-item-main">
+          <text class="common-item-name">{{item.name}}</text>
+          <text class="common-item-meta">{{item.domainName}} · {{item.levelGoal}} · {{item.goals.length}} 条子目标</text>
+        </view>
+        <text class="common-item-goal">{{item.goal}}</text>
+      </view>
+      <view class="empty-hint" wx:if="{{commonList.length === 0}}">这个分组下暂时没有常用技能</view>
+    </scroll-view>
+
+    <view class="sheet-actions">
+      <view class="sheet-btn ghost" bindtap="closeCommon" hover-class="pressed" hover-stay-time="80">关闭</view>
+    </view>
   </view>
 </view>

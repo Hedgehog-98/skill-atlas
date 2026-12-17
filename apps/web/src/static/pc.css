@@ -155,6 +155,11 @@
 .pc-row-grid .row-head { justify-content: flex-start; gap: 6px; }
 .pc-row-grid .row-head .row-name { flex: 0 1 auto; }
 .pc-row-grid .row-arrow { display: none; }
+.pc-row-grid .common-row { margin-bottom: 0; padding: 10px 12px; border-radius: 8px; }
+.pc-row-grid .common-row-main { display: flex; align-items: baseline; justify-content: space-between; }
+.pc-row-grid .common-row-name { font-size: 13px; }
+.pc-row-grid .common-row-meta { font-size: 10.5px; }
+.pc-row-grid .common-row-goal { font-size: 11px; margin-top: 4px; }
 .pc-row-grid .row-head { flex-wrap: nowrap; }
 
 /* 通用：卡片化 sheet / colophon */
