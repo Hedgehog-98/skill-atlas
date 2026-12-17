@@ -124,3 +124,8 @@
 .onboard-title { display: block; font-size: 38rpx; font-weight: 800; color: #26241F; line-height: 1.3; margin-top: 14rpx; }
 .onboard-text { display: block; font-size: 26rpx; color: #3D3A33; line-height: 1.68; margin-top: 20rpx; }
 .onboard-note { display: block; font-size: 22rpx; color: #6B6558; line-height: 1.6; margin-top: 18rpx; padding-top: 16rpx; border-top: 1rpx solid #EAE5D9; }
+
+/* FR-28：目录搜索框与「清除筛选」出口（与目录页同形，类名也一致） */
+.index-search { margin: 0 0 18rpx; }
+.field-clear { font-size: 26rpx; color: #857C6C; padding-left: 16rpx; flex-shrink: 0; }
+.empty-reset { margin-top: 24rpx; }

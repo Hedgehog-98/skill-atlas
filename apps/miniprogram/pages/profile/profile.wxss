@@ -95,3 +95,20 @@
 .data-warn-over { color: #8E2F22; background: #F7E4DE; border-left-color: #9E3D2F; }
 
 .colophon-foot { margin-top: 40rpx; padding: 0 4rpx; font-size: 22rpx; color: #5F594D; line-height: 1.6; }
+
+/* FR-26：已删除技能（回收站）区块 */
+.del-block { margin-top: 16rpx; border-top: 1rpx dashed #DCD5C4; padding-top: 14rpx; }
+.del-title { display: block; font-size: 21rpx; color: #6B6558; margin: 0 4rpx 6rpx; }
+.del-row { display: flex; align-items: center; justify-content: space-between; padding: 12rpx 4rpx; border-bottom: 1rpx dashed #EAE5D9; }
+.del-row:last-child { border-bottom: none; }
+.del-main { flex: 1; min-width: 0; }
+.del-name { display: block; font-size: 25rpx; color: #3D3A33; }
+.del-date { display: block; font-size: 20rpx; color: #857C6C; margin-top: 4rpx; }
+.del-act { font-size: 23rpx; color: var(--accent); padding: 10rpx 0 10rpx 20rpx; flex-shrink: 0; }
+
+/* FR-27：导入差异预览 */
+.pv-card { margin-top: 24rpx; border: 1rpx solid #DCD5C4; border-radius: 8rpx; padding: 18rpx 20rpx; background: #FCFAF5; }
+.pv-row { display: flex; justify-content: space-between; align-items: baseline; padding: 8rpx 0; }
+.pv-key { font-size: 22rpx; color: #6B6558; }
+.pv-val { font-size: 24rpx; color: #26241F; font-weight: 700; }
+.pv-warn { display: block; font-size: 21rpx; color: #8E2F22; line-height: 1.5; margin-top: 10rpx; }

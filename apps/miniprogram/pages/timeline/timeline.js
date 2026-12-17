@@ -15,7 +15,8 @@ var TYPE_META = {
   create: { label: '创建', color: 'slate' },
   plan: { label: '计划', color: 'ochre' },
   reopen: { label: '重启', color: 'muted' },
-  remove: { label: '删除', color: 'accent' }
+  remove: { label: '删除', color: 'accent' },
+  restore: { label: '恢复', color: 'slate' }
 };
 
 Page({

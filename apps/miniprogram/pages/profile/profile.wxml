@@ -125,6 +125,17 @@
       <view class="t-row t-link" bindtap="onReset" hover-class="pressed-soft" hover-stay-time="80"><text class="t-key">恢复示例</text><text class="t-arrow">›</text></view>
       <view class="t-row t-link" bindtap="onClear" hover-class="pressed-soft" hover-stay-time="80"><text class="t-key t-danger">清空全部</text><text class="t-arrow">›</text></view>
     </view>
+    <!-- FR-26：回收站。删掉的技能在这里可恢复（连带同次删掉的练习与计划） -->
+    <view class="del-block" wx:if="{{deletedSkills.length > 0}}">
+      <text class="del-title">已删除技能（{{deletedSkills.length}}）</text>
+      <view class="del-row" wx:for="{{deletedSkills}}" wx:key="id">
+        <view class="del-main">
+          <text class="del-name">{{item.name}}</text>
+          <text class="del-date" wx:if="{{item.deletedLabel}}">删于 {{item.deletedLabel}}</text>
+        </view>
+        <text class="del-act" data-id="{{item.id}}" bindtap="onRestoreSkill" hover-class="pressed" hover-stay-time="80">恢复</text>
+      </view>
+    </view>
     <text class="data-note" wx:if="{{mirrorOn}}">已开启本机兜底：微信「清理缓存」不会丢数据。</text>
     <text class="data-note" wx:if="{{stats.exportCount > 0}}">已导出备份 {{stats.exportCount}} 次。导出不会自动上传，备份只在你复制到的地方。</text>
     <!-- 容量预警只在接近上限时出现：平时不占位置，也没有"已用 3%"这种噪音 -->
@@ -192,9 +203,31 @@
       </view>
     </view>
 
+    <!-- FR-27：预览结果（导出时间 + 三行数量对比） -->
+    <view class="pv-card" wx:if="{{importPreview}}">
+      <view class="pv-row">
+        <text class="pv-key">导出时间</text>
+        <text class="pv-val">{{importPreview.exportedDate || '未标注（旧版备份）'}}</text>
+      </view>
+      <view class="pv-row">
+        <text class="pv-key">技能</text>
+        <text class="pv-val">{{importPreview.current.skills}} → {{importPreview.backup.skills}}</text>
+      </view>
+      <view class="pv-row">
+        <text class="pv-key">练习记录</text>
+        <text class="pv-val">{{importPreview.current.checkins}} → {{importPreview.backup.checkins}}</text>
+      </view>
+      <view class="pv-row">
+        <text class="pv-key">计划</text>
+        <text class="pv-val">{{importPreview.current.plans}} → {{importPreview.backup.plans}}</text>
+      </view>
+      <text class="pv-warn" wx:if="{{importPreview.willOverwrite}}">导入会覆盖当前全部数据，不可撤销。建议先导出一次当前备份。</text>
+    </view>
+
     <view class="sheet-actions">
       <view class="sheet-btn ghost" bindtap="closeImport" hover-class="pressed" hover-stay-time="80">取消</view>
-      <view class="sheet-btn {{importText ? 'solid' : 'disabled'}}" bindtap="confirmImport" hover-class="pressed" hover-stay-time="80">导入并覆盖</view>
+      <view class="sheet-btn {{importText ? 'solid' : 'disabled'}}" wx:if="{{!importPreview}}" bindtap="onImportPreview" hover-class="pressed" hover-stay-time="80">预览差异</view>
+      <view class="sheet-btn solid" wx:else bindtap="confirmImport" hover-class="pressed" hover-stay-time="80">覆盖导入</view>
     </view>
   </view>
 </view>

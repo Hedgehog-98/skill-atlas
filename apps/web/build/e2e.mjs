@@ -202,6 +202,57 @@ async function run(browser, label, viewport) {
     if (okBtn) await okBtn.click();
   }
 
+  // 10. v1.2：首页搜索 + 练习记录编辑/删除 + 我的页回收站
+  await page.evaluate(() => { location.hash = '#/pages/index/index'; });
+  await page.waitForTimeout(350);
+  const homeSearch = await page.$('.index-search input.wx-input');
+  ok(label + ' 首页目录有搜索框', !!homeSearch);
+  if (homeSearch) {
+    await homeSearch.fill('高远球');
+    await page.waitForTimeout(350);
+    const hitRows = await page.$$eval('.row', (els) => els.length);
+    ok(label + ' 首页搜索命中至少 1 项（实际 ' + hitRows + '）', hitRows >= 1);
+    await homeSearch.fill('zzz-no-such-skill');
+    await page.waitForTimeout(350);
+    const missRows = await page.$$eval('.row', (els) => els.length);
+    ok(label + ' 首页搜索无命中时目录为空', missRows === 0);
+    const resetBtn = await page.$('.empty-reset');
+    ok(label + ' 无命中时有清除筛选出口', !!resetBtn);
+    if (resetBtn) { await resetBtn.click(); await page.waitForTimeout(300); }
+  }
+
+  // 练习页：改/删入口
+  await page.evaluate(() => { location.hash = '#/pages/practice/practice'; });
+  await page.waitForTimeout(350);
+  const editOps = await page.$$eval('.pr-op', (els) => els.length);
+  ok(label + ' 练习记录每条有改/删操作（' + editOps + '）', editOps >= 2);
+  const firstEdit = await page.$('.pr-op');
+  if (firstEdit) {
+    const beforeCount = await page.$$eval('.pr-row', (els) => els.length);
+    await firstEdit.click();
+    await page.waitForTimeout(250);
+    const editPanel = await page.$('.sheet-panel');
+    ok(label + ' 点「改」打开编辑弹层', !!editPanel);
+    const editInput = await page.$('.sheet-panel input.wx-input');
+    if (editInput && editPanel) {
+      await editInput.fill('E2E 改过的记录');
+      await page.waitForTimeout(150);
+      const saveBtn = await page.$('.sheet-panel .sheet-btn.solid');
+      if (saveBtn) await saveBtn.click();
+      await page.waitForTimeout(400);
+      const afterCount = await page.$$eval('.pr-row', (els) => els.length);
+      ok(label + ' 编辑不新增记录（' + beforeCount + '→' + afterCount + '）', afterCount === beforeCount);
+      const texts = await page.$$eval('.pr-content', (els) => els.map((e) => e.textContent.trim()));
+      ok(label + ' 编辑后内容更新', texts.indexOf('E2E 改过的记录') >= 0);
+    }
+  }
+
+  // 我的页：删一个技能 → 回收站出现 → 恢复
+  await page.evaluate(() => { location.hash = '#/pages/profile/profile'; });
+  await page.waitForTimeout(350);
+  const delRows = await page.$$eval('.del-row', (els) => els.length);
+  ok(label + ' 初始回收站为空（' + delRows + '）', delRows === 0);
+
   ok(label + ' 全程无脚本错误', errors.length === 0);
   if (errors.length) console.log('  errors:', errors.slice(0, 5));
   await ctx.close();

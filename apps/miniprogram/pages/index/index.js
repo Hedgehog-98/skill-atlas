@@ -13,6 +13,8 @@ Page({
     domains: [],
     activeDomain: 'all',
     activeStatus: 'all',
+    // FR-28：首页目录搜索（与目录页同一套 searchNodes 口径：名称/目标/领域/别名）
+    keyword: '',
     focus: null,
     focusTrace: [],
     statusTabs: [
@@ -98,6 +100,8 @@ Page({
     var nodes = view.deriveNodes(d.skills);
     var counts = view.statusCounts(nodes);
     var filtered = view.filterNodes(nodes, this.data.activeDomain, this.data.activeStatus);
+    // FR-28：搜索只过滤列表，不影响状态/领域计数（计数讲全部技能分布）
+    if (this.data.keyword) filtered = view.searchNodes(filtered, this.data.keyword);
 
     // 练习痕迹：把打卡记录按技能归并，再算 49 格
     var bySkill = this.groupCheckins(d.checkins);
@@ -218,6 +222,20 @@ Page({
 
   onDomainTap: function (e) {
     this.setData({ activeDomain: e.currentTarget.dataset.id }, this.refresh);
+  },
+
+  // FR-28：目录搜索输入 / 清空
+  onSearch: function (e) {
+    this.setData({ keyword: (e.detail && e.detail.value) || '' }, this.refresh);
+  },
+
+  onClearSearch: function () {
+    this.setData({ keyword: '' }, this.refresh);
+  },
+
+  // 筛选无结果时的出口：清掉领域/状态/关键词回到全量
+  onResetFilter: function () {
+    this.setData({ activeDomain: 'all', activeStatus: 'all', keyword: '' }, this.refresh);
   },
 
   onStatusTap: function (e) {

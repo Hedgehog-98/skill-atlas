@@ -18,6 +18,10 @@ Page({
     editTitle: '',
     showImport: false,
     importText: '',
+    // FR-27：导入差异预览（粘贴后点预览才生成；未预览时 confirmImport 只提示先预览）
+    importPreview: null,
+    // FR-26：可恢复的已删除技能
+    deletedSkills: [],
     version: '1.0',
     head: null,
     mirrorOn: false,
@@ -61,7 +65,9 @@ Page({
       // 等级：把"怎么升级"讲清楚，否则等级只是个看不懂的标签
       levelRows: this.buildLevelRows(d.levels, d.stats),
       // 容量预警：接近 80% 才提示，平时不占位置
-      storage: this.storageWarn()
+      storage: this.storageWarn(),
+      // FR-26：回收站清单（空列表时不渲染区块）
+      deletedSkills: (store.listDeletedSkills().data || [])
     });
   },
 
@@ -173,23 +179,46 @@ Page({
     });
   },
 
-  openImport: function () { this.setData({ showImport: true, importText: '', importFocus: false }); },
-  closeImport: function () { this.setData({ showImport: false }); },
-  onImportInput: function (e) { this.setData({ importText: e.detail.value }); },
+  openImport: function () { this.setData({ showImport: true, importText: '', importPreview: null, importFocus: false }); },
+  closeImport: function () { this.setData({ showImport: false, importPreview: null }); },
+  onImportInput: function (e) { this.setData({ importText: e.detail.value, importPreview: null }); },
+  // FR-27：粘贴后先预览差异，再决定是否覆盖导入
+  onImportPreview: function () {
+    var text = this.data.importText.trim();
+    if (!text) { wx.showToast({ title: '请粘贴备份内容', icon: 'none' }); return; }
+    var res = store.previewImport(text);
+    if (res.error) { wx.showToast({ title: rules.errorText(res.error), icon: 'none' }); this.setData({ importPreview: null }); return; }
+    this.setData({ importPreview: res.data });
+  },
   confirmImport: function () {
     var self = this;
     if (!this.data.importText.trim()) { wx.showToast({ title: '请粘贴备份内容', icon: 'none' }); return; }
+    if (!this.data.importPreview) { wx.showToast({ title: '先点「预览差异」看看会变什么', icon: 'none' }); return; }
+    var pv = this.data.importPreview;
     wx.showModal({
-      title: '导入数据', content: '导入将覆盖当前所有数据，确认继续？', confirmColor: themeApply.confirmColor(),
+      title: '覆盖导入',
+      content: '将用备份覆盖当前全部数据（技能 ' + pv.current.skills + ' → ' + pv.backup.skills + '，练习 ' + pv.current.checkins + ' → ' + pv.backup.checkins + '），确认继续？',
+      confirmText: '覆盖导入',
+      confirmColor: themeApply.confirmColor(),
       success: function (r) {
         if (!r.confirm) return;
         var res = store.importData(self.data.importText);
         if (res.error) { wx.showToast({ title: rules.errorText(res.error), icon: 'none' }); return; }
-        self.setData({ showImport: false });
+        self.setData({ showImport: false, importPreview: null });
         self.refresh();
         wx.showToast({ title: '导入成功', icon: 'none' });
       }
     });
+  },
+
+  // FR-26：恢复已删除的技能（连带恢复同次级联删除的练习与计划）
+  onRestoreSkill: function (e) {
+    var id = e.currentTarget.dataset.id;
+    if (!id) return;
+    var res = store.restoreSkill(id);
+    if (res.error) { wx.showToast({ title: rules.errorText(res.error), icon: 'none' }); return; }
+    this.refresh();
+    wx.showToast({ title: '已恢复', icon: 'none' });
   },
 
   onReset: function () {

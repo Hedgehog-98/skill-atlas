@@ -363,7 +363,7 @@ Page({
     this._deleting = true;
     wx.showModal({
       title: '删除技能',
-      content: '确认删除「' + this.data.skill.name + '」？此操作不可恢复。',
+      content: '确认删除「' + this.data.skill.name + '」？可在「我的 → 数据 → 已删除技能」恢复。',
       confirmColor: themeApply.confirmColor(),
       success: function (r) {
         if (!r.confirm) {

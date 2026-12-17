@@ -49,6 +49,11 @@
           <text class="pr-goal" wx:if="{{rec.goalText}}">子目标 · {{rec.goalText}}</text>
           <text class="pr-goal pr-goal-orphan" wx:elif="{{rec.orphanGoal}}">原子目标已删除</text>
           <text class="pr-note" wx:if="{{rec.note}}">{{rec.note}}</text>
+          <!-- FR-24/25：练错了能改、能删。文字操作，不和内容抢 -->
+          <view class="pr-ops">
+            <text class="pr-op" data-id="{{rec.id}}" bindtap="openEdit" hover-class="pressed" hover-stay-time="80">改</text>
+            <text class="pr-op pr-op-danger" data-id="{{rec.id}}" catchtap="onDeleteRecord" hover-class="pressed" hover-stay-time="80">删</text>
+          </view>
         </view>
       </view>
     </view>
@@ -83,14 +88,25 @@
 <view class="{{themeClass}} mask" wx:if="{{showAdd}}" bindtap="closeAdd">
   <view class="sheet-panel" catchtap="noop">
     <view class="sheet-grip"></view>
-    <text class="sheet-title">记一笔练习</text>
-    <text class="sheet-sub">练了什么留下来，痕迹才会长出来 · +5 经验</text>
+    <text class="sheet-title">{{sheetTitle}}</text>
+    <text class="sheet-sub">{{sheetSub}}</text>
 
-    <view class="field" wx:if="{{skillId === 'all'}}">
+    <view class="field" wx:if="{{skillId === 'all' && !editingId}}">
       <text class="field-label">技能</text>
       <picker mode="selector" range="{{formSkillNames}}" value="{{formSkillIndex}}" bindchange="onFormSkillChange">
         <view class="field-box field-pick">
           <text class="field-pick-val">{{formSkillNames[formSkillIndex]}}</text>
+          <text class="field-pick-arrow">▾</text>
+        </view>
+      </picker>
+    </view>
+
+    <!-- FR-24：练习日期（可补记以前，不能填未来） -->
+    <view class="field">
+      <text class="field-label">日期</text>
+      <picker mode="date" value="{{formDate}}" end="{{today}}" bindchange="onFormDateChange">
+        <view class="field-box field-pick">
+          <text class="field-pick-val">{{formDate}}</text>
           <text class="field-pick-arrow">▾</text>
         </view>
       </picker>
@@ -137,7 +153,7 @@
 
     <view class="sheet-actions">
       <view class="sheet-btn ghost" bindtap="closeAdd" hover-class="pressed" hover-stay-time="80">取消</view>
-      <view class="sheet-btn solid" bindtap="confirmAdd" hover-class="pressed" hover-stay-time="80">记下来</view>
+      <view class="sheet-btn solid" bindtap="confirmAdd" hover-class="pressed" hover-stay-time="80">{{confirmLabel}}</view>
     </view>
   </view>
 </view>

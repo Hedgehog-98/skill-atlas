@@ -1112,16 +1112,73 @@ function removeSkill(id) {
     if (pl && pl.skillId === id && rules.isAlive(pl)) rules.softDelete(pl, nowIso);
   }
   // 清理其他技能对该技能的依赖引用（前置被删，引用也要断，否则会永远 locked）
+  // FR-26：记下被清掉引用的技能 id，恢复时能原样接回去
+  var cutRefs = [];
   for (var j = 0; j < state.skills.length; j++) {
     var s = state.skills[j];
     if (!s || !rules.isAlive(s)) continue;
     var before = s.prereqIds || [];
     var after = before.filter(function (x) { return x !== id; });
-    if (after.length !== before.length) { s.prereqIds = after; s.updatedAt = nowIso; }
+    if (after.length !== before.length) { s.prereqIds = after; s.updatedAt = nowIso; cutRefs.push(s.id); }
   }
+  skill.deletedPrereqRefs = cutRefs;
   pushEvent(state, id, 'remove', '删除技能「' + name + '」' + (removedCheckins ? '，同时清理 ' + removedCheckins + ' 条练习记录' : ''));
   var r = writeState(state);
   return r.error ? r : { data: decorateState(state), error: null };
+}
+
+// FR-26：恢复一次删除。同一批删除的级联记录以 deletedAt 时间戳为准（removeSkill 用同一个 nowIso）。
+// 恢复后：技能回到列表、同批软删的练习与计划恢复、被断掉的前置引用接回去（目标已不在的技能跳过）。
+function restoreSkill(skillId) {
+  var state = ensureState();
+  var target = null;
+  for (var i = 0; i < state.skills.length; i++) {
+    var s = state.skills[i];
+    if (s && s.id === skillId && !rules.isAlive(s)) { target = s; break; }
+  }
+  if (!target) return { data: null, error: 'NOT_FOUND_OR_FORBIDDEN' };
+  var batch = target.deletedAt;
+  var nowIso = rules.isoNow();
+  target.deletedAt = '';
+  target.updatedAt = nowIso;
+  var restoredCheckins = 0;
+  for (var ci = 0; ci < (state.checkins || []).length; ci++) {
+    var ck = state.checkins[ci];
+    if (ck && ck.skillId === skillId && ck.deletedAt === batch) { ck.deletedAt = ''; ck.updatedAt = nowIso; restoredCheckins++; }
+  }
+  for (var pi = 0; pi < (state.plans || []).length; pi++) {
+    var pl = state.plans[pi];
+    if (pl && pl.skillId === skillId && pl.deletedAt === batch) { pl.deletedAt = ''; pl.updatedAt = nowIso; }
+  }
+  var refs = Array.isArray(target.deletedPrereqRefs) ? target.deletedPrereqRefs : [];
+  for (var ri = 0; ri < refs.length; ri++) {
+    var host = findById(state.skills, refs[ri]);
+    if (!host) continue;
+    var pre = host.prereqIds || [];
+    if (pre.indexOf(skillId) < 0) { pre.push(skillId); host.prereqIds = pre; host.updatedAt = nowIso; }
+  }
+  target.deletedPrereqRefs = [];
+  pushEvent(state, skillId, 'restore', '恢复技能「' + target.name + '」' + (restoredCheckins ? '，连带恢复 ' + restoredCheckins + ' 条练习记录' : ''));
+  var r = writeState(state);
+  return r.error ? r : { data: decorateState(state), error: null };
+}
+
+// FR-26：可恢复的已删除技能清单（回收站）。只读，不改状态。
+function listDeletedSkills() {
+  var state = ensureState();
+  var out = [];
+  var list = state.skills || [];
+  for (var i = 0; i < list.length; i++) {
+    var s = list[i];
+    if (!s || rules.isAlive(s)) continue;
+    out.push({
+      id: s.id, name: s.name || '未命名技能',
+      deletedAt: typeof s.deletedAt === 'string' ? s.deletedAt : '',
+      deletedLabel: (typeof s.deletedAt === 'string' && s.deletedAt.length >= 10) ? s.deletedAt.slice(0, 10) : ''
+    });
+  }
+  out.sort(function (a, b) { return a.deletedAt < b.deletedAt ? 1 : (a.deletedAt > b.deletedAt ? -1 : 0); });
+  return { data: out, error: null };
 }
 
 function toggleGoal(skillId, goalId) {
@@ -1187,7 +1244,8 @@ function reopenSkill(skillId) {
 }
 
 // 练习记录：第二参数兼容旧调用（字符串当 note），也接受完整 payload。
-// payload: { content, duration, note, goalId } —— content 是练了什么，note 是心得。
+// payload: { content, duration, note, goalId, date } —— content 是练了什么，note 是心得。
+// FR-24：date 可选（补记昨天/前几天），缺省为今天；格式 YYYY-MM-DD 且不得晚于今天。
 function checkin(skillId, payload) {
   var state = ensureState();
   var skill = findById(state.skills, skillId);
@@ -1200,13 +1258,61 @@ function checkin(skillId, payload) {
   var goalId = typeof p.goalId === 'string' ? p.goalId : '';
   // goalId 必须属于该技能，否则是孤儿关联（FR-21：已软删的子目标不算）
   if (goalId && (!skill.goals || !findById(skill.goals, goalId))) goalId = '';
+  // FR-24：日期校验 —— 缺省今天；非法格式或晚于今天一律拒绝（不静默改日期，避免"记到未来"）
+  var date = typeof p.date === 'string' && p.date ? p.date : todayStr();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date > todayStr()) return { data: null, error: 'INVALID_PAYLOAD' };
   state.checkins.push({
-    id: uid('ck'), skillId: skillId, date: todayStr(),
+    id: uid('ck'), skillId: skillId, date: date,
     content: content, note: note, duration: duration, goalId: goalId,
     updatedAt: rules.isoNow(), deletedAt: ''
   });
   var label = content || note || skill.name;
   pushEvent(state, skillId, 'checkin', '练习：' + rules.sanitizeText(label, 50));
+  var r = writeState(state);
+  return r.error ? r : { data: decorateState(state), error: null };
+}
+
+// FR-24：编辑一条练习记录（内容/时长/心得/关联子目标/日期）。
+// 只刷新这条记录的 updatedAt，其他记录不动（与 FR-21 R3 同口径）。
+function updateCheckin(checkinId, payload) {
+  var state = ensureState();
+  var ck = findById(state.checkins, checkinId);
+  if (!ck) return { data: null, error: 'NOT_FOUND_OR_FORBIDDEN' };
+  var p = payload || {};
+  var skill = findById(state.skills, ck.skillId);
+  var content = p.content !== undefined ? rules.sanitizeText(p.content, 80) : (ck.content || '');
+  var note = p.note !== undefined ? rules.sanitizeText(p.note, 120) : (ck.note || '');
+  // 内容与心得不能同时为空：否则列表里只剩一条"完成一次练习"的空壳
+  if (!content && !note) return { data: null, error: 'INVALID_PAYLOAD' };
+  if (p.date !== undefined) {
+    var date = typeof p.date === 'string' ? p.date : '';
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date > todayStr()) return { data: null, error: 'INVALID_PAYLOAD' };
+    ck.date = date;
+  }
+  if (p.goalId !== undefined) {
+    var goalId = typeof p.goalId === 'string' ? p.goalId : '';
+    if (goalId && (!skill || !skill.goals || !findById(skill.goals, goalId))) goalId = '';
+    ck.goalId = goalId;
+  }
+  if (p.duration !== undefined) {
+    var d = (typeof p.duration === 'number' && isFinite(p.duration) && p.duration >= 0) ? Math.round(p.duration) : 0;
+    ck.duration = d;
+  }
+  ck.content = content;
+  ck.note = note;
+  rules.touch(ck, rules.isoNow());
+  var r = writeState(state);
+  return r.error ? r : { data: decorateState(state), error: null };
+}
+
+// FR-25：删除一条练习记录（软删）。痕迹、汇总、常用派生都会因为过滤而同步变化。
+function removeCheckin(checkinId) {
+  var state = ensureState();
+  var ck = findById(state.checkins, checkinId);
+  if (!ck) return { data: null, error: 'NOT_FOUND_OR_FORBIDDEN' };
+  var label = ck.content || ck.note || '一次练习';
+  rules.softDelete(ck, rules.isoNow());
+  pushEvent(state, ck.skillId, 'remove', '删除练习记录：' + rules.sanitizeText(label, 50));
   var r = writeState(state);
   return r.error ? r : { data: decorateState(state), error: null };
 }
@@ -1323,6 +1429,51 @@ function recordExport() {
   state.exportCount = (typeof state.exportCount === 'number' && isFinite(state.exportCount) ? state.exportCount : 0) + 1;
   var r = writeState(state);
   return r.error ? r : { data: state.exportCount, error: null };
+}
+
+// FR-27：导入前差异预览（只读，不改状态）。
+// 返回：备份自身概况（导出时间、格式、技能/记录/计划数量） + 当前本机同口径数量 + 是否会覆盖。
+function previewImport(jsonStr) {
+  var parsed;
+  try { parsed = JSON.parse(jsonStr); } catch (e) { return { data: null, error: 'INVALID_JSON' }; }
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return { data: null, error: 'INVALID_FORMAT' };
+  var stateObj = parsed;
+  var exportedAt = '';
+  var isWrapped = false;
+  if (parsed.format === BACKUP_FORMAT || (parsed.data && typeof parsed.data === 'object' && !Array.isArray(parsed.data))) {
+    if (!parsed.data || typeof parsed.data !== 'object' || Array.isArray(parsed.data) || !Array.isArray(parsed.data.skills)) {
+      return { data: null, error: 'INVALID_FORMAT' };
+    }
+    stateObj = parsed.data;
+    isWrapped = true;
+    exportedAt = typeof parsed.exportedAt === 'string' ? parsed.exportedAt : '';
+  } else if (!Array.isArray(parsed.skills)) {
+    return { data: null, error: 'INVALID_FORMAT' };
+  }
+  var migrated = rules.migrateState(stateObj);
+  var st = migrated.state;
+  var backup = {
+    skills: rules.aliveList(st.skills).length,
+    checkins: rules.aliveList(st.checkins).length,
+    plans: rules.aliveList(st.plans).length
+  };
+  var cur = ensureState();
+  var current = {
+    skills: rules.aliveList(cur.skills).length,
+    checkins: rules.aliveList(cur.checkins).length,
+    plans: rules.aliveList(cur.plans).length
+  };
+  return {
+    data: {
+      exportedAt: exportedAt,
+      exportedDate: exportedAt.length >= 10 ? exportedAt.slice(0, 10) : '',
+      isWrapped: isWrapped,
+      backup: backup,
+      current: current,
+      willOverwrite: current.skills > 0 || current.checkins > 0 || current.plans > 0
+    },
+    error: null
+  };
 }
 
 // FR-23：导入双格式兼容 —— 带壳载荷（{format, exportedAt, schemaVersion, data}）与旧版裸 state 都能导。
@@ -1459,10 +1610,14 @@ module.exports = {
   addSkill: addSkill,
   updateSkill: updateSkill,
   removeSkill: removeSkill,
+  restoreSkill: restoreSkill,
+  listDeletedSkills: listDeletedSkills,
   toggleGoal: toggleGoal,
   completeSkill: completeSkill,
   reopenSkill: reopenSkill,
   checkin: checkin,
+  updateCheckin: updateCheckin,
+  removeCheckin: removeCheckin,
   addPlan: addPlan,
   togglePlan: togglePlan,
   delayPlan: delayPlan,
@@ -1470,6 +1625,7 @@ module.exports = {
   removePlan: removePlan,
   exportData: exportData,
   recordExport: recordExport,
+  previewImport: previewImport,
   importData: importData,
   resetToSeed: resetToSeed,
   clearAll: clearAll,

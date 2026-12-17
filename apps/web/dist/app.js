@@ -1329,7 +1329,7 @@
   // .gen/ast/index.json
   var require_ast = __commonJS({
     ".gen/ast/index.json"(exports, module) {
-      module.exports = { t: "el", tag: "root", attrs: {}, children: [{ t: "el", tag: "view", attrs: { class: "{{themeClass}} page" }, children: [{ t: "el", tag: "view", attrs: { class: "head-line", "wx:if": "{{head && head.total > 0}}" }, children: [{ t: "el", tag: "view", attrs: { class: "head-main-wrap" }, children: [{ t: "el", tag: "text", attrs: { class: "head-num" }, children: [{ t: "txt", v: "{{head.lit}}" }], id: 5 }, { t: "el", tag: "text", attrs: { class: "head-of" }, children: [{ t: "txt", v: "/ {{head.total}}" }], id: 6 }, { t: "el", tag: "text", attrs: { class: "head-cap" }, children: [{ t: "txt", v: "\u9879\u5DF2\u70B9\u4EAE" }], id: 7 }], id: 4 }, { t: "el", tag: "text", attrs: { class: "head-sub" }, children: [{ t: "txt", v: "{{head.subText}}" }], id: 8 }], id: 3 }, { t: "el", tag: "view", attrs: { class: "notice {{nextAction.kind === 'next' ? 'next' : 'welcome'}}", "wx:if": "{{nextAction}}", bindtap: "goNextAction", "hover-class": "pressed", "hover-stay-time": "60" }, children: [{ t: "el", tag: "view", attrs: { class: "notice-main" }, children: [{ t: "el", tag: "text", attrs: { class: "notice-kicker" }, children: [{ t: "txt", v: "{{nextAction.kicker}}" }], id: 11 }, { t: "el", tag: "text", attrs: { class: "notice-text" }, children: [{ t: "txt", v: "{{nextAction.text}}" }], id: 12 }], id: 10 }, { t: "el", tag: "text", attrs: { class: "notice-arrow" }, children: [{ t: "txt", v: "\u203A" }], id: 13 }], id: 9 }, { t: "el", tag: "view", attrs: { class: "plate", "wx:if": "{{focus}}" }, children: [{ t: "el", tag: "view", attrs: { class: "sheet-head" }, children: [{ t: "el", tag: "text", attrs: { class: "sheet-kicker" }, children: [{ t: "txt", v: "\u6807\u672C" }], id: 16 }, { t: "el", tag: "text", attrs: { class: "sheet-tag" }, children: [{ t: "txt", v: "{{focus.domainName}} \xB7 {{focus.levelGoal}}" }], id: 17 }], id: 15 }, { t: "el", tag: "view", attrs: { class: "specimen" }, children: [{ t: "el", tag: "view", attrs: { class: "figure" }, children: [{ t: "el", tag: "image", attrs: { class: "motif", src: "{{focus.motifSrc}}", mode: "aspectFit" }, children: [], id: 20 }], id: 19 }, { t: "el", tag: "view", attrs: { class: "anno-col" }, children: [{ t: "el", tag: "view", attrs: { class: "anno", "wx:for": "{{focus.annotations}}", "wx:key": "key" }, children: [{ t: "el", tag: "text", attrs: { class: "anno-label" }, children: [{ t: "txt", v: "{{item.label}}" }], id: 23 }, { t: "el", tag: "text", attrs: { class: "anno-text" }, children: [{ t: "txt", v: "{{item.text}}" }], id: 24 }], id: 22 }], id: 21 }], id: 18 }, { t: "el", tag: "view", attrs: { class: "plate-title-row" }, children: [{ t: "el", tag: "text", attrs: { class: "plate-name" }, children: [{ t: "txt", v: "{{focus.name}}" }], id: 26 }, { t: "el", tag: "text", attrs: { class: "state-chip state-{{focus.presentation.kind}}" }, children: [{ t: "txt", v: "{{focus.presentation.label}}" }], id: 27 }], id: 25 }, { t: "el", tag: "text", attrs: { class: "plate-goal", "wx:if": "{{focus.goal}}" }, children: [{ t: "txt", v: "{{focus.goal}}" }], id: 28 }, { t: "el", tag: "text", attrs: { class: "lead-text" }, children: [{ t: "txt", v: "{{focus.leadText}}" }], id: 29 }, { t: "el", tag: "view", attrs: { class: "trace-block" }, children: [{ t: "el", tag: "view", attrs: { class: "trace-left" }, children: [{ t: "el", tag: "view", attrs: { class: "trace-grid" }, children: [{ t: "el", tag: "view", attrs: { class: "trace-cell", "wx:for": "{{focusTrace}}", "wx:for-item": "cell", "wx:key": "date" }, children: [{ t: "el", tag: "view", attrs: { class: "trace-dot {{cell.on ? 'on' : ''}}" }, children: [], id: 34 }], id: 33 }], id: 32 }, { t: "el", tag: "text", attrs: { class: "trace-cap" }, children: [{ t: "txt", v: "\u8FD1 7 \u5468 \xB7 \u4E00\u65E5\u4E00\u683C" }], id: 35 }], id: 31 }, { t: "el", tag: "view", attrs: { class: "trace-side" }, children: [{ t: "el", tag: "text", attrs: { class: "trace-side-num" }, children: [{ t: "txt", v: "{{focus.traceDone}}" }], id: 37 }, { t: "el", tag: "text", attrs: { class: "trace-side-cap" }, children: [{ t: "txt", v: "\u5929\u70B9\u4EAE" }], id: 38 }], id: 36 }], id: 30 }, { t: "el", tag: "view", attrs: { class: "plate-actions" }, children: [{ t: "el", tag: "view", attrs: { class: "plate-btn", bindtap: "goFocus", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "\u6253\u5F00 {{focus.name}}" }], id: 40 }, { t: "el", tag: "view", attrs: { class: "plate-btn ghost", bindtap: "goForm", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "+ \u65B0\u6280\u80FD" }], id: 41 }], id: 39 }], id: 14 }, { t: "el", tag: "view", attrs: { class: "plate empty-plate", "wx:else": true }, children: [{ t: "el", tag: "image", attrs: { class: "empty-illu", src: "/assets/empty/empty-first-skill.png", mode: "aspectFit" }, children: [], id: 43 }, { t: "el", tag: "text", attrs: { class: "empty-title" }, children: [{ t: "txt", v: "\u8FD9\u91CC\u4F1A\u957F\u51FA\u4F60\u7684\u6280\u80FD" }], id: 44 }, { t: "el", tag: "text", attrs: { class: "empty-desc" }, children: [{ t: "txt", v: "\u4E00\u4E2A\u6280\u80FD\u914D\u4E00\u4EF6\u5668\u5177\u3002\u5148\u5EFA\u4E00\u4E2A\uFF0C\u7EC3\u4E60\u75D5\u8FF9\u4F1A\u81EA\u5DF1\u957F\u51FA\u6765\u3002" }], id: 45 }, { t: "el", tag: "view", attrs: { class: "plate-btn", bindtap: "goForm", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "\u521B\u5EFA\u7B2C\u4E00\u4E2A\u6280\u80FD" }], id: 46 }, { t: "el", tag: "view", attrs: { class: "empty-seed", bindtap: "onLoadSeed", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "\u6216\u8005\u5148\u770B\u770B\u793A\u4F8B\u6280\u80FD" }], id: 47 }], id: 42 }, { t: "el", tag: "scroll-view", attrs: { class: "chip-row", "scroll-x": true, "wx:if": "{{skills.length > 0}}" }, children: [{ t: "el", tag: "view", attrs: { class: "chip {{activeDomain === 'all' ? 'chip-active' : ''}}", "data-id": "all", bindtap: "onDomainTap", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "\u5168\u90E8" }], id: 49 }, { t: "el", tag: "view", attrs: { class: "chip {{activeDomain === item.id ? 'chip-active' : ''}}", "wx:for": "{{domains}}", "wx:key": "id", "data-id": "{{item.id}}", bindtap: "onDomainTap", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "{{item.name}}" }], id: 50 }], id: 48 }, { t: "el", tag: "view", attrs: { class: "seg-bar", "wx:if": "{{skills.length > 0}}" }, children: [{ t: "el", tag: "view", attrs: { class: "seg-tab {{activeStatus === item.id ? 'seg-tab-on' : ''}}", "wx:for": "{{statusTabs}}", "wx:key": "id", "data-id": "{{item.id}}", bindtap: "onStatusTap", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "{{item.name}}" }, { t: "el", tag: "text", attrs: { class: "seg-count" }, children: [{ t: "txt", v: "{{item.count}}" }], id: 53 }], id: 52 }], id: 51 }, { t: "el", tag: "view", attrs: { class: "index-head", "wx:if": "{{skills.length > 0}}" }, children: [{ t: "el", tag: "text", attrs: { class: "index-title" }, children: [{ t: "txt", v: "\u76EE\u5F55" }, { t: "el", tag: "text", attrs: { class: "index-count" }, children: [{ t: "txt", v: "{{filtered.length}} \u9879" }], id: 56 }], id: 55 }, { t: "el", tag: "view", attrs: { class: "index-actions" }, children: [{ t: "el", tag: "view", attrs: { class: "index-all", bindtap: "goCatalog", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "\u5168\u90E8 \u203A" }], id: 58 }, { t: "el", tag: "view", attrs: { class: "index-add", bindtap: "goForm", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "\uFF0B \u65B0\u5EFA" }], id: 59 }], id: 57 }], id: 54 }, { t: "el", tag: "view", attrs: { "wx:if": "{{filtered.length > 0}}" }, children: [{ t: "el", tag: "view", attrs: { class: "row", "wx:for": "{{filtered}}", "wx:key": "id", "data-id": "{{item.id}}", bindtap: "goDetail", "hover-class": "pressed-soft", "hover-stay-time": "80" }, children: [{ t: "el", tag: "view", attrs: { class: "row-figure view-status-{{item.viewStatus}}" }, children: [{ t: "el", tag: "image", attrs: { class: "row-motif", src: "{{item.motifSrc}}", mode: "aspectFit" }, children: [], id: 63 }], id: 62 }, { t: "el", tag: "view", attrs: { class: "row-body" }, children: [{ t: "el", tag: "view", attrs: { class: "row-head" }, children: [{ t: "el", tag: "text", attrs: { class: "row-name" }, children: [{ t: "txt", v: "{{item.name}}" }], id: 66 }, { t: "el", tag: "text", attrs: { class: "state-chip state-{{item.presentation.kind}}" }, children: [{ t: "txt", v: "{{item.presentation.label}}" }], id: 67 }], id: 65 }, { t: "el", tag: "text", attrs: { class: "row-meta" }, children: [{ t: "txt", v: "{{item.rowMeta}}" }], id: 68 }, { t: "el", tag: "text", attrs: { class: "row-guard guard-{{item.viewStatus}}" }, children: [{ t: "txt", v: "{{item.guardText}}" }], id: 69 }], id: 64 }, { t: "el", tag: "text", attrs: { class: "row-arrow" }, children: [{ t: "txt", v: "\u203A" }], id: 70 }], id: 61 }], id: 60 }, { t: "el", tag: "view", attrs: { class: "empty-card", "wx:elif": "{{skills.length > 0}}" }, children: [{ t: "el", tag: "text", attrs: { class: "empty-title" }, children: [{ t: "txt", v: "\u8FD9\u4E2A\u7B5B\u9009\u4E0B\u6CA1\u6709\u6280\u80FD" }], id: 72 }, { t: "el", tag: "text", attrs: { class: "empty-desc" }, children: [{ t: "txt", v: "\u6362\u4E2A\u9886\u57DF\u6216\u72B6\u6001\u770B\u770B" }], id: 73 }], id: 71 }, { t: "el", tag: "view", attrs: { class: "bottom-space" }, children: [], id: 74 }], id: 2 }, { t: "el", tag: "view", attrs: { class: "{{themeClass}} mask", "wx:if": "{{showOnboard}}", bindtap: "onOnboardSkip" }, children: [{ t: "el", tag: "view", attrs: { class: "sheet-panel onboard-panel", catchtap: "noop" }, children: [{ t: "el", tag: "view", attrs: { class: "sheet-grip" }, children: [], id: 77 }, { t: "el", tag: "view", attrs: { class: "onboard-dots" }, children: [{ t: "el", tag: "view", attrs: { class: "onboard-dot {{onboardStep === index ? 'on' : ''}}", "wx:for": "{{onboardSteps}}", "wx:key": "title", "wx:for-index": "index" }, children: [], id: 79 }], id: 78 }, { t: "el", tag: "text", attrs: { class: "onboard-kicker" }, children: [{ t: "txt", v: "{{onboardSteps[onboardStep].kicker}}" }], id: 80 }, { t: "el", tag: "text", attrs: { class: "onboard-title" }, children: [{ t: "txt", v: "{{onboardSteps[onboardStep].title}}" }], id: 81 }, { t: "el", tag: "text", attrs: { class: "onboard-text" }, children: [{ t: "txt", v: "{{onboardSteps[onboardStep].text}}" }], id: 82 }, { t: "el", tag: "text", attrs: { class: "onboard-note" }, children: [{ t: "txt", v: "{{onboardSteps[onboardStep].note}}" }], id: 83 }, { t: "el", tag: "view", attrs: { class: "sheet-actions" }, children: [{ t: "el", tag: "view", attrs: { class: "sheet-btn ghost", bindtap: "onOnboardSkip", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "\u8DF3\u8FC7" }], id: 85 }, { t: "el", tag: "view", attrs: { class: "sheet-btn solid", "wx:if": "{{onboardStep < onboardSteps.length - 1}}", bindtap: "onOnboardNext", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "\u4E0B\u4E00\u6B65" }], id: 86 }, { t: "el", tag: "view", attrs: { class: "sheet-btn solid", "wx:else": true, bindtap: "onOnboardStart", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "\u5EFA\u7B2C\u4E00\u9879\u6280\u80FD" }], id: 87 }], id: 84 }], id: 76 }], id: 75 }], id: 1 };
+      module.exports = { t: "el", tag: "root", attrs: {}, children: [{ t: "el", tag: "view", attrs: { class: "{{themeClass}} page" }, children: [{ t: "el", tag: "view", attrs: { class: "head-line", "wx:if": "{{head && head.total > 0}}" }, children: [{ t: "el", tag: "view", attrs: { class: "head-main-wrap" }, children: [{ t: "el", tag: "text", attrs: { class: "head-num" }, children: [{ t: "txt", v: "{{head.lit}}" }], id: 5 }, { t: "el", tag: "text", attrs: { class: "head-of" }, children: [{ t: "txt", v: "/ {{head.total}}" }], id: 6 }, { t: "el", tag: "text", attrs: { class: "head-cap" }, children: [{ t: "txt", v: "\u9879\u5DF2\u70B9\u4EAE" }], id: 7 }], id: 4 }, { t: "el", tag: "text", attrs: { class: "head-sub" }, children: [{ t: "txt", v: "{{head.subText}}" }], id: 8 }], id: 3 }, { t: "el", tag: "view", attrs: { class: "notice {{nextAction.kind === 'next' ? 'next' : 'welcome'}}", "wx:if": "{{nextAction}}", bindtap: "goNextAction", "hover-class": "pressed", "hover-stay-time": "60" }, children: [{ t: "el", tag: "view", attrs: { class: "notice-main" }, children: [{ t: "el", tag: "text", attrs: { class: "notice-kicker" }, children: [{ t: "txt", v: "{{nextAction.kicker}}" }], id: 11 }, { t: "el", tag: "text", attrs: { class: "notice-text" }, children: [{ t: "txt", v: "{{nextAction.text}}" }], id: 12 }], id: 10 }, { t: "el", tag: "text", attrs: { class: "notice-arrow" }, children: [{ t: "txt", v: "\u203A" }], id: 13 }], id: 9 }, { t: "el", tag: "view", attrs: { class: "plate", "wx:if": "{{focus}}" }, children: [{ t: "el", tag: "view", attrs: { class: "sheet-head" }, children: [{ t: "el", tag: "text", attrs: { class: "sheet-kicker" }, children: [{ t: "txt", v: "\u6807\u672C" }], id: 16 }, { t: "el", tag: "text", attrs: { class: "sheet-tag" }, children: [{ t: "txt", v: "{{focus.domainName}} \xB7 {{focus.levelGoal}}" }], id: 17 }], id: 15 }, { t: "el", tag: "view", attrs: { class: "specimen" }, children: [{ t: "el", tag: "view", attrs: { class: "figure" }, children: [{ t: "el", tag: "image", attrs: { class: "motif", src: "{{focus.motifSrc}}", mode: "aspectFit" }, children: [], id: 20 }], id: 19 }, { t: "el", tag: "view", attrs: { class: "anno-col" }, children: [{ t: "el", tag: "view", attrs: { class: "anno", "wx:for": "{{focus.annotations}}", "wx:key": "key" }, children: [{ t: "el", tag: "text", attrs: { class: "anno-label" }, children: [{ t: "txt", v: "{{item.label}}" }], id: 23 }, { t: "el", tag: "text", attrs: { class: "anno-text" }, children: [{ t: "txt", v: "{{item.text}}" }], id: 24 }], id: 22 }], id: 21 }], id: 18 }, { t: "el", tag: "view", attrs: { class: "plate-title-row" }, children: [{ t: "el", tag: "text", attrs: { class: "plate-name" }, children: [{ t: "txt", v: "{{focus.name}}" }], id: 26 }, { t: "el", tag: "text", attrs: { class: "state-chip state-{{focus.presentation.kind}}" }, children: [{ t: "txt", v: "{{focus.presentation.label}}" }], id: 27 }], id: 25 }, { t: "el", tag: "text", attrs: { class: "plate-goal", "wx:if": "{{focus.goal}}" }, children: [{ t: "txt", v: "{{focus.goal}}" }], id: 28 }, { t: "el", tag: "text", attrs: { class: "lead-text" }, children: [{ t: "txt", v: "{{focus.leadText}}" }], id: 29 }, { t: "el", tag: "view", attrs: { class: "trace-block" }, children: [{ t: "el", tag: "view", attrs: { class: "trace-left" }, children: [{ t: "el", tag: "view", attrs: { class: "trace-grid" }, children: [{ t: "el", tag: "view", attrs: { class: "trace-cell", "wx:for": "{{focusTrace}}", "wx:for-item": "cell", "wx:key": "date" }, children: [{ t: "el", tag: "view", attrs: { class: "trace-dot {{cell.on ? 'on' : ''}}" }, children: [], id: 34 }], id: 33 }], id: 32 }, { t: "el", tag: "text", attrs: { class: "trace-cap" }, children: [{ t: "txt", v: "\u8FD1 7 \u5468 \xB7 \u4E00\u65E5\u4E00\u683C" }], id: 35 }], id: 31 }, { t: "el", tag: "view", attrs: { class: "trace-side" }, children: [{ t: "el", tag: "text", attrs: { class: "trace-side-num" }, children: [{ t: "txt", v: "{{focus.traceDone}}" }], id: 37 }, { t: "el", tag: "text", attrs: { class: "trace-side-cap" }, children: [{ t: "txt", v: "\u5929\u70B9\u4EAE" }], id: 38 }], id: 36 }], id: 30 }, { t: "el", tag: "view", attrs: { class: "plate-actions" }, children: [{ t: "el", tag: "view", attrs: { class: "plate-btn", bindtap: "goFocus", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "\u6253\u5F00 {{focus.name}}" }], id: 40 }, { t: "el", tag: "view", attrs: { class: "plate-btn ghost", bindtap: "goForm", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "+ \u65B0\u6280\u80FD" }], id: 41 }], id: 39 }], id: 14 }, { t: "el", tag: "view", attrs: { class: "plate empty-plate", "wx:else": true }, children: [{ t: "el", tag: "image", attrs: { class: "empty-illu", src: "/assets/empty/empty-first-skill.png", mode: "aspectFit" }, children: [], id: 43 }, { t: "el", tag: "text", attrs: { class: "empty-title" }, children: [{ t: "txt", v: "\u8FD9\u91CC\u4F1A\u957F\u51FA\u4F60\u7684\u6280\u80FD" }], id: 44 }, { t: "el", tag: "text", attrs: { class: "empty-desc" }, children: [{ t: "txt", v: "\u4E00\u4E2A\u6280\u80FD\u914D\u4E00\u4EF6\u5668\u5177\u3002\u5148\u5EFA\u4E00\u4E2A\uFF0C\u7EC3\u4E60\u75D5\u8FF9\u4F1A\u81EA\u5DF1\u957F\u51FA\u6765\u3002" }], id: 45 }, { t: "el", tag: "view", attrs: { class: "plate-btn", bindtap: "goForm", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "\u521B\u5EFA\u7B2C\u4E00\u4E2A\u6280\u80FD" }], id: 46 }, { t: "el", tag: "view", attrs: { class: "empty-seed", bindtap: "onLoadSeed", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "\u6216\u8005\u5148\u770B\u770B\u793A\u4F8B\u6280\u80FD" }], id: 47 }], id: 42 }, { t: "el", tag: "view", attrs: { class: "field index-search", "wx:if": "{{skills.length > 0}}" }, children: [{ t: "el", tag: "view", attrs: { class: "field-box field-pick" }, children: [{ t: "el", tag: "input", attrs: { class: "field-input", type: "text", value: "{{keyword}}", bindinput: "onSearch", placeholder: "\u641C\u6280\u80FD\u540D\u3001\u76EE\u6807\u3001\u9886\u57DF\u6216\u522B\u540D", "placeholder-class": "field-ph", "confirm-type": "search" }, children: [], id: 50 }, { t: "el", tag: "text", attrs: { class: "field-clear", "wx:if": "{{keyword}}", bindtap: "onClearSearch", "hover-class": "pressed" }, children: [{ t: "txt", v: "\u2715" }], id: 51 }], id: 49 }], id: 48 }, { t: "el", tag: "scroll-view", attrs: { class: "chip-row", "scroll-x": true, "wx:if": "{{skills.length > 0}}" }, children: [{ t: "el", tag: "view", attrs: { class: "chip {{activeDomain === 'all' ? 'chip-active' : ''}}", "data-id": "all", bindtap: "onDomainTap", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "\u5168\u90E8" }], id: 53 }, { t: "el", tag: "view", attrs: { class: "chip {{activeDomain === item.id ? 'chip-active' : ''}}", "wx:for": "{{domains}}", "wx:key": "id", "data-id": "{{item.id}}", bindtap: "onDomainTap", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "{{item.name}}" }], id: 54 }], id: 52 }, { t: "el", tag: "view", attrs: { class: "seg-bar", "wx:if": "{{skills.length > 0}}" }, children: [{ t: "el", tag: "view", attrs: { class: "seg-tab {{activeStatus === item.id ? 'seg-tab-on' : ''}}", "wx:for": "{{statusTabs}}", "wx:key": "id", "data-id": "{{item.id}}", bindtap: "onStatusTap", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "{{item.name}}" }, { t: "el", tag: "text", attrs: { class: "seg-count" }, children: [{ t: "txt", v: "{{item.count}}" }], id: 57 }], id: 56 }], id: 55 }, { t: "el", tag: "view", attrs: { class: "index-head", "wx:if": "{{skills.length > 0}}" }, children: [{ t: "el", tag: "text", attrs: { class: "index-title" }, children: [{ t: "txt", v: "\u76EE\u5F55" }, { t: "el", tag: "text", attrs: { class: "index-count" }, children: [{ t: "txt", v: "{{filtered.length}} \u9879" }], id: 60 }], id: 59 }, { t: "el", tag: "view", attrs: { class: "index-actions" }, children: [{ t: "el", tag: "view", attrs: { class: "index-all", bindtap: "goCatalog", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "\u5168\u90E8 \u203A" }], id: 62 }, { t: "el", tag: "view", attrs: { class: "index-add", bindtap: "goForm", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "\uFF0B \u65B0\u5EFA" }], id: 63 }], id: 61 }], id: 58 }, { t: "el", tag: "view", attrs: { "wx:if": "{{filtered.length > 0}}" }, children: [{ t: "el", tag: "view", attrs: { class: "row", "wx:for": "{{filtered}}", "wx:key": "id", "data-id": "{{item.id}}", bindtap: "goDetail", "hover-class": "pressed-soft", "hover-stay-time": "80" }, children: [{ t: "el", tag: "view", attrs: { class: "row-figure view-status-{{item.viewStatus}}" }, children: [{ t: "el", tag: "image", attrs: { class: "row-motif", src: "{{item.motifSrc}}", mode: "aspectFit" }, children: [], id: 67 }], id: 66 }, { t: "el", tag: "view", attrs: { class: "row-body" }, children: [{ t: "el", tag: "view", attrs: { class: "row-head" }, children: [{ t: "el", tag: "text", attrs: { class: "row-name" }, children: [{ t: "txt", v: "{{item.name}}" }], id: 70 }, { t: "el", tag: "text", attrs: { class: "state-chip state-{{item.presentation.kind}}" }, children: [{ t: "txt", v: "{{item.presentation.label}}" }], id: 71 }], id: 69 }, { t: "el", tag: "text", attrs: { class: "row-meta" }, children: [{ t: "txt", v: "{{item.rowMeta}}" }], id: 72 }, { t: "el", tag: "text", attrs: { class: "row-guard guard-{{item.viewStatus}}" }, children: [{ t: "txt", v: "{{item.guardText}}" }], id: 73 }], id: 68 }, { t: "el", tag: "text", attrs: { class: "row-arrow" }, children: [{ t: "txt", v: "\u203A" }], id: 74 }], id: 65 }], id: 64 }, { t: "el", tag: "view", attrs: { class: "empty-card", "wx:elif": "{{skills.length > 0}}" }, children: [{ t: "el", tag: "text", attrs: { class: "empty-title" }, children: [{ t: "txt", v: "\u8FD9\u4E2A\u7B5B\u9009\u4E0B\u6CA1\u6709\u6280\u80FD" }], id: 76 }, { t: "el", tag: "text", attrs: { class: "empty-desc" }, children: [{ t: "txt", v: "\u6362\u4E2A\u9886\u57DF\u6216\u72B6\u6001\u770B\u770B" }], id: 77 }, { t: "el", tag: "view", attrs: { class: "empty-reset", bindtap: "onResetFilter", "hover-class": "pressed-soft", "hover-stay-time": "80" }, children: [{ t: "txt", v: "\u6E05\u9664\u7B5B\u9009" }], id: 78 }], id: 75 }, { t: "el", tag: "view", attrs: { class: "bottom-space" }, children: [], id: 79 }], id: 2 }, { t: "el", tag: "view", attrs: { class: "{{themeClass}} mask", "wx:if": "{{showOnboard}}", bindtap: "onOnboardSkip" }, children: [{ t: "el", tag: "view", attrs: { class: "sheet-panel onboard-panel", catchtap: "noop" }, children: [{ t: "el", tag: "view", attrs: { class: "sheet-grip" }, children: [], id: 82 }, { t: "el", tag: "view", attrs: { class: "onboard-dots" }, children: [{ t: "el", tag: "view", attrs: { class: "onboard-dot {{onboardStep === index ? 'on' : ''}}", "wx:for": "{{onboardSteps}}", "wx:key": "title", "wx:for-index": "index" }, children: [], id: 84 }], id: 83 }, { t: "el", tag: "text", attrs: { class: "onboard-kicker" }, children: [{ t: "txt", v: "{{onboardSteps[onboardStep].kicker}}" }], id: 85 }, { t: "el", tag: "text", attrs: { class: "onboard-title" }, children: [{ t: "txt", v: "{{onboardSteps[onboardStep].title}}" }], id: 86 }, { t: "el", tag: "text", attrs: { class: "onboard-text" }, children: [{ t: "txt", v: "{{onboardSteps[onboardStep].text}}" }], id: 87 }, { t: "el", tag: "text", attrs: { class: "onboard-note" }, children: [{ t: "txt", v: "{{onboardSteps[onboardStep].note}}" }], id: 88 }, { t: "el", tag: "view", attrs: { class: "sheet-actions" }, children: [{ t: "el", tag: "view", attrs: { class: "sheet-btn ghost", bindtap: "onOnboardSkip", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "\u8DF3\u8FC7" }], id: 90 }, { t: "el", tag: "view", attrs: { class: "sheet-btn solid", "wx:if": "{{onboardStep < onboardSteps.length - 1}}", bindtap: "onOnboardNext", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "\u4E0B\u4E00\u6B65" }], id: 91 }, { t: "el", tag: "view", attrs: { class: "sheet-btn solid", "wx:else": true, bindtap: "onOnboardStart", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "\u5EFA\u7B2C\u4E00\u9879\u6280\u80FD" }], id: 92 }], id: 89 }], id: 81 }], id: 80 }], id: 1 };
     }
   });
 
@@ -3489,6 +3489,7 @@
           var pl = state.plans[pi];
           if (pl && pl.skillId === id && rules.isAlive(pl)) rules.softDelete(pl, nowIso);
         }
+        var cutRefs = [];
         for (var j = 0; j < state.skills.length; j++) {
           var s = state.skills[j];
           if (!s || !rules.isAlive(s)) continue;
@@ -3499,11 +3500,79 @@
           if (after.length !== before.length) {
             s.prereqIds = after;
             s.updatedAt = nowIso;
+            cutRefs.push(s.id);
           }
         }
+        skill.deletedPrereqRefs = cutRefs;
         pushEvent(state, id, "remove", "\u5220\u9664\u6280\u80FD\u300C" + name + "\u300D" + (removedCheckins ? "\uFF0C\u540C\u65F6\u6E05\u7406 " + removedCheckins + " \u6761\u7EC3\u4E60\u8BB0\u5F55" : ""));
         var r = writeState(state);
         return r.error ? r : { data: decorateState(state), error: null };
+      }
+      function restoreSkill(skillId) {
+        var state = ensureState();
+        var target = null;
+        for (var i = 0; i < state.skills.length; i++) {
+          var s = state.skills[i];
+          if (s && s.id === skillId && !rules.isAlive(s)) {
+            target = s;
+            break;
+          }
+        }
+        if (!target) return { data: null, error: "NOT_FOUND_OR_FORBIDDEN" };
+        var batch = target.deletedAt;
+        var nowIso = rules.isoNow();
+        target.deletedAt = "";
+        target.updatedAt = nowIso;
+        var restoredCheckins = 0;
+        for (var ci = 0; ci < (state.checkins || []).length; ci++) {
+          var ck = state.checkins[ci];
+          if (ck && ck.skillId === skillId && ck.deletedAt === batch) {
+            ck.deletedAt = "";
+            ck.updatedAt = nowIso;
+            restoredCheckins++;
+          }
+        }
+        for (var pi = 0; pi < (state.plans || []).length; pi++) {
+          var pl = state.plans[pi];
+          if (pl && pl.skillId === skillId && pl.deletedAt === batch) {
+            pl.deletedAt = "";
+            pl.updatedAt = nowIso;
+          }
+        }
+        var refs = Array.isArray(target.deletedPrereqRefs) ? target.deletedPrereqRefs : [];
+        for (var ri = 0; ri < refs.length; ri++) {
+          var host = findById(state.skills, refs[ri]);
+          if (!host) continue;
+          var pre = host.prereqIds || [];
+          if (pre.indexOf(skillId) < 0) {
+            pre.push(skillId);
+            host.prereqIds = pre;
+            host.updatedAt = nowIso;
+          }
+        }
+        target.deletedPrereqRefs = [];
+        pushEvent(state, skillId, "restore", "\u6062\u590D\u6280\u80FD\u300C" + target.name + "\u300D" + (restoredCheckins ? "\uFF0C\u8FDE\u5E26\u6062\u590D " + restoredCheckins + " \u6761\u7EC3\u4E60\u8BB0\u5F55" : ""));
+        var r = writeState(state);
+        return r.error ? r : { data: decorateState(state), error: null };
+      }
+      function listDeletedSkills() {
+        var state = ensureState();
+        var out = [];
+        var list = state.skills || [];
+        for (var i = 0; i < list.length; i++) {
+          var s = list[i];
+          if (!s || rules.isAlive(s)) continue;
+          out.push({
+            id: s.id,
+            name: s.name || "\u672A\u547D\u540D\u6280\u80FD",
+            deletedAt: typeof s.deletedAt === "string" ? s.deletedAt : "",
+            deletedLabel: typeof s.deletedAt === "string" && s.deletedAt.length >= 10 ? s.deletedAt.slice(0, 10) : ""
+          });
+        }
+        out.sort(function(a, b) {
+          return a.deletedAt < b.deletedAt ? 1 : a.deletedAt > b.deletedAt ? -1 : 0;
+        });
+        return { data: out, error: null };
       }
       function toggleGoal(skillId, goalId) {
         var state = ensureState();
@@ -3575,10 +3644,12 @@
         var duration = typeof p.duration === "number" && isFinite(p.duration) && p.duration >= 0 ? Math.round(p.duration) : 0;
         var goalId = typeof p.goalId === "string" ? p.goalId : "";
         if (goalId && (!skill.goals || !findById(skill.goals, goalId))) goalId = "";
+        var date = typeof p.date === "string" && p.date ? p.date : todayStr();
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date > todayStr()) return { data: null, error: "INVALID_PAYLOAD" };
         state.checkins.push({
           id: uid("ck"),
           skillId,
-          date: todayStr(),
+          date,
           content,
           note,
           duration,
@@ -3588,6 +3659,45 @@
         });
         var label = content || note || skill.name;
         pushEvent(state, skillId, "checkin", "\u7EC3\u4E60\uFF1A" + rules.sanitizeText(label, 50));
+        var r = writeState(state);
+        return r.error ? r : { data: decorateState(state), error: null };
+      }
+      function updateCheckin(checkinId, payload) {
+        var state = ensureState();
+        var ck = findById(state.checkins, checkinId);
+        if (!ck) return { data: null, error: "NOT_FOUND_OR_FORBIDDEN" };
+        var p = payload || {};
+        var skill = findById(state.skills, ck.skillId);
+        var content = p.content !== void 0 ? rules.sanitizeText(p.content, 80) : ck.content || "";
+        var note = p.note !== void 0 ? rules.sanitizeText(p.note, 120) : ck.note || "";
+        if (!content && !note) return { data: null, error: "INVALID_PAYLOAD" };
+        if (p.date !== void 0) {
+          var date = typeof p.date === "string" ? p.date : "";
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date > todayStr()) return { data: null, error: "INVALID_PAYLOAD" };
+          ck.date = date;
+        }
+        if (p.goalId !== void 0) {
+          var goalId = typeof p.goalId === "string" ? p.goalId : "";
+          if (goalId && (!skill || !skill.goals || !findById(skill.goals, goalId))) goalId = "";
+          ck.goalId = goalId;
+        }
+        if (p.duration !== void 0) {
+          var d = typeof p.duration === "number" && isFinite(p.duration) && p.duration >= 0 ? Math.round(p.duration) : 0;
+          ck.duration = d;
+        }
+        ck.content = content;
+        ck.note = note;
+        rules.touch(ck, rules.isoNow());
+        var r = writeState(state);
+        return r.error ? r : { data: decorateState(state), error: null };
+      }
+      function removeCheckin(checkinId) {
+        var state = ensureState();
+        var ck = findById(state.checkins, checkinId);
+        if (!ck) return { data: null, error: "NOT_FOUND_OR_FORBIDDEN" };
+        var label = ck.content || ck.note || "\u4E00\u6B21\u7EC3\u4E60";
+        rules.softDelete(ck, rules.isoNow());
+        pushEvent(state, ck.skillId, "remove", "\u5220\u9664\u7EC3\u4E60\u8BB0\u5F55\uFF1A" + rules.sanitizeText(label, 50));
         var r = writeState(state);
         return r.error ? r : { data: decorateState(state), error: null };
       }
@@ -3683,6 +3793,52 @@
         state.exportCount = (typeof state.exportCount === "number" && isFinite(state.exportCount) ? state.exportCount : 0) + 1;
         var r = writeState(state);
         return r.error ? r : { data: state.exportCount, error: null };
+      }
+      function previewImport(jsonStr) {
+        var parsed;
+        try {
+          parsed = JSON.parse(jsonStr);
+        } catch (e) {
+          return { data: null, error: "INVALID_JSON" };
+        }
+        if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return { data: null, error: "INVALID_FORMAT" };
+        var stateObj = parsed;
+        var exportedAt = "";
+        var isWrapped = false;
+        if (parsed.format === BACKUP_FORMAT || parsed.data && typeof parsed.data === "object" && !Array.isArray(parsed.data)) {
+          if (!parsed.data || typeof parsed.data !== "object" || Array.isArray(parsed.data) || !Array.isArray(parsed.data.skills)) {
+            return { data: null, error: "INVALID_FORMAT" };
+          }
+          stateObj = parsed.data;
+          isWrapped = true;
+          exportedAt = typeof parsed.exportedAt === "string" ? parsed.exportedAt : "";
+        } else if (!Array.isArray(parsed.skills)) {
+          return { data: null, error: "INVALID_FORMAT" };
+        }
+        var migrated = rules.migrateState(stateObj);
+        var st = migrated.state;
+        var backup = {
+          skills: rules.aliveList(st.skills).length,
+          checkins: rules.aliveList(st.checkins).length,
+          plans: rules.aliveList(st.plans).length
+        };
+        var cur = ensureState();
+        var current = {
+          skills: rules.aliveList(cur.skills).length,
+          checkins: rules.aliveList(cur.checkins).length,
+          plans: rules.aliveList(cur.plans).length
+        };
+        return {
+          data: {
+            exportedAt,
+            exportedDate: exportedAt.length >= 10 ? exportedAt.slice(0, 10) : "",
+            isWrapped,
+            backup,
+            current,
+            willOverwrite: current.skills > 0 || current.checkins > 0 || current.plans > 0
+          },
+          error: null
+        };
       }
       function importData(jsonStr) {
         var parsed;
@@ -3799,10 +3955,14 @@
         addSkill,
         updateSkill,
         removeSkill,
+        restoreSkill,
+        listDeletedSkills,
         toggleGoal,
         completeSkill,
         reopenSkill,
         checkin,
+        updateCheckin,
+        removeCheckin,
         addPlan,
         togglePlan,
         delayPlan,
@@ -3810,6 +3970,7 @@
         removePlan,
         exportData,
         recordExport,
+        previewImport,
         importData,
         resetToSeed,
         clearAll,
@@ -4515,6 +4676,8 @@
           domains: [],
           activeDomain: "all",
           activeStatus: "all",
+          // FR-28：首页目录搜索（与目录页同一套 searchNodes 口径：名称/目标/领域/别名）
+          keyword: "",
           focus: null,
           focusTrace: [],
           statusTabs: [
@@ -4598,6 +4761,7 @@
           var nodes = view.deriveNodes(d.skills);
           var counts = view.statusCounts(nodes);
           var filtered = view.filterNodes(nodes, this.data.activeDomain, this.data.activeStatus);
+          if (this.data.keyword) filtered = view.searchNodes(filtered, this.data.keyword);
           var bySkill = this.groupCheckins(d.checkins);
           var today = this.todayStr();
           for (var i = 0; i < nodes.length; i++) {
@@ -4706,6 +4870,17 @@
         },
         onDomainTap: function(e) {
           this.setData({ activeDomain: e.currentTarget.dataset.id }, this.refresh);
+        },
+        // FR-28：目录搜索输入 / 清空
+        onSearch: function(e) {
+          this.setData({ keyword: e.detail && e.detail.value || "" }, this.refresh);
+        },
+        onClearSearch: function() {
+          this.setData({ keyword: "" }, this.refresh);
+        },
+        // 筛选无结果时的出口：清掉领域/状态/关键词回到全量
+        onResetFilter: function() {
+          this.setData({ activeDomain: "all", activeStatus: "all", keyword: "" }, this.refresh);
         },
         onStatusTap: function(e) {
           this.setData({ activeStatus: e.currentTarget.dataset.id }, this.refresh);
@@ -5170,7 +5345,8 @@
         create: { label: "\u521B\u5EFA", color: "slate" },
         plan: { label: "\u8BA1\u5212", color: "ochre" },
         reopen: { label: "\u91CD\u542F", color: "muted" },
-        remove: { label: "\u5220\u9664", color: "accent" }
+        remove: { label: "\u5220\u9664", color: "accent" },
+        restore: { label: "\u6062\u590D", color: "slate" }
       };
       Page({
         data: {
@@ -5279,7 +5455,7 @@
   // .gen/ast/profile.json
   var require_profile = __commonJS({
     ".gen/ast/profile.json"(exports, module) {
-      module.exports = { t: "el", tag: "root", attrs: {}, children: [{ t: "el", tag: "view", attrs: { class: "{{themeClass}} page" }, children: [{ t: "el", tag: "view", attrs: { class: "colophon" }, children: [{ t: "el", tag: "view", attrs: { class: "sheet-head" }, children: [{ t: "el", tag: "text", attrs: { class: "sheet-kicker" }, children: [{ t: "txt", v: "\u7248\u6743\u9875" }], id: 5 }, { t: "el", tag: "text", attrs: { class: "sheet-tag" }, children: [{ t: "txt", v: "v{{version}}" }], id: 6 }], id: 4 }, { t: "el", tag: "view", attrs: { class: "sign-row" }, children: [{ t: "el", tag: "view", attrs: { class: "avatar" }, children: [{ t: "txt", v: "{{profile.name ? profile.name[0] : '\u5B66'}}" }], id: 8 }, { t: "el", tag: "view", attrs: { class: "sign-info" }, children: [{ t: "el", tag: "text", attrs: { class: "sign-name" }, children: [{ t: "txt", v: "{{profile.name}}" }], id: 10 }, { t: "el", tag: "text", attrs: { class: "sign-title" }, children: [{ t: "txt", v: "{{profile.title}}" }], id: 11 }], id: 9 }, { t: "el", tag: "view", attrs: { class: "sign-edit", bindtap: "openEdit", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "\u6539" }], id: 12 }], id: 7 }, { t: "el", tag: "view", attrs: { class: "impressum" }, children: [{ t: "el", tag: "view", attrs: { class: "imp-row" }, children: [{ t: "el", tag: "text", attrs: { class: "imp-key" }, children: [{ t: "txt", v: "\u7B49\u7EA7" }], id: 15 }, { t: "el", tag: "view", attrs: { class: "imp-val-row" }, children: [{ t: "el", tag: "text", attrs: { class: "imp-val" }, children: [{ t: "txt", v: "{{levelText}}" }], id: 17 }, { t: "el", tag: "text", attrs: { class: "imp-more", bindtap: "toggleLevels", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "{{showLevels ? '\u6536\u8D77' : '\u600E\u4E48\u5347'}}" }], id: 18 }], id: 16 }], id: 14 }, { t: "el", tag: "view", attrs: { class: "imp-row" }, children: [{ t: "el", tag: "text", attrs: { class: "imp-key" }, children: [{ t: "txt", v: "\u7D2F\u8BA1\u7ECF\u9A8C" }], id: 20 }, { t: "el", tag: "text", attrs: { class: "imp-val" }, children: [{ t: "txt", v: "{{stats.exp}}" }], id: 21 }], id: 19 }, { t: "el", tag: "view", attrs: { class: "imp-row" }, children: [{ t: "el", tag: "text", attrs: { class: "imp-key" }, children: [{ t: "txt", v: "\u4E0B\u4E00\u7EA7\u5DEE" }], id: 23 }, { t: "el", tag: "text", attrs: { class: "imp-val" }, children: [{ t: "txt", v: "{{nextLevel ? (nextLevel.min - stats.exp) : '\u5DF2\u8FBE\u6700\u9AD8'}}" }], id: 24 }], id: 22 }], id: 13 }, { t: "el", tag: "view", attrs: { class: "exp-track" }, children: [{ t: "el", tag: "view", attrs: { class: "exp-fill", style: "width:{{stats.levelProgress}}%" }, children: [], id: 26 }], id: 25 }, { t: "el", tag: "view", attrs: { class: "level-help", "wx:if": "{{showLevels}}" }, children: [{ t: "el", tag: "view", attrs: { class: "lv-row", "wx:for": "{{levelRows}}", "wx:key": "key" }, children: [{ t: "el", tag: "text", attrs: { class: "lv-name lv-{{item.state}}" }, children: [{ t: "txt", v: "{{item.ordinal}} {{item.name}}" }], id: 29 }, { t: "el", tag: "text", attrs: { class: "lv-range" }, children: [{ t: "txt", v: "{{item.range}}" }], id: 30 }, { t: "el", tag: "text", attrs: { class: "lv-state lv-{{item.state}}" }, children: [{ t: "txt", v: "{{item.stateText}}" }], id: 31 }], id: 28 }, { t: "el", tag: "view", attrs: { class: "lv-rule" }, children: [{ t: "el", tag: "text", attrs: { class: "lv-rule-title" }, children: [{ t: "txt", v: "\u7ECF\u9A8C\u600E\u4E48\u6765" }], id: 33 }, { t: "el", tag: "view", attrs: { class: "lv-rule-row", "wx:for": "{{expRules}}", "wx:key": "key" }, children: [{ t: "el", tag: "text", attrs: { class: "lv-rule-text" }, children: [{ t: "txt", v: "{{item.text}}" }], id: 35 }, { t: "el", tag: "text", attrs: { class: "lv-rule-val" }, children: [{ t: "txt", v: "{{item.val}}" }], id: 36 }], id: 34 }], id: 32 }], id: 27 }], id: 3 }, { t: "el", tag: "view", attrs: { class: "block", "wx:if": "{{head && head.total > 0}}" }, children: [{ t: "el", tag: "view", attrs: { class: "head-stat" }, children: [{ t: "el", tag: "view", attrs: { class: "hs-main" }, children: [{ t: "el", tag: "text", attrs: { class: "hs-num" }, children: [{ t: "txt", v: "{{head.lit}}" }], id: 40 }, { t: "el", tag: "text", attrs: { class: "hs-of" }, children: [{ t: "txt", v: "/ {{head.total}}" }], id: 41 }, { t: "el", tag: "text", attrs: { class: "hs-cap" }, children: [{ t: "txt", v: "\u9879\u5DF2\u70B9\u4EAE" }], id: 42 }], id: 39 }, { t: "el", tag: "text", attrs: { class: "hs-sub" }, children: [{ t: "txt", v: "{{head.subText}}" }], id: 43 }], id: 38 }], id: 37 }, { t: "el", tag: "view", attrs: { class: "block" }, children: [{ t: "el", tag: "text", attrs: { class: "block-title" }, children: [{ t: "txt", v: "\u5176\u4ED6" }], id: 45 }, { t: "el", tag: "view", attrs: { class: "table" }, children: [{ t: "el", tag: "view", attrs: { class: "t-row" }, children: [{ t: "el", tag: "text", attrs: { class: "t-key" }, children: [{ t: "txt", v: "\u5B8C\u6210\u5B50\u76EE\u6807" }], id: 48 }, { t: "el", tag: "text", attrs: { class: "t-val" }, children: [{ t: "txt", v: "{{stats.doneGoals}} / {{stats.totalGoals}}" }], id: 49 }], id: 47 }, { t: "el", tag: "view", attrs: { class: "t-row" }, children: [{ t: "el", tag: "text", attrs: { class: "t-key" }, children: [{ t: "txt", v: "\u6D3B\u8DC3\u5468\u6570" }], id: 51 }, { t: "el", tag: "text", attrs: { class: "t-val" }, children: [{ t: "txt", v: "{{stats.activeWeeks}} \u5468" }], id: 52 }], id: 50 }, { t: "el", tag: "view", attrs: { class: "t-row" }, children: [{ t: "el", tag: "text", attrs: { class: "t-key" }, children: [{ t: "txt", v: "\u70B9\u4EAE\u9886\u57DF" }], id: 54 }, { t: "el", tag: "text", attrs: { class: "t-val" }, children: [{ t: "txt", v: "{{stats.domainLitCount}}" }], id: 55 }], id: 53 }, { t: "el", tag: "view", attrs: { class: "t-row" }, children: [{ t: "el", tag: "text", attrs: { class: "t-key" }, children: [{ t: "txt", v: "\u5B66\u4E60\u8BA1\u5212" }], id: 57 }, { t: "el", tag: "text", attrs: { class: "t-val" }, children: [{ t: "txt", v: "{{stats.totalPlans}}" }], id: 58 }], id: 56 }], id: 46 }], id: 44 }, { t: "el", tag: "view", attrs: { class: "block", "wx:if": "{{domainDist && domainDist.total > 0}}" }, children: [{ t: "el", tag: "text", attrs: { class: "block-title" }, children: [{ t: "txt", v: "\u5206\u7EC4\u5206\u5E03" }], id: 60 }, { t: "el", tag: "view", attrs: { class: "dist-list" }, children: [{ t: "el", tag: "view", attrs: { class: "dist-row", "wx:for": "{{domainDist.list}}", "wx:key": "group" }, children: [{ t: "el", tag: "text", attrs: { class: "dist-name {{item.empty ? 'dist-name-empty' : ''}}" }, children: [{ t: "txt", v: "{{item.name}}" }], id: 63 }, { t: "el", tag: "view", attrs: { class: "dist-bar" }, children: [{ t: "el", tag: "view", attrs: { class: "dist-fill", style: "width:{{item.litPercent}}%; background:{{item.color}}" }, children: [], id: 65 }], id: 64 }, { t: "el", tag: "text", attrs: { class: "dist-num" }, children: [{ t: "txt", v: "{{item.count ? item.lit + '/' + item.count : '\u2014'}}" }], id: 66 }], id: 62 }], id: 61 }, { t: "el", tag: "text", attrs: { class: "dist-note" }, children: [{ t: "txt", v: "{{domainDist.touchedGroups}} \u4E2A\u5206\u7EC4\u6709\u6280\u80FD\uFF0C{{domainDist.practice}} \u6B21\u7EC3\u4E60\u5206\u5E03\u5728 {{domainDist.list.length}} \u7C7B\u91CC" }], id: 67 }], id: 59 }, { t: "el", tag: "view", attrs: { class: "block" }, children: [{ t: "el", tag: "text", attrs: { class: "block-title" }, children: [{ t: "txt", v: "\u5916\u89C2" }], id: 69 }, { t: "el", tag: "view", attrs: { class: "theme-row" }, children: [{ t: "el", tag: "view", attrs: { class: "theme-cell {{themeId === item.id ? 'theme-cell-on' : ''}}", "wx:for": "{{themes}}", "wx:key": "id", "data-id": "{{item.id}}", bindtap: "onThemeTap", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "el", tag: "view", attrs: { class: "theme-swatch", style: "background:{{item.accent}}" }, children: [], id: 72 }, { t: "el", tag: "text", attrs: { class: "theme-name" }, children: [{ t: "txt", v: "{{item.name}}" }], id: 73 }, { t: "el", tag: "text", attrs: { class: "theme-note" }, children: [{ t: "txt", v: "{{item.note}}" }], id: 74 }], id: 71 }], id: 70 }, { t: "el", tag: "text", attrs: { class: "data-note" }, children: [{ t: "txt", v: "\u53EA\u6362\u5F3A\u8C03\u8272\uFF0C\u7EB8\u4E0E\u58A8\u4E0D\u52A8\u3002\u9009\u4E2D\u8272\u4F1A\u540C\u6B65\u5230\u5E95\u90E8\u5BFC\u822A\u3002" }], id: 75 }], id: 68 }, { t: "el", tag: "view", attrs: { class: "block" }, children: [{ t: "el", tag: "text", attrs: { class: "block-title" }, children: [{ t: "txt", v: "\u53BB\u522B\u5904\u770B" }], id: 77 }, { t: "el", tag: "view", attrs: { class: "table" }, children: [{ t: "el", tag: "view", attrs: { class: "t-row t-link", bindtap: "goBadges", "hover-class": "pressed-soft", "hover-stay-time": "80" }, children: [{ t: "el", tag: "text", attrs: { class: "t-key" }, children: [{ t: "txt", v: "\u5FBD\u7AE0\u5370\u8C31" }], id: 80 }, { t: "el", tag: "text", attrs: { class: "t-arrow" }, children: [{ t: "txt", v: "\u203A" }], id: 81 }], id: 79 }, { t: "el", tag: "view", attrs: { class: "t-row t-link", bindtap: "goPractice", "hover-class": "pressed-soft", "hover-stay-time": "80" }, children: [{ t: "el", tag: "text", attrs: { class: "t-key" }, children: [{ t: "txt", v: "\u7EC3\u4E60\u8BB0\u5F55" }], id: 83 }, { t: "el", tag: "text", attrs: { class: "t-arrow" }, children: [{ t: "txt", v: "\u203A" }], id: 84 }], id: 82 }, { t: "el", tag: "view", attrs: { class: "t-row t-link", bindtap: "goTimeline", "hover-class": "pressed-soft", "hover-stay-time": "80" }, children: [{ t: "el", tag: "text", attrs: { class: "t-key" }, children: [{ t: "txt", v: "\u6210\u957F\u6D41\u6C34" }], id: 86 }, { t: "el", tag: "text", attrs: { class: "t-arrow" }, children: [{ t: "txt", v: "\u203A" }], id: 87 }], id: 85 }], id: 78 }], id: 76 }, { t: "el", tag: "view", attrs: { class: "block" }, children: [{ t: "el", tag: "text", attrs: { class: "block-title" }, children: [{ t: "txt", v: "\u6570\u636E" }], id: 89 }, { t: "el", tag: "view", attrs: { class: "table" }, children: [{ t: "el", tag: "view", attrs: { class: "t-row t-link", bindtap: "onExport", "hover-class": "pressed-soft", "hover-stay-time": "80" }, children: [{ t: "el", tag: "text", attrs: { class: "t-key" }, children: [{ t: "txt", v: "\u5BFC\u51FA\u5907\u4EFD" }], id: 92 }, { t: "el", tag: "text", attrs: { class: "t-arrow" }, children: [{ t: "txt", v: "\u203A" }], id: 93 }], id: 91 }, { t: "el", tag: "view", attrs: { class: "t-row t-link", bindtap: "openImport", "hover-class": "pressed-soft", "hover-stay-time": "80" }, children: [{ t: "el", tag: "text", attrs: { class: "t-key" }, children: [{ t: "txt", v: "\u5BFC\u5165\u5907\u4EFD" }], id: 95 }, { t: "el", tag: "text", attrs: { class: "t-arrow" }, children: [{ t: "txt", v: "\u203A" }], id: 96 }], id: 94 }, { t: "el", tag: "view", attrs: { class: "t-row t-link", bindtap: "onReset", "hover-class": "pressed-soft", "hover-stay-time": "80" }, children: [{ t: "el", tag: "text", attrs: { class: "t-key" }, children: [{ t: "txt", v: "\u6062\u590D\u793A\u4F8B" }], id: 98 }, { t: "el", tag: "text", attrs: { class: "t-arrow" }, children: [{ t: "txt", v: "\u203A" }], id: 99 }], id: 97 }, { t: "el", tag: "view", attrs: { class: "t-row t-link", bindtap: "onClear", "hover-class": "pressed-soft", "hover-stay-time": "80" }, children: [{ t: "el", tag: "text", attrs: { class: "t-key t-danger" }, children: [{ t: "txt", v: "\u6E05\u7A7A\u5168\u90E8" }], id: 101 }, { t: "el", tag: "text", attrs: { class: "t-arrow" }, children: [{ t: "txt", v: "\u203A" }], id: 102 }], id: 100 }], id: 90 }, { t: "el", tag: "text", attrs: { class: "data-note", "wx:if": "{{mirrorOn}}" }, children: [{ t: "txt", v: "\u5DF2\u5F00\u542F\u672C\u673A\u515C\u5E95\uFF1A\u5FAE\u4FE1\u300C\u6E05\u7406\u7F13\u5B58\u300D\u4E0D\u4F1A\u4E22\u6570\u636E\u3002" }], id: 103 }, { t: "el", tag: "text", attrs: { class: "data-note", "wx:if": "{{stats.exportCount > 0}}" }, children: [{ t: "txt", v: "\u5DF2\u5BFC\u51FA\u5907\u4EFD {{stats.exportCount}} \u6B21\u3002\u5BFC\u51FA\u4E0D\u4F1A\u81EA\u52A8\u4E0A\u4F20\uFF0C\u5907\u4EFD\u53EA\u5728\u4F60\u590D\u5236\u5230\u7684\u5730\u65B9\u3002" }], id: 104 }, { t: "el", tag: "text", attrs: { class: "data-warn {{storage.over ? 'data-warn-over' : ''}}", "wx:if": "{{storage}}" }, children: [{ t: "txt", v: "{{storage.text}}" }], id: 105 }, { t: "el", tag: "text", attrs: { class: "data-note" }, children: [{ t: "txt", v: "\u5220\u6389\u5C0F\u7A0B\u5E8F\u3001\u6362\u624B\u673A\u3001\u5378\u8F7D\u5FAE\u4FE1\u4ECD\u4F1A\u4E22\u3002\u6362\u8BBE\u5907\u524D\u8BF7\u5148\u5BFC\u51FA\u5907\u4EFD\u3002" }], id: 106 }], id: 88 }, { t: "el", tag: "view", attrs: { class: "colophon-foot" }, children: [{ t: "el", tag: "text", attrs: {}, children: [{ t: "txt", v: "\u6570\u636E\u53EA\u5B58\u5728\u8FD9\u53F0\u624B\u673A\u4E0A\uFF0C\u4E0D\u4E0A\u4F20\u4EFB\u4F55\u670D\u52A1\u5668\u3002" }], id: 108 }], id: 107 }, { t: "el", tag: "view", attrs: { class: "bottom-space" }, children: [], id: 109 }], id: 2 }, { t: "el", tag: "view", attrs: { class: "{{themeClass}} mask", "wx:if": "{{showEdit}}", bindtap: "closeEdit" }, children: [{ t: "el", tag: "view", attrs: { class: "sheet-panel", catchtap: "noop" }, children: [{ t: "el", tag: "view", attrs: { class: "sheet-grip" }, children: [], id: 112 }, { t: "el", tag: "text", attrs: { class: "sheet-title" }, children: [{ t: "txt", v: "\u7F16\u8F91\u7F72\u540D" }], id: 113 }, { t: "el", tag: "text", attrs: { class: "sheet-sub" }, children: [{ t: "txt", v: "\u8FD9\u4E00\u9875\u5199\u7ED9\u81EA\u5DF1\u7684\uFF0C\u4E0D\u5BF9\u5916" }], id: 114 }, { t: "el", tag: "view", attrs: { class: "field" }, children: [{ t: "el", tag: "text", attrs: { class: "field-label" }, children: [{ t: "txt", v: "\u6635\u79F0" }], id: 116 }, { t: "el", tag: "view", attrs: { class: "field-box {{nameFocus ? 'focused' : ''}}" }, children: [{ t: "el", tag: "input", attrs: { class: "field-input", value: "{{editName}}", bindinput: "onEditName", bindfocus: "onNameFocus", bindblur: "onNameBlur", maxlength: "12", placeholder: "\u4F60\u7684\u6635\u79F0", "placeholder-class": "field-ph", "cursor-spacing": "24" }, children: [], id: 118 }, { t: "el", tag: "text", attrs: { class: "field-count" }, children: [{ t: "txt", v: "{{editName.length}}/12" }], id: 119 }], id: 117 }], id: 115 }, { t: "el", tag: "view", attrs: { class: "field" }, children: [{ t: "el", tag: "text", attrs: { class: "field-label" }, children: [{ t: "txt", v: "\u4E00\u53E5\u8BDD" }], id: 121 }, { t: "el", tag: "view", attrs: { class: "field-box {{titleFocus ? 'focused' : ''}}" }, children: [{ t: "el", tag: "input", attrs: { class: "field-input", value: "{{editTitle}}", bindinput: "onEditTitle", bindfocus: "onTitleFocus", bindblur: "onTitleBlur", maxlength: "40", placeholder: "\u5199\u7ED9\u81EA\u5DF1\u7684\u4E00\u53E5\u8BDD", "placeholder-class": "field-ph", "cursor-spacing": "24" }, children: [], id: 123 }, { t: "el", tag: "text", attrs: { class: "field-count" }, children: [{ t: "txt", v: "{{editTitle.length}}/40" }], id: 124 }], id: 122 }], id: 120 }, { t: "el", tag: "view", attrs: { class: "sheet-actions" }, children: [{ t: "el", tag: "view", attrs: { class: "sheet-btn ghost", bindtap: "closeEdit", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "\u53D6\u6D88" }], id: 126 }, { t: "el", tag: "view", attrs: { class: "sheet-btn {{editName ? 'solid' : 'disabled'}}", bindtap: "saveProfile", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "\u4FDD\u5B58" }], id: 127 }], id: 125 }], id: 111 }], id: 110 }, { t: "el", tag: "view", attrs: { class: "{{themeClass}} mask", "wx:if": "{{showImport}}", bindtap: "closeImport" }, children: [{ t: "el", tag: "view", attrs: { class: "sheet-panel", catchtap: "noop" }, children: [{ t: "el", tag: "view", attrs: { class: "sheet-grip" }, children: [], id: 130 }, { t: "el", tag: "text", attrs: { class: "sheet-title" }, children: [{ t: "txt", v: "\u5BFC\u5165\u5907\u4EFD" }], id: 131 }, { t: "el", tag: "text", attrs: { class: "sheet-sub" }, children: [{ t: "txt", v: "\u7C98\u8D34\u4E4B\u524D\u5BFC\u51FA\u7684\u6574\u6BB5\u5185\u5BB9\uFF0C\u4F1A\u8986\u76D6\u5F53\u524D\u6570\u636E" }], id: 132 }, { t: "el", tag: "view", attrs: { class: "field" }, children: [{ t: "el", tag: "text", attrs: { class: "field-label" }, children: [{ t: "txt", v: "\u5907\u4EFD\u5185\u5BB9" }], id: 134 }, { t: "el", tag: "view", attrs: { class: "field-box field-area-box {{importFocus ? 'focused' : ''}}" }, children: [{ t: "el", tag: "textarea", attrs: { class: "field-area", placeholder: "\u7C98\u8D34 JSON \u5185\u5BB9", "placeholder-class": "field-ph", value: "{{importText}}", bindinput: "onImportInput", bindfocus: "onImportFocus", bindblur: "onImportBlur", maxlength: "-1", "cursor-spacing": "24" }, children: [], id: 136 }], id: 135 }], id: 133 }, { t: "el", tag: "view", attrs: { class: "sheet-actions" }, children: [{ t: "el", tag: "view", attrs: { class: "sheet-btn ghost", bindtap: "closeImport", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "\u53D6\u6D88" }], id: 138 }, { t: "el", tag: "view", attrs: { class: "sheet-btn {{importText ? 'solid' : 'disabled'}}", bindtap: "confirmImport", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "\u5BFC\u5165\u5E76\u8986\u76D6" }], id: 139 }], id: 137 }], id: 129 }], id: 128 }], id: 1 };
+      module.exports = { t: "el", tag: "root", attrs: {}, children: [{ t: "el", tag: "view", attrs: { class: "{{themeClass}} page" }, children: [{ t: "el", tag: "view", attrs: { class: "colophon" }, children: [{ t: "el", tag: "view", attrs: { class: "sheet-head" }, children: [{ t: "el", tag: "text", attrs: { class: "sheet-kicker" }, children: [{ t: "txt", v: "\u7248\u6743\u9875" }], id: 5 }, { t: "el", tag: "text", attrs: { class: "sheet-tag" }, children: [{ t: "txt", v: "v{{version}}" }], id: 6 }], id: 4 }, { t: "el", tag: "view", attrs: { class: "sign-row" }, children: [{ t: "el", tag: "view", attrs: { class: "avatar" }, children: [{ t: "txt", v: "{{profile.name ? profile.name[0] : '\u5B66'}}" }], id: 8 }, { t: "el", tag: "view", attrs: { class: "sign-info" }, children: [{ t: "el", tag: "text", attrs: { class: "sign-name" }, children: [{ t: "txt", v: "{{profile.name}}" }], id: 10 }, { t: "el", tag: "text", attrs: { class: "sign-title" }, children: [{ t: "txt", v: "{{profile.title}}" }], id: 11 }], id: 9 }, { t: "el", tag: "view", attrs: { class: "sign-edit", bindtap: "openEdit", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "\u6539" }], id: 12 }], id: 7 }, { t: "el", tag: "view", attrs: { class: "impressum" }, children: [{ t: "el", tag: "view", attrs: { class: "imp-row" }, children: [{ t: "el", tag: "text", attrs: { class: "imp-key" }, children: [{ t: "txt", v: "\u7B49\u7EA7" }], id: 15 }, { t: "el", tag: "view", attrs: { class: "imp-val-row" }, children: [{ t: "el", tag: "text", attrs: { class: "imp-val" }, children: [{ t: "txt", v: "{{levelText}}" }], id: 17 }, { t: "el", tag: "text", attrs: { class: "imp-more", bindtap: "toggleLevels", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "{{showLevels ? '\u6536\u8D77' : '\u600E\u4E48\u5347'}}" }], id: 18 }], id: 16 }], id: 14 }, { t: "el", tag: "view", attrs: { class: "imp-row" }, children: [{ t: "el", tag: "text", attrs: { class: "imp-key" }, children: [{ t: "txt", v: "\u7D2F\u8BA1\u7ECF\u9A8C" }], id: 20 }, { t: "el", tag: "text", attrs: { class: "imp-val" }, children: [{ t: "txt", v: "{{stats.exp}}" }], id: 21 }], id: 19 }, { t: "el", tag: "view", attrs: { class: "imp-row" }, children: [{ t: "el", tag: "text", attrs: { class: "imp-key" }, children: [{ t: "txt", v: "\u4E0B\u4E00\u7EA7\u5DEE" }], id: 23 }, { t: "el", tag: "text", attrs: { class: "imp-val" }, children: [{ t: "txt", v: "{{nextLevel ? (nextLevel.min - stats.exp) : '\u5DF2\u8FBE\u6700\u9AD8'}}" }], id: 24 }], id: 22 }], id: 13 }, { t: "el", tag: "view", attrs: { class: "exp-track" }, children: [{ t: "el", tag: "view", attrs: { class: "exp-fill", style: "width:{{stats.levelProgress}}%" }, children: [], id: 26 }], id: 25 }, { t: "el", tag: "view", attrs: { class: "level-help", "wx:if": "{{showLevels}}" }, children: [{ t: "el", tag: "view", attrs: { class: "lv-row", "wx:for": "{{levelRows}}", "wx:key": "key" }, children: [{ t: "el", tag: "text", attrs: { class: "lv-name lv-{{item.state}}" }, children: [{ t: "txt", v: "{{item.ordinal}} {{item.name}}" }], id: 29 }, { t: "el", tag: "text", attrs: { class: "lv-range" }, children: [{ t: "txt", v: "{{item.range}}" }], id: 30 }, { t: "el", tag: "text", attrs: { class: "lv-state lv-{{item.state}}" }, children: [{ t: "txt", v: "{{item.stateText}}" }], id: 31 }], id: 28 }, { t: "el", tag: "view", attrs: { class: "lv-rule" }, children: [{ t: "el", tag: "text", attrs: { class: "lv-rule-title" }, children: [{ t: "txt", v: "\u7ECF\u9A8C\u600E\u4E48\u6765" }], id: 33 }, { t: "el", tag: "view", attrs: { class: "lv-rule-row", "wx:for": "{{expRules}}", "wx:key": "key" }, children: [{ t: "el", tag: "text", attrs: { class: "lv-rule-text" }, children: [{ t: "txt", v: "{{item.text}}" }], id: 35 }, { t: "el", tag: "text", attrs: { class: "lv-rule-val" }, children: [{ t: "txt", v: "{{item.val}}" }], id: 36 }], id: 34 }], id: 32 }], id: 27 }], id: 3 }, { t: "el", tag: "view", attrs: { class: "block", "wx:if": "{{head && head.total > 0}}" }, children: [{ t: "el", tag: "view", attrs: { class: "head-stat" }, children: [{ t: "el", tag: "view", attrs: { class: "hs-main" }, children: [{ t: "el", tag: "text", attrs: { class: "hs-num" }, children: [{ t: "txt", v: "{{head.lit}}" }], id: 40 }, { t: "el", tag: "text", attrs: { class: "hs-of" }, children: [{ t: "txt", v: "/ {{head.total}}" }], id: 41 }, { t: "el", tag: "text", attrs: { class: "hs-cap" }, children: [{ t: "txt", v: "\u9879\u5DF2\u70B9\u4EAE" }], id: 42 }], id: 39 }, { t: "el", tag: "text", attrs: { class: "hs-sub" }, children: [{ t: "txt", v: "{{head.subText}}" }], id: 43 }], id: 38 }], id: 37 }, { t: "el", tag: "view", attrs: { class: "block" }, children: [{ t: "el", tag: "text", attrs: { class: "block-title" }, children: [{ t: "txt", v: "\u5176\u4ED6" }], id: 45 }, { t: "el", tag: "view", attrs: { class: "table" }, children: [{ t: "el", tag: "view", attrs: { class: "t-row" }, children: [{ t: "el", tag: "text", attrs: { class: "t-key" }, children: [{ t: "txt", v: "\u5B8C\u6210\u5B50\u76EE\u6807" }], id: 48 }, { t: "el", tag: "text", attrs: { class: "t-val" }, children: [{ t: "txt", v: "{{stats.doneGoals}} / {{stats.totalGoals}}" }], id: 49 }], id: 47 }, { t: "el", tag: "view", attrs: { class: "t-row" }, children: [{ t: "el", tag: "text", attrs: { class: "t-key" }, children: [{ t: "txt", v: "\u6D3B\u8DC3\u5468\u6570" }], id: 51 }, { t: "el", tag: "text", attrs: { class: "t-val" }, children: [{ t: "txt", v: "{{stats.activeWeeks}} \u5468" }], id: 52 }], id: 50 }, { t: "el", tag: "view", attrs: { class: "t-row" }, children: [{ t: "el", tag: "text", attrs: { class: "t-key" }, children: [{ t: "txt", v: "\u70B9\u4EAE\u9886\u57DF" }], id: 54 }, { t: "el", tag: "text", attrs: { class: "t-val" }, children: [{ t: "txt", v: "{{stats.domainLitCount}}" }], id: 55 }], id: 53 }, { t: "el", tag: "view", attrs: { class: "t-row" }, children: [{ t: "el", tag: "text", attrs: { class: "t-key" }, children: [{ t: "txt", v: "\u5B66\u4E60\u8BA1\u5212" }], id: 57 }, { t: "el", tag: "text", attrs: { class: "t-val" }, children: [{ t: "txt", v: "{{stats.totalPlans}}" }], id: 58 }], id: 56 }], id: 46 }], id: 44 }, { t: "el", tag: "view", attrs: { class: "block", "wx:if": "{{domainDist && domainDist.total > 0}}" }, children: [{ t: "el", tag: "text", attrs: { class: "block-title" }, children: [{ t: "txt", v: "\u5206\u7EC4\u5206\u5E03" }], id: 60 }, { t: "el", tag: "view", attrs: { class: "dist-list" }, children: [{ t: "el", tag: "view", attrs: { class: "dist-row", "wx:for": "{{domainDist.list}}", "wx:key": "group" }, children: [{ t: "el", tag: "text", attrs: { class: "dist-name {{item.empty ? 'dist-name-empty' : ''}}" }, children: [{ t: "txt", v: "{{item.name}}" }], id: 63 }, { t: "el", tag: "view", attrs: { class: "dist-bar" }, children: [{ t: "el", tag: "view", attrs: { class: "dist-fill", style: "width:{{item.litPercent}}%; background:{{item.color}}" }, children: [], id: 65 }], id: 64 }, { t: "el", tag: "text", attrs: { class: "dist-num" }, children: [{ t: "txt", v: "{{item.count ? item.lit + '/' + item.count : '\u2014'}}" }], id: 66 }], id: 62 }], id: 61 }, { t: "el", tag: "text", attrs: { class: "dist-note" }, children: [{ t: "txt", v: "{{domainDist.touchedGroups}} \u4E2A\u5206\u7EC4\u6709\u6280\u80FD\uFF0C{{domainDist.practice}} \u6B21\u7EC3\u4E60\u5206\u5E03\u5728 {{domainDist.list.length}} \u7C7B\u91CC" }], id: 67 }], id: 59 }, { t: "el", tag: "view", attrs: { class: "block" }, children: [{ t: "el", tag: "text", attrs: { class: "block-title" }, children: [{ t: "txt", v: "\u5916\u89C2" }], id: 69 }, { t: "el", tag: "view", attrs: { class: "theme-row" }, children: [{ t: "el", tag: "view", attrs: { class: "theme-cell {{themeId === item.id ? 'theme-cell-on' : ''}}", "wx:for": "{{themes}}", "wx:key": "id", "data-id": "{{item.id}}", bindtap: "onThemeTap", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "el", tag: "view", attrs: { class: "theme-swatch", style: "background:{{item.accent}}" }, children: [], id: 72 }, { t: "el", tag: "text", attrs: { class: "theme-name" }, children: [{ t: "txt", v: "{{item.name}}" }], id: 73 }, { t: "el", tag: "text", attrs: { class: "theme-note" }, children: [{ t: "txt", v: "{{item.note}}" }], id: 74 }], id: 71 }], id: 70 }, { t: "el", tag: "text", attrs: { class: "data-note" }, children: [{ t: "txt", v: "\u53EA\u6362\u5F3A\u8C03\u8272\uFF0C\u7EB8\u4E0E\u58A8\u4E0D\u52A8\u3002\u9009\u4E2D\u8272\u4F1A\u540C\u6B65\u5230\u5E95\u90E8\u5BFC\u822A\u3002" }], id: 75 }], id: 68 }, { t: "el", tag: "view", attrs: { class: "block" }, children: [{ t: "el", tag: "text", attrs: { class: "block-title" }, children: [{ t: "txt", v: "\u53BB\u522B\u5904\u770B" }], id: 77 }, { t: "el", tag: "view", attrs: { class: "table" }, children: [{ t: "el", tag: "view", attrs: { class: "t-row t-link", bindtap: "goBadges", "hover-class": "pressed-soft", "hover-stay-time": "80" }, children: [{ t: "el", tag: "text", attrs: { class: "t-key" }, children: [{ t: "txt", v: "\u5FBD\u7AE0\u5370\u8C31" }], id: 80 }, { t: "el", tag: "text", attrs: { class: "t-arrow" }, children: [{ t: "txt", v: "\u203A" }], id: 81 }], id: 79 }, { t: "el", tag: "view", attrs: { class: "t-row t-link", bindtap: "goPractice", "hover-class": "pressed-soft", "hover-stay-time": "80" }, children: [{ t: "el", tag: "text", attrs: { class: "t-key" }, children: [{ t: "txt", v: "\u7EC3\u4E60\u8BB0\u5F55" }], id: 83 }, { t: "el", tag: "text", attrs: { class: "t-arrow" }, children: [{ t: "txt", v: "\u203A" }], id: 84 }], id: 82 }, { t: "el", tag: "view", attrs: { class: "t-row t-link", bindtap: "goTimeline", "hover-class": "pressed-soft", "hover-stay-time": "80" }, children: [{ t: "el", tag: "text", attrs: { class: "t-key" }, children: [{ t: "txt", v: "\u6210\u957F\u6D41\u6C34" }], id: 86 }, { t: "el", tag: "text", attrs: { class: "t-arrow" }, children: [{ t: "txt", v: "\u203A" }], id: 87 }], id: 85 }], id: 78 }], id: 76 }, { t: "el", tag: "view", attrs: { class: "block" }, children: [{ t: "el", tag: "text", attrs: { class: "block-title" }, children: [{ t: "txt", v: "\u6570\u636E" }], id: 89 }, { t: "el", tag: "view", attrs: { class: "table" }, children: [{ t: "el", tag: "view", attrs: { class: "t-row t-link", bindtap: "onExport", "hover-class": "pressed-soft", "hover-stay-time": "80" }, children: [{ t: "el", tag: "text", attrs: { class: "t-key" }, children: [{ t: "txt", v: "\u5BFC\u51FA\u5907\u4EFD" }], id: 92 }, { t: "el", tag: "text", attrs: { class: "t-arrow" }, children: [{ t: "txt", v: "\u203A" }], id: 93 }], id: 91 }, { t: "el", tag: "view", attrs: { class: "t-row t-link", bindtap: "openImport", "hover-class": "pressed-soft", "hover-stay-time": "80" }, children: [{ t: "el", tag: "text", attrs: { class: "t-key" }, children: [{ t: "txt", v: "\u5BFC\u5165\u5907\u4EFD" }], id: 95 }, { t: "el", tag: "text", attrs: { class: "t-arrow" }, children: [{ t: "txt", v: "\u203A" }], id: 96 }], id: 94 }, { t: "el", tag: "view", attrs: { class: "t-row t-link", bindtap: "onReset", "hover-class": "pressed-soft", "hover-stay-time": "80" }, children: [{ t: "el", tag: "text", attrs: { class: "t-key" }, children: [{ t: "txt", v: "\u6062\u590D\u793A\u4F8B" }], id: 98 }, { t: "el", tag: "text", attrs: { class: "t-arrow" }, children: [{ t: "txt", v: "\u203A" }], id: 99 }], id: 97 }, { t: "el", tag: "view", attrs: { class: "t-row t-link", bindtap: "onClear", "hover-class": "pressed-soft", "hover-stay-time": "80" }, children: [{ t: "el", tag: "text", attrs: { class: "t-key t-danger" }, children: [{ t: "txt", v: "\u6E05\u7A7A\u5168\u90E8" }], id: 101 }, { t: "el", tag: "text", attrs: { class: "t-arrow" }, children: [{ t: "txt", v: "\u203A" }], id: 102 }], id: 100 }], id: 90 }, { t: "el", tag: "view", attrs: { class: "del-block", "wx:if": "{{deletedSkills.length > 0}}" }, children: [{ t: "el", tag: "text", attrs: { class: "del-title" }, children: [{ t: "txt", v: "\u5DF2\u5220\u9664\u6280\u80FD\uFF08{{deletedSkills.length}}\uFF09" }], id: 104 }, { t: "el", tag: "view", attrs: { class: "del-row", "wx:for": "{{deletedSkills}}", "wx:key": "id" }, children: [{ t: "el", tag: "view", attrs: { class: "del-main" }, children: [{ t: "el", tag: "text", attrs: { class: "del-name" }, children: [{ t: "txt", v: "{{item.name}}" }], id: 107 }, { t: "el", tag: "text", attrs: { class: "del-date", "wx:if": "{{item.deletedLabel}}" }, children: [{ t: "txt", v: "\u5220\u4E8E {{item.deletedLabel}}" }], id: 108 }], id: 106 }, { t: "el", tag: "text", attrs: { class: "del-act", "data-id": "{{item.id}}", bindtap: "onRestoreSkill", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "\u6062\u590D" }], id: 109 }], id: 105 }], id: 103 }, { t: "el", tag: "text", attrs: { class: "data-note", "wx:if": "{{mirrorOn}}" }, children: [{ t: "txt", v: "\u5DF2\u5F00\u542F\u672C\u673A\u515C\u5E95\uFF1A\u5FAE\u4FE1\u300C\u6E05\u7406\u7F13\u5B58\u300D\u4E0D\u4F1A\u4E22\u6570\u636E\u3002" }], id: 110 }, { t: "el", tag: "text", attrs: { class: "data-note", "wx:if": "{{stats.exportCount > 0}}" }, children: [{ t: "txt", v: "\u5DF2\u5BFC\u51FA\u5907\u4EFD {{stats.exportCount}} \u6B21\u3002\u5BFC\u51FA\u4E0D\u4F1A\u81EA\u52A8\u4E0A\u4F20\uFF0C\u5907\u4EFD\u53EA\u5728\u4F60\u590D\u5236\u5230\u7684\u5730\u65B9\u3002" }], id: 111 }, { t: "el", tag: "text", attrs: { class: "data-warn {{storage.over ? 'data-warn-over' : ''}}", "wx:if": "{{storage}}" }, children: [{ t: "txt", v: "{{storage.text}}" }], id: 112 }, { t: "el", tag: "text", attrs: { class: "data-note" }, children: [{ t: "txt", v: "\u5220\u6389\u5C0F\u7A0B\u5E8F\u3001\u6362\u624B\u673A\u3001\u5378\u8F7D\u5FAE\u4FE1\u4ECD\u4F1A\u4E22\u3002\u6362\u8BBE\u5907\u524D\u8BF7\u5148\u5BFC\u51FA\u5907\u4EFD\u3002" }], id: 113 }], id: 88 }, { t: "el", tag: "view", attrs: { class: "colophon-foot" }, children: [{ t: "el", tag: "text", attrs: {}, children: [{ t: "txt", v: "\u6570\u636E\u53EA\u5B58\u5728\u8FD9\u53F0\u624B\u673A\u4E0A\uFF0C\u4E0D\u4E0A\u4F20\u4EFB\u4F55\u670D\u52A1\u5668\u3002" }], id: 115 }], id: 114 }, { t: "el", tag: "view", attrs: { class: "bottom-space" }, children: [], id: 116 }], id: 2 }, { t: "el", tag: "view", attrs: { class: "{{themeClass}} mask", "wx:if": "{{showEdit}}", bindtap: "closeEdit" }, children: [{ t: "el", tag: "view", attrs: { class: "sheet-panel", catchtap: "noop" }, children: [{ t: "el", tag: "view", attrs: { class: "sheet-grip" }, children: [], id: 119 }, { t: "el", tag: "text", attrs: { class: "sheet-title" }, children: [{ t: "txt", v: "\u7F16\u8F91\u7F72\u540D" }], id: 120 }, { t: "el", tag: "text", attrs: { class: "sheet-sub" }, children: [{ t: "txt", v: "\u8FD9\u4E00\u9875\u5199\u7ED9\u81EA\u5DF1\u7684\uFF0C\u4E0D\u5BF9\u5916" }], id: 121 }, { t: "el", tag: "view", attrs: { class: "field" }, children: [{ t: "el", tag: "text", attrs: { class: "field-label" }, children: [{ t: "txt", v: "\u6635\u79F0" }], id: 123 }, { t: "el", tag: "view", attrs: { class: "field-box {{nameFocus ? 'focused' : ''}}" }, children: [{ t: "el", tag: "input", attrs: { class: "field-input", value: "{{editName}}", bindinput: "onEditName", bindfocus: "onNameFocus", bindblur: "onNameBlur", maxlength: "12", placeholder: "\u4F60\u7684\u6635\u79F0", "placeholder-class": "field-ph", "cursor-spacing": "24" }, children: [], id: 125 }, { t: "el", tag: "text", attrs: { class: "field-count" }, children: [{ t: "txt", v: "{{editName.length}}/12" }], id: 126 }], id: 124 }], id: 122 }, { t: "el", tag: "view", attrs: { class: "field" }, children: [{ t: "el", tag: "text", attrs: { class: "field-label" }, children: [{ t: "txt", v: "\u4E00\u53E5\u8BDD" }], id: 128 }, { t: "el", tag: "view", attrs: { class: "field-box {{titleFocus ? 'focused' : ''}}" }, children: [{ t: "el", tag: "input", attrs: { class: "field-input", value: "{{editTitle}}", bindinput: "onEditTitle", bindfocus: "onTitleFocus", bindblur: "onTitleBlur", maxlength: "40", placeholder: "\u5199\u7ED9\u81EA\u5DF1\u7684\u4E00\u53E5\u8BDD", "placeholder-class": "field-ph", "cursor-spacing": "24" }, children: [], id: 130 }, { t: "el", tag: "text", attrs: { class: "field-count" }, children: [{ t: "txt", v: "{{editTitle.length}}/40" }], id: 131 }], id: 129 }], id: 127 }, { t: "el", tag: "view", attrs: { class: "sheet-actions" }, children: [{ t: "el", tag: "view", attrs: { class: "sheet-btn ghost", bindtap: "closeEdit", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "\u53D6\u6D88" }], id: 133 }, { t: "el", tag: "view", attrs: { class: "sheet-btn {{editName ? 'solid' : 'disabled'}}", bindtap: "saveProfile", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "\u4FDD\u5B58" }], id: 134 }], id: 132 }], id: 118 }], id: 117 }, { t: "el", tag: "view", attrs: { class: "{{themeClass}} mask", "wx:if": "{{showImport}}", bindtap: "closeImport" }, children: [{ t: "el", tag: "view", attrs: { class: "sheet-panel", catchtap: "noop" }, children: [{ t: "el", tag: "view", attrs: { class: "sheet-grip" }, children: [], id: 137 }, { t: "el", tag: "text", attrs: { class: "sheet-title" }, children: [{ t: "txt", v: "\u5BFC\u5165\u5907\u4EFD" }], id: 138 }, { t: "el", tag: "text", attrs: { class: "sheet-sub" }, children: [{ t: "txt", v: "\u7C98\u8D34\u4E4B\u524D\u5BFC\u51FA\u7684\u6574\u6BB5\u5185\u5BB9\uFF0C\u4F1A\u8986\u76D6\u5F53\u524D\u6570\u636E" }], id: 139 }, { t: "el", tag: "view", attrs: { class: "field" }, children: [{ t: "el", tag: "text", attrs: { class: "field-label" }, children: [{ t: "txt", v: "\u5907\u4EFD\u5185\u5BB9" }], id: 141 }, { t: "el", tag: "view", attrs: { class: "field-box field-area-box {{importFocus ? 'focused' : ''}}" }, children: [{ t: "el", tag: "textarea", attrs: { class: "field-area", placeholder: "\u7C98\u8D34 JSON \u5185\u5BB9", "placeholder-class": "field-ph", value: "{{importText}}", bindinput: "onImportInput", bindfocus: "onImportFocus", bindblur: "onImportBlur", maxlength: "-1", "cursor-spacing": "24" }, children: [], id: 143 }], id: 142 }], id: 140 }, { t: "el", tag: "view", attrs: { class: "pv-card", "wx:if": "{{importPreview}}" }, children: [{ t: "el", tag: "view", attrs: { class: "pv-row" }, children: [{ t: "el", tag: "text", attrs: { class: "pv-key" }, children: [{ t: "txt", v: "\u5BFC\u51FA\u65F6\u95F4" }], id: 146 }, { t: "el", tag: "text", attrs: { class: "pv-val" }, children: [{ t: "txt", v: "{{importPreview.exportedDate || '\u672A\u6807\u6CE8\uFF08\u65E7\u7248\u5907\u4EFD\uFF09'}}" }], id: 147 }], id: 145 }, { t: "el", tag: "view", attrs: { class: "pv-row" }, children: [{ t: "el", tag: "text", attrs: { class: "pv-key" }, children: [{ t: "txt", v: "\u6280\u80FD" }], id: 149 }, { t: "el", tag: "text", attrs: { class: "pv-val" }, children: [{ t: "txt", v: "{{importPreview.current.skills}} \u2192 {{importPreview.backup.skills}}" }], id: 150 }], id: 148 }, { t: "el", tag: "view", attrs: { class: "pv-row" }, children: [{ t: "el", tag: "text", attrs: { class: "pv-key" }, children: [{ t: "txt", v: "\u7EC3\u4E60\u8BB0\u5F55" }], id: 152 }, { t: "el", tag: "text", attrs: { class: "pv-val" }, children: [{ t: "txt", v: "{{importPreview.current.checkins}} \u2192 {{importPreview.backup.checkins}}" }], id: 153 }], id: 151 }, { t: "el", tag: "view", attrs: { class: "pv-row" }, children: [{ t: "el", tag: "text", attrs: { class: "pv-key" }, children: [{ t: "txt", v: "\u8BA1\u5212" }], id: 155 }, { t: "el", tag: "text", attrs: { class: "pv-val" }, children: [{ t: "txt", v: "{{importPreview.current.plans}} \u2192 {{importPreview.backup.plans}}" }], id: 156 }], id: 154 }, { t: "el", tag: "text", attrs: { class: "pv-warn", "wx:if": "{{importPreview.willOverwrite}}" }, children: [{ t: "txt", v: "\u5BFC\u5165\u4F1A\u8986\u76D6\u5F53\u524D\u5168\u90E8\u6570\u636E\uFF0C\u4E0D\u53EF\u64A4\u9500\u3002\u5EFA\u8BAE\u5148\u5BFC\u51FA\u4E00\u6B21\u5F53\u524D\u5907\u4EFD\u3002" }], id: 157 }], id: 144 }, { t: "el", tag: "view", attrs: { class: "sheet-actions" }, children: [{ t: "el", tag: "view", attrs: { class: "sheet-btn ghost", bindtap: "closeImport", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "\u53D6\u6D88" }], id: 159 }, { t: "el", tag: "view", attrs: { class: "sheet-btn {{importText ? 'solid' : 'disabled'}}", "wx:if": "{{!importPreview}}", bindtap: "onImportPreview", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "\u9884\u89C8\u5DEE\u5F02" }], id: 160 }, { t: "el", tag: "view", attrs: { class: "sheet-btn solid", "wx:else": true, bindtap: "confirmImport", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "\u8986\u76D6\u5BFC\u5165" }], id: 161 }], id: 158 }], id: 136 }], id: 135 }], id: 1 };
     }
   });
 
@@ -5303,6 +5479,10 @@
           editTitle: "",
           showImport: false,
           importText: "",
+          // FR-27：导入差异预览（粘贴后点预览才生成；未预览时 confirmImport 只提示先预览）
+          importPreview: null,
+          // FR-26：可恢复的已删除技能
+          deletedSkills: [],
           version: "1.0",
           head: null,
           mirrorOn: false,
@@ -5347,7 +5527,9 @@
             // 等级：把"怎么升级"讲清楚，否则等级只是个看不懂的标签
             levelRows: this.buildLevelRows(d.levels, d.stats),
             // 容量预警：接近 80% 才提示，平时不占位置
-            storage: this.storageWarn()
+            storage: this.storageWarn(),
+            // FR-26：回收站清单（空列表时不渲染区块）
+            deletedSkills: store.listDeletedSkills().data || []
           });
         },
         // 存储容量：微信单 key 上限 1MB，接近时提前说，别等到写入失败才报错。
@@ -5474,13 +5656,28 @@
           });
         },
         openImport: function() {
-          this.setData({ showImport: true, importText: "", importFocus: false });
+          this.setData({ showImport: true, importText: "", importPreview: null, importFocus: false });
         },
         closeImport: function() {
-          this.setData({ showImport: false });
+          this.setData({ showImport: false, importPreview: null });
         },
         onImportInput: function(e) {
-          this.setData({ importText: e.detail.value });
+          this.setData({ importText: e.detail.value, importPreview: null });
+        },
+        // FR-27：粘贴后先预览差异，再决定是否覆盖导入
+        onImportPreview: function() {
+          var text = this.data.importText.trim();
+          if (!text) {
+            wx.showToast({ title: "\u8BF7\u7C98\u8D34\u5907\u4EFD\u5185\u5BB9", icon: "none" });
+            return;
+          }
+          var res = store.previewImport(text);
+          if (res.error) {
+            wx.showToast({ title: rules.errorText(res.error), icon: "none" });
+            this.setData({ importPreview: null });
+            return;
+          }
+          this.setData({ importPreview: res.data });
         },
         confirmImport: function() {
           var self = this;
@@ -5488,9 +5685,15 @@
             wx.showToast({ title: "\u8BF7\u7C98\u8D34\u5907\u4EFD\u5185\u5BB9", icon: "none" });
             return;
           }
+          if (!this.data.importPreview) {
+            wx.showToast({ title: "\u5148\u70B9\u300C\u9884\u89C8\u5DEE\u5F02\u300D\u770B\u770B\u4F1A\u53D8\u4EC0\u4E48", icon: "none" });
+            return;
+          }
+          var pv = this.data.importPreview;
           wx.showModal({
-            title: "\u5BFC\u5165\u6570\u636E",
-            content: "\u5BFC\u5165\u5C06\u8986\u76D6\u5F53\u524D\u6240\u6709\u6570\u636E\uFF0C\u786E\u8BA4\u7EE7\u7EED\uFF1F",
+            title: "\u8986\u76D6\u5BFC\u5165",
+            content: "\u5C06\u7528\u5907\u4EFD\u8986\u76D6\u5F53\u524D\u5168\u90E8\u6570\u636E\uFF08\u6280\u80FD " + pv.current.skills + " \u2192 " + pv.backup.skills + "\uFF0C\u7EC3\u4E60 " + pv.current.checkins + " \u2192 " + pv.backup.checkins + "\uFF09\uFF0C\u786E\u8BA4\u7EE7\u7EED\uFF1F",
+            confirmText: "\u8986\u76D6\u5BFC\u5165",
             confirmColor: themeApply.confirmColor(),
             success: function(r) {
               if (!r.confirm) return;
@@ -5499,11 +5702,23 @@
                 wx.showToast({ title: rules.errorText(res.error), icon: "none" });
                 return;
               }
-              self.setData({ showImport: false });
+              self.setData({ showImport: false, importPreview: null });
               self.refresh();
               wx.showToast({ title: "\u5BFC\u5165\u6210\u529F", icon: "none" });
             }
           });
+        },
+        // FR-26：恢复已删除的技能（连带恢复同次级联删除的练习与计划）
+        onRestoreSkill: function(e) {
+          var id = e.currentTarget.dataset.id;
+          if (!id) return;
+          var res = store.restoreSkill(id);
+          if (res.error) {
+            wx.showToast({ title: rules.errorText(res.error), icon: "none" });
+            return;
+          }
+          this.refresh();
+          wx.showToast({ title: "\u5DF2\u6062\u590D", icon: "none" });
         },
         onReset: function() {
           var self = this;
@@ -5702,7 +5917,7 @@
   // .gen/ast/practice.json
   var require_practice = __commonJS({
     ".gen/ast/practice.json"(exports, module) {
-      module.exports = { t: "el", tag: "root", attrs: {}, children: [{ t: "el", tag: "view", attrs: { class: "{{themeClass}} page" }, children: [{ t: "el", tag: "view", attrs: { class: "sheet" }, children: [{ t: "el", tag: "view", attrs: { class: "sheet-head" }, children: [{ t: "el", tag: "text", attrs: { class: "sheet-kicker" }, children: [{ t: "txt", v: "\u7EC3\u4E60\u8BB0\u5F55" }], id: 5 }, { t: "el", tag: "text", attrs: { class: "sheet-tag" }, children: [{ t: "txt", v: "{{skillName}}" }], id: 6 }], id: 4 }, { t: "el", tag: "view", attrs: { class: "pr-stat-row" }, children: [{ t: "el", tag: "view", attrs: { class: "pr-stat" }, children: [{ t: "el", tag: "text", attrs: { class: "pr-num" }, children: [{ t: "txt", v: "{{summary.count}}" }], id: 9 }, { t: "el", tag: "text", attrs: { class: "pr-cap" }, children: [{ t: "txt", v: "\u6B21\u7EC3\u4E60" }], id: 10 }], id: 8 }, { t: "el", tag: "view", attrs: { class: "pr-stat" }, children: [{ t: "el", tag: "text", attrs: { class: "pr-num" }, children: [{ t: "txt", v: "{{summary.days}}" }], id: 12 }, { t: "el", tag: "text", attrs: { class: "pr-cap" }, children: [{ t: "txt", v: "\u5929\u6709\u7EC3\u4E60" }], id: 13 }], id: 11 }, { t: "el", tag: "view", attrs: { class: "pr-stat" }, children: [{ t: "el", tag: "text", attrs: { class: "pr-num" }, children: [{ t: "txt", v: "{{summary.minutes}}" }], id: 15 }, { t: "el", tag: "text", attrs: { class: "pr-cap" }, children: [{ t: "txt", v: "{{summary.minutesLabel}}" }], id: 16 }], id: 14 }], id: 7 }, { t: "el", tag: "text", attrs: { class: "pr-last", "wx:if": "{{summary.lastDate}}" }, children: [{ t: "txt", v: "\u6700\u8FD1\u4E00\u6B21 {{summary.lastDate}}" }], id: 17 }], id: 3 }, { t: "el", tag: "scroll-view", attrs: { class: "chip-row", "scroll-x": true }, children: [{ t: "el", tag: "view", attrs: { class: "chip {{skillId === item.id ? 'chip-active' : ''}}", "wx:for": "{{skillTabs}}", "wx:key": "id", "data-id": "{{item.id}}", bindtap: "onSkillTap", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "{{item.name}}" }], id: 19 }], id: 18 }, { t: "el", tag: "view", attrs: { class: "pr-log", "wx:if": "{{groups.length > 0}}" }, children: [{ t: "el", tag: "view", attrs: { class: "pr-group", "wx:for": "{{groups}}", "wx:key": "date" }, children: [{ t: "el", tag: "view", attrs: { class: "pr-date" }, children: [{ t: "el", tag: "text", attrs: { class: "pr-date-label" }, children: [{ t: "txt", v: "{{item.label}}" }], id: 23 }, { t: "el", tag: "text", attrs: { class: "pr-date-count" }, children: [{ t: "txt", v: "{{item.count}} \u6761{{item.minutes ? ' \xB7 ' + item.minutes + ' \u5206\u949F' : ''}}" }], id: 24 }], id: 22 }, { t: "el", tag: "view", attrs: { class: "pr-row", "wx:for": "{{item.items}}", "wx:for-item": "rec", "wx:key": "id" }, children: [{ t: "el", tag: "image", attrs: { class: "pr-motif", src: "{{rec.motifSrc}}", mode: "aspectFit" }, children: [], id: 26 }, { t: "el", tag: "view", attrs: { class: "pr-body" }, children: [{ t: "el", tag: "view", attrs: { class: "pr-row-head" }, children: [{ t: "el", tag: "text", attrs: { class: "pr-skill", "data-id": "{{rec.skillId}}", bindtap: "goDetail", "hover-class": "pressed-soft", "hover-stay-time": "80" }, children: [{ t: "txt", v: "{{rec.skillName}}" }], id: 29 }, { t: "el", tag: "text", attrs: { class: "pr-duration", "wx:if": "{{rec.duration}}" }, children: [{ t: "txt", v: "{{rec.duration}} \u5206" }], id: 30 }], id: 28 }, { t: "el", tag: "text", attrs: { class: "pr-content" }, children: [{ t: "txt", v: "{{rec.content || '\u5B8C\u6210\u4E00\u6B21\u7EC3\u4E60'}}" }], id: 31 }, { t: "el", tag: "text", attrs: { class: "pr-goal", "wx:if": "{{rec.goalText}}" }, children: [{ t: "txt", v: "\u5B50\u76EE\u6807 \xB7 {{rec.goalText}}" }], id: 32 }, { t: "el", tag: "text", attrs: { class: "pr-goal pr-goal-orphan", "wx:elif": "{{rec.orphanGoal}}" }, children: [{ t: "txt", v: "\u539F\u5B50\u76EE\u6807\u5DF2\u5220\u9664" }], id: 33 }, { t: "el", tag: "text", attrs: { class: "pr-note", "wx:if": "{{rec.note}}" }, children: [{ t: "txt", v: "{{rec.note}}" }], id: 34 }], id: 27 }], id: 25 }], id: 21 }, { t: "el", tag: "view", attrs: { class: "pr-more", "wx:if": "{{hasMore}}", bindtap: "loadMore", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "el", tag: "text", attrs: {}, children: [{ t: "txt", v: "\u518D\u770B {{pageSize}} \u6761" }], id: 36 }, { t: "el", tag: "text", attrs: { class: "pr-more-meta" }, children: [{ t: "txt", v: "\u5DF2\u770B {{visibleCount" }], id: 37 }], id: 35 }, { t: "el", tag: "view", attrs: { class: "empty-card", "wx:elif": "{{totalCount === 0 && summary.count > 0}}" }, children: [{ t: "el", tag: "text", attrs: { class: "empty-title" }, children: [{ t: "txt", v: "\u8FD9\u4E2A\u7B5B\u9009\u4E0B\u6CA1\u6709\u8BB0\u5F55" }], id: 39 }, { t: "el", tag: "text", attrs: { class: "empty-desc" }, children: [{ t: "txt", v: "\u6362\u56DE\u300C\u5168\u90E8\u300D\u770B\u770B" }], id: 40 }], id: 38 }, { t: "el", tag: "view", attrs: { class: "empty-card", "wx:else": true }, children: [{ t: "el", tag: "image", attrs: { class: "empty-illu", src: "/assets/empty/empty-no-practice.png", mode: "aspectFit" }, children: [], id: 42 }, { t: "el", tag: "text", attrs: { class: "empty-title", "wx:if": "{{skillId === 'all'}}" }, children: [{ t: "txt", v: "\u8FD8\u6CA1\u6709\u7EC3\u4E60\u8BB0\u5F55" }], id: 43 }, { t: "el", tag: "text", attrs: { class: "empty-title", "wx:else": true }, children: [{ t: "txt", v: "\u300C{{skillName}}\u300D\u8FD8\u6CA1\u6709\u7EC3\u4E60\u8BB0\u5F55" }], id: 44 }, { t: "el", tag: "text", attrs: { class: "empty-desc" }, children: [{ t: "txt", v: "\u6BCF\u6B21\u7EC3\u5B8C\u8BB0\u4E00\u7B14\uFF0C\u8FD9\u91CC\u4F1A\u6309\u65E5\u671F\u6512\u8D77\u6765\u3002\u4E2D\u65AD\u4E0D\u6E05\u96F6\u3002" }], id: 45 }], id: 41 }, { t: "el", tag: "view", attrs: { class: "bottom-space" }, children: [], id: 46 }], id: 20 }, { t: "el", tag: "view", attrs: { class: "pr-add-bar" }, children: [{ t: "el", tag: "view", attrs: { class: "pr-add-btn", bindtap: "openAdd", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "\uFF0B \u8BB0\u4E00\u7B14\u7EC3\u4E60" }], id: 48 }], id: 47 }, { t: "el", tag: "view", attrs: { class: "{{themeClass}} mask", "wx:if": "{{showAdd}}", bindtap: "closeAdd" }, children: [{ t: "el", tag: "view", attrs: { class: "sheet-panel", catchtap: "noop" }, children: [{ t: "el", tag: "view", attrs: { class: "sheet-grip" }, children: [], id: 51 }, { t: "el", tag: "text", attrs: { class: "sheet-title" }, children: [{ t: "txt", v: "\u8BB0\u4E00\u7B14\u7EC3\u4E60" }], id: 52 }, { t: "el", tag: "text", attrs: { class: "sheet-sub" }, children: [{ t: "txt", v: "\u7EC3\u4E86\u4EC0\u4E48\u7559\u4E0B\u6765\uFF0C\u75D5\u8FF9\u624D\u4F1A\u957F\u51FA\u6765 \xB7 +5 \u7ECF\u9A8C" }], id: 53 }, { t: "el", tag: "view", attrs: { class: "field", "wx:if": "{{skillId === 'all'}}" }, children: [{ t: "el", tag: "text", attrs: { class: "field-label" }, children: [{ t: "txt", v: "\u6280\u80FD" }], id: 55 }, { t: "el", tag: "picker", attrs: { mode: "selector", range: "{{formSkillNames}}", value: "{{formSkillIndex}}", bindchange: "onFormSkillChange" }, children: [{ t: "el", tag: "view", attrs: { class: "field-box field-pick" }, children: [{ t: "el", tag: "text", attrs: { class: "field-pick-val" }, children: [{ t: "txt", v: "{{formSkillNames[formSkillIndex]}}" }], id: 58 }, { t: "el", tag: "text", attrs: { class: "field-pick-arrow" }, children: [{ t: "txt", v: "\u25BE" }], id: 59 }], id: 57 }], id: 56 }], id: 54 }, { t: "el", tag: "view", attrs: { class: "field" }, children: [{ t: "el", tag: "text", attrs: { class: "field-label" }, children: [{ t: "txt", v: "\u7EC3\u4E86\u4EC0\u4E48" }], id: 61 }, { t: "el", tag: "view", attrs: { class: "field-box {{contentFocus ? 'focused' : ''}}" }, children: [{ t: "el", tag: "input", attrs: { class: "field-input", placeholder: "\u4E00\u53E5\u8BDD\u8BF4\u6E05\u8FD9\u6B21\u7EC3\u4E86\u4EC0\u4E48", "placeholder-class": "field-ph", value: "{{formContent}}", bindinput: "onFormContent", bindfocus: "onContentFocus", bindblur: "onContentBlur", maxlength: "80", "confirm-type": "done", "cursor-spacing": "24" }, children: [], id: 63 }], id: 62 }], id: 60 }, { t: "el", tag: "view", attrs: { class: "field" }, children: [{ t: "el", tag: "text", attrs: { class: "field-label" }, children: [{ t: "txt", v: "\u65F6\u957F\uFF08\u5206\u949F\uFF0C\u53EF\u4E0D\u586B\uFF09" }], id: 65 }, { t: "el", tag: "view", attrs: { class: "field-box {{formFocus ? 'focused' : ''}}" }, children: [{ t: "el", tag: "input", attrs: { class: "field-input", type: "number", placeholder: "\u4F8B\u5982 30", "placeholder-class": "field-ph", value: "{{formDuration}}", bindinput: "onFormDuration", bindfocus: "onFormFocus", bindblur: "onFormBlur", "cursor-spacing": "24" }, children: [], id: 67 }], id: 66 }], id: 64 }, { t: "el", tag: "view", attrs: { class: "field", "wx:if": "{{formGoals.length > 0}}" }, children: [{ t: "el", tag: "text", attrs: { class: "field-label" }, children: [{ t: "txt", v: "\u5173\u8054\u5B50\u76EE\u6807" }], id: 69 }, { t: "el", tag: "picker", attrs: { mode: "selector", range: "{{formGoals}}", "range-key": "text", bindchange: "onFormGoal" }, children: [{ t: "el", tag: "view", attrs: { class: "field-box field-pick" }, children: [{ t: "el", tag: "text", attrs: { class: "field-pick-val" }, children: [{ t: "txt", v: "{{formGoalLabel}}" }], id: 72 }, { t: "el", tag: "text", attrs: { class: "field-pick-arrow" }, children: [{ t: "txt", v: "\u203A" }], id: 73 }], id: 71 }], id: 70 }], id: 68 }, { t: "el", tag: "view", attrs: { class: "field" }, children: [{ t: "el", tag: "text", attrs: { class: "field-label" }, children: [{ t: "txt", v: "\u5FC3\u5F97\uFF08\u53EF\u4E0D\u586B\uFF09" }], id: 75 }, { t: "el", tag: "view", attrs: { class: "field-box {{noteFocus ? 'focused' : ''}}" }, children: [{ t: "el", tag: "input", attrs: { class: "field-input", placeholder: "\u8FD9\u6B21\u6709\u4EC0\u4E48\u4F53\u4F1A", "placeholder-class": "field-ph", value: "{{formNote}}", bindinput: "onFormNote", bindfocus: "onNoteFocus", bindblur: "onNoteBlur", maxlength: "120", "confirm-type": "done", "cursor-spacing": "24" }, children: [], id: 77 }], id: 76 }], id: 74 }, { t: "el", tag: "view", attrs: { class: "sheet-actions" }, children: [{ t: "el", tag: "view", attrs: { class: "sheet-btn ghost", bindtap: "closeAdd", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "\u53D6\u6D88" }], id: 79 }, { t: "el", tag: "view", attrs: { class: "sheet-btn solid", bindtap: "confirmAdd", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "\u8BB0\u4E0B\u6765" }], id: 80 }], id: 78 }], id: 50 }], id: 49 }], id: 2 }], id: 1 };
+      module.exports = { t: "el", tag: "root", attrs: {}, children: [{ t: "el", tag: "view", attrs: { class: "{{themeClass}} page" }, children: [{ t: "el", tag: "view", attrs: { class: "sheet" }, children: [{ t: "el", tag: "view", attrs: { class: "sheet-head" }, children: [{ t: "el", tag: "text", attrs: { class: "sheet-kicker" }, children: [{ t: "txt", v: "\u7EC3\u4E60\u8BB0\u5F55" }], id: 5 }, { t: "el", tag: "text", attrs: { class: "sheet-tag" }, children: [{ t: "txt", v: "{{skillName}}" }], id: 6 }], id: 4 }, { t: "el", tag: "view", attrs: { class: "pr-stat-row" }, children: [{ t: "el", tag: "view", attrs: { class: "pr-stat" }, children: [{ t: "el", tag: "text", attrs: { class: "pr-num" }, children: [{ t: "txt", v: "{{summary.count}}" }], id: 9 }, { t: "el", tag: "text", attrs: { class: "pr-cap" }, children: [{ t: "txt", v: "\u6B21\u7EC3\u4E60" }], id: 10 }], id: 8 }, { t: "el", tag: "view", attrs: { class: "pr-stat" }, children: [{ t: "el", tag: "text", attrs: { class: "pr-num" }, children: [{ t: "txt", v: "{{summary.days}}" }], id: 12 }, { t: "el", tag: "text", attrs: { class: "pr-cap" }, children: [{ t: "txt", v: "\u5929\u6709\u7EC3\u4E60" }], id: 13 }], id: 11 }, { t: "el", tag: "view", attrs: { class: "pr-stat" }, children: [{ t: "el", tag: "text", attrs: { class: "pr-num" }, children: [{ t: "txt", v: "{{summary.minutes}}" }], id: 15 }, { t: "el", tag: "text", attrs: { class: "pr-cap" }, children: [{ t: "txt", v: "{{summary.minutesLabel}}" }], id: 16 }], id: 14 }], id: 7 }, { t: "el", tag: "text", attrs: { class: "pr-last", "wx:if": "{{summary.lastDate}}" }, children: [{ t: "txt", v: "\u6700\u8FD1\u4E00\u6B21 {{summary.lastDate}}" }], id: 17 }], id: 3 }, { t: "el", tag: "scroll-view", attrs: { class: "chip-row", "scroll-x": true }, children: [{ t: "el", tag: "view", attrs: { class: "chip {{skillId === item.id ? 'chip-active' : ''}}", "wx:for": "{{skillTabs}}", "wx:key": "id", "data-id": "{{item.id}}", bindtap: "onSkillTap", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "{{item.name}}" }], id: 19 }], id: 18 }, { t: "el", tag: "view", attrs: { class: "pr-log", "wx:if": "{{groups.length > 0}}" }, children: [{ t: "el", tag: "view", attrs: { class: "pr-group", "wx:for": "{{groups}}", "wx:key": "date" }, children: [{ t: "el", tag: "view", attrs: { class: "pr-date" }, children: [{ t: "el", tag: "text", attrs: { class: "pr-date-label" }, children: [{ t: "txt", v: "{{item.label}}" }], id: 23 }, { t: "el", tag: "text", attrs: { class: "pr-date-count" }, children: [{ t: "txt", v: "{{item.count}} \u6761{{item.minutes ? ' \xB7 ' + item.minutes + ' \u5206\u949F' : ''}}" }], id: 24 }], id: 22 }, { t: "el", tag: "view", attrs: { class: "pr-row", "wx:for": "{{item.items}}", "wx:for-item": "rec", "wx:key": "id" }, children: [{ t: "el", tag: "image", attrs: { class: "pr-motif", src: "{{rec.motifSrc}}", mode: "aspectFit" }, children: [], id: 26 }, { t: "el", tag: "view", attrs: { class: "pr-body" }, children: [{ t: "el", tag: "view", attrs: { class: "pr-row-head" }, children: [{ t: "el", tag: "text", attrs: { class: "pr-skill", "data-id": "{{rec.skillId}}", bindtap: "goDetail", "hover-class": "pressed-soft", "hover-stay-time": "80" }, children: [{ t: "txt", v: "{{rec.skillName}}" }], id: 29 }, { t: "el", tag: "text", attrs: { class: "pr-duration", "wx:if": "{{rec.duration}}" }, children: [{ t: "txt", v: "{{rec.duration}} \u5206" }], id: 30 }], id: 28 }, { t: "el", tag: "text", attrs: { class: "pr-content" }, children: [{ t: "txt", v: "{{rec.content || '\u5B8C\u6210\u4E00\u6B21\u7EC3\u4E60'}}" }], id: 31 }, { t: "el", tag: "text", attrs: { class: "pr-goal", "wx:if": "{{rec.goalText}}" }, children: [{ t: "txt", v: "\u5B50\u76EE\u6807 \xB7 {{rec.goalText}}" }], id: 32 }, { t: "el", tag: "text", attrs: { class: "pr-goal pr-goal-orphan", "wx:elif": "{{rec.orphanGoal}}" }, children: [{ t: "txt", v: "\u539F\u5B50\u76EE\u6807\u5DF2\u5220\u9664" }], id: 33 }, { t: "el", tag: "text", attrs: { class: "pr-note", "wx:if": "{{rec.note}}" }, children: [{ t: "txt", v: "{{rec.note}}" }], id: 34 }, { t: "el", tag: "view", attrs: { class: "pr-ops" }, children: [{ t: "el", tag: "text", attrs: { class: "pr-op", "data-id": "{{rec.id}}", bindtap: "openEdit", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "\u6539" }], id: 36 }, { t: "el", tag: "text", attrs: { class: "pr-op pr-op-danger", "data-id": "{{rec.id}}", catchtap: "onDeleteRecord", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "\u5220" }], id: 37 }], id: 35 }], id: 27 }], id: 25 }], id: 21 }, { t: "el", tag: "view", attrs: { class: "pr-more", "wx:if": "{{hasMore}}", bindtap: "loadMore", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "el", tag: "text", attrs: {}, children: [{ t: "txt", v: "\u518D\u770B {{pageSize}} \u6761" }], id: 39 }, { t: "el", tag: "text", attrs: { class: "pr-more-meta" }, children: [{ t: "txt", v: "\u5DF2\u770B {{visibleCount" }], id: 40 }], id: 38 }, { t: "el", tag: "view", attrs: { class: "empty-card", "wx:elif": "{{totalCount === 0 && summary.count > 0}}" }, children: [{ t: "el", tag: "text", attrs: { class: "empty-title" }, children: [{ t: "txt", v: "\u8FD9\u4E2A\u7B5B\u9009\u4E0B\u6CA1\u6709\u8BB0\u5F55" }], id: 42 }, { t: "el", tag: "text", attrs: { class: "empty-desc" }, children: [{ t: "txt", v: "\u6362\u56DE\u300C\u5168\u90E8\u300D\u770B\u770B" }], id: 43 }], id: 41 }, { t: "el", tag: "view", attrs: { class: "empty-card", "wx:else": true }, children: [{ t: "el", tag: "image", attrs: { class: "empty-illu", src: "/assets/empty/empty-no-practice.png", mode: "aspectFit" }, children: [], id: 45 }, { t: "el", tag: "text", attrs: { class: "empty-title", "wx:if": "{{skillId === 'all'}}" }, children: [{ t: "txt", v: "\u8FD8\u6CA1\u6709\u7EC3\u4E60\u8BB0\u5F55" }], id: 46 }, { t: "el", tag: "text", attrs: { class: "empty-title", "wx:else": true }, children: [{ t: "txt", v: "\u300C{{skillName}}\u300D\u8FD8\u6CA1\u6709\u7EC3\u4E60\u8BB0\u5F55" }], id: 47 }, { t: "el", tag: "text", attrs: { class: "empty-desc" }, children: [{ t: "txt", v: "\u6BCF\u6B21\u7EC3\u5B8C\u8BB0\u4E00\u7B14\uFF0C\u8FD9\u91CC\u4F1A\u6309\u65E5\u671F\u6512\u8D77\u6765\u3002\u4E2D\u65AD\u4E0D\u6E05\u96F6\u3002" }], id: 48 }], id: 44 }, { t: "el", tag: "view", attrs: { class: "bottom-space" }, children: [], id: 49 }], id: 20 }, { t: "el", tag: "view", attrs: { class: "pr-add-bar" }, children: [{ t: "el", tag: "view", attrs: { class: "pr-add-btn", bindtap: "openAdd", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "\uFF0B \u8BB0\u4E00\u7B14\u7EC3\u4E60" }], id: 51 }], id: 50 }, { t: "el", tag: "view", attrs: { class: "{{themeClass}} mask", "wx:if": "{{showAdd}}", bindtap: "closeAdd" }, children: [{ t: "el", tag: "view", attrs: { class: "sheet-panel", catchtap: "noop" }, children: [{ t: "el", tag: "view", attrs: { class: "sheet-grip" }, children: [], id: 54 }, { t: "el", tag: "text", attrs: { class: "sheet-title" }, children: [{ t: "txt", v: "{{sheetTitle}}" }], id: 55 }, { t: "el", tag: "text", attrs: { class: "sheet-sub" }, children: [{ t: "txt", v: "{{sheetSub}}" }], id: 56 }, { t: "el", tag: "view", attrs: { class: "field", "wx:if": "{{skillId === 'all' && !editingId}}" }, children: [{ t: "el", tag: "text", attrs: { class: "field-label" }, children: [{ t: "txt", v: "\u6280\u80FD" }], id: 58 }, { t: "el", tag: "picker", attrs: { mode: "selector", range: "{{formSkillNames}}", value: "{{formSkillIndex}}", bindchange: "onFormSkillChange" }, children: [{ t: "el", tag: "view", attrs: { class: "field-box field-pick" }, children: [{ t: "el", tag: "text", attrs: { class: "field-pick-val" }, children: [{ t: "txt", v: "{{formSkillNames[formSkillIndex]}}" }], id: 61 }, { t: "el", tag: "text", attrs: { class: "field-pick-arrow" }, children: [{ t: "txt", v: "\u25BE" }], id: 62 }], id: 60 }], id: 59 }], id: 57 }, { t: "el", tag: "view", attrs: { class: "field" }, children: [{ t: "el", tag: "text", attrs: { class: "field-label" }, children: [{ t: "txt", v: "\u65E5\u671F" }], id: 64 }, { t: "el", tag: "picker", attrs: { mode: "date", value: "{{formDate}}", end: "{{today}}", bindchange: "onFormDateChange" }, children: [{ t: "el", tag: "view", attrs: { class: "field-box field-pick" }, children: [{ t: "el", tag: "text", attrs: { class: "field-pick-val" }, children: [{ t: "txt", v: "{{formDate}}" }], id: 67 }, { t: "el", tag: "text", attrs: { class: "field-pick-arrow" }, children: [{ t: "txt", v: "\u25BE" }], id: 68 }], id: 66 }], id: 65 }], id: 63 }, { t: "el", tag: "view", attrs: { class: "field" }, children: [{ t: "el", tag: "text", attrs: { class: "field-label" }, children: [{ t: "txt", v: "\u7EC3\u4E86\u4EC0\u4E48" }], id: 70 }, { t: "el", tag: "view", attrs: { class: "field-box {{contentFocus ? 'focused' : ''}}" }, children: [{ t: "el", tag: "input", attrs: { class: "field-input", placeholder: "\u4E00\u53E5\u8BDD\u8BF4\u6E05\u8FD9\u6B21\u7EC3\u4E86\u4EC0\u4E48", "placeholder-class": "field-ph", value: "{{formContent}}", bindinput: "onFormContent", bindfocus: "onContentFocus", bindblur: "onContentBlur", maxlength: "80", "confirm-type": "done", "cursor-spacing": "24" }, children: [], id: 72 }], id: 71 }], id: 69 }, { t: "el", tag: "view", attrs: { class: "field" }, children: [{ t: "el", tag: "text", attrs: { class: "field-label" }, children: [{ t: "txt", v: "\u65F6\u957F\uFF08\u5206\u949F\uFF0C\u53EF\u4E0D\u586B\uFF09" }], id: 74 }, { t: "el", tag: "view", attrs: { class: "field-box {{formFocus ? 'focused' : ''}}" }, children: [{ t: "el", tag: "input", attrs: { class: "field-input", type: "number", placeholder: "\u4F8B\u5982 30", "placeholder-class": "field-ph", value: "{{formDuration}}", bindinput: "onFormDuration", bindfocus: "onFormFocus", bindblur: "onFormBlur", "cursor-spacing": "24" }, children: [], id: 76 }], id: 75 }], id: 73 }, { t: "el", tag: "view", attrs: { class: "field", "wx:if": "{{formGoals.length > 0}}" }, children: [{ t: "el", tag: "text", attrs: { class: "field-label" }, children: [{ t: "txt", v: "\u5173\u8054\u5B50\u76EE\u6807" }], id: 78 }, { t: "el", tag: "picker", attrs: { mode: "selector", range: "{{formGoals}}", "range-key": "text", bindchange: "onFormGoal" }, children: [{ t: "el", tag: "view", attrs: { class: "field-box field-pick" }, children: [{ t: "el", tag: "text", attrs: { class: "field-pick-val" }, children: [{ t: "txt", v: "{{formGoalLabel}}" }], id: 81 }, { t: "el", tag: "text", attrs: { class: "field-pick-arrow" }, children: [{ t: "txt", v: "\u203A" }], id: 82 }], id: 80 }], id: 79 }], id: 77 }, { t: "el", tag: "view", attrs: { class: "field" }, children: [{ t: "el", tag: "text", attrs: { class: "field-label" }, children: [{ t: "txt", v: "\u5FC3\u5F97\uFF08\u53EF\u4E0D\u586B\uFF09" }], id: 84 }, { t: "el", tag: "view", attrs: { class: "field-box {{noteFocus ? 'focused' : ''}}" }, children: [{ t: "el", tag: "input", attrs: { class: "field-input", placeholder: "\u8FD9\u6B21\u6709\u4EC0\u4E48\u4F53\u4F1A", "placeholder-class": "field-ph", value: "{{formNote}}", bindinput: "onFormNote", bindfocus: "onNoteFocus", bindblur: "onNoteBlur", maxlength: "120", "confirm-type": "done", "cursor-spacing": "24" }, children: [], id: 86 }], id: 85 }], id: 83 }, { t: "el", tag: "view", attrs: { class: "sheet-actions" }, children: [{ t: "el", tag: "view", attrs: { class: "sheet-btn ghost", bindtap: "closeAdd", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "\u53D6\u6D88" }], id: 88 }, { t: "el", tag: "view", attrs: { class: "sheet-btn solid", bindtap: "confirmAdd", "hover-class": "pressed", "hover-stay-time": "80" }, children: [{ t: "txt", v: "{{confirmLabel}}" }], id: 89 }], id: 87 }], id: 53 }], id: 52 }], id: 2 }], id: 1 };
     }
   });
 
@@ -5729,8 +5944,13 @@
           visibleCount: 30,
           pageSize: 30,
           hasMore: false,
-          // 新增记录弹层
+          // 新增/编辑记录弹层
           showAdd: false,
+          // FR-24：editingId 非空 = 编辑已有记录；空 = 新增
+          editingId: "",
+          sheetTitle: "\u8BB0\u4E00\u7B14\u7EC3\u4E60",
+          sheetSub: "\u7EC3\u4E86\u4EC0\u4E48\u7559\u4E0B\u6765\uFF0C\u75D5\u8FF9\u624D\u4F1A\u957F\u51FA\u6765 \xB7 +5 \u7ECF\u9A8C",
+          confirmLabel: "\u8BB0\u4E0B\u6765",
           formSkillIndex: 0,
           formSkillIds: [],
           formSkillNames: [],
@@ -5740,6 +5960,9 @@
           formContent: "",
           formDuration: "",
           formNote: "",
+          // FR-24：练习日期，默认今天；可补记以前，不能填未来
+          formDate: "",
+          today: "",
           formFocus: false,
           contentFocus: false,
           noteFocus: false,
@@ -5812,9 +6035,10 @@
         loadMore: function() {
           this.setData({ visibleCount: this.data.visibleCount + this.data.pageSize }, this.refresh);
         },
-        // 新增记录：弹层打开时把技能预选到当前正在看的那个
+        // 新增记录：弹层打开时把技能预选到当前正在看的那个（FR-24：日期默认今天）
         openAdd: function() {
           this._adding = false;
+          this._deleting = false;
           var idx = 0;
           for (var i = 0; i < this.data.formSkillIds.length; i++) {
             if (this.data.formSkillIds[i] === this.data.skillId) {
@@ -5822,8 +6046,13 @@
               break;
             }
           }
+          var today = store.todayStr();
           this.setData({
             showAdd: true,
+            editingId: "",
+            sheetTitle: "\u8BB0\u4E00\u7B14\u7EC3\u4E60",
+            sheetSub: "\u7EC3\u4E86\u4EC0\u4E48\u7559\u4E0B\u6765\uFF0C\u75D5\u8FF9\u624D\u4F1A\u957F\u51FA\u6765 \xB7 +5 \u7ECF\u9A8C",
+            confirmLabel: "\u8BB0\u4E0B\u6765",
             formSkillIndex: idx,
             formGoals: [],
             formGoalId: "",
@@ -5831,11 +6060,100 @@
             formContent: "",
             formDuration: "",
             formNote: "",
+            formDate: today,
+            today,
             formFocus: false,
             contentFocus: false,
             noteFocus: false
           });
           this.syncGoals(idx);
+        },
+        // FR-24：打开编辑弹层，把该条记录现有内容灌进去（技能不可改：记录归属固定）
+        openEdit: function(e) {
+          var id = e.currentTarget.dataset.id;
+          var d = store.getState().data;
+          var rec = null;
+          for (var i = 0; i < (d.checkins || []).length; i++) {
+            if (d.checkins[i] && d.checkins[i].id === id) {
+              rec = d.checkins[i];
+              break;
+            }
+          }
+          if (!rec) {
+            wx.showToast({ title: "\u8FD9\u6761\u8BB0\u5F55\u4E0D\u5728\u4E86", icon: "none" });
+            return;
+          }
+          this._adding = false;
+          this._deleting = false;
+          var idx = 0;
+          for (var j = 0; j < this.data.formSkillIds.length; j++) {
+            if (this.data.formSkillIds[j] === rec.skillId) {
+              idx = j;
+              break;
+            }
+          }
+          var today = store.todayStr();
+          var date = typeof rec.date === "string" && rec.date ? rec.date : today;
+          if (date > today) date = today;
+          this.setData({
+            showAdd: true,
+            editingId: id,
+            sheetTitle: "\u6539\u8FD9\u6761\u7EC3\u4E60",
+            sheetSub: "\u6539\u5B8C\u53EA\u5237\u65B0\u8FD9\u4E00\u6761\u7684\u4FEE\u6539\u65F6\u95F4\uFF0C\u5176\u4ED6\u8BB0\u5F55\u4E0D\u52A8",
+            confirmLabel: "\u4FDD\u5B58\u4FEE\u6539",
+            formSkillIndex: idx,
+            formGoalId: rec.goalId || "",
+            formContent: rec.content || "",
+            formDuration: rec.duration ? String(rec.duration) : "",
+            formNote: rec.note || "",
+            formDate: date,
+            today,
+            formFocus: false,
+            contentFocus: false,
+            noteFocus: false
+          });
+          this.syncGoals(idx);
+          var opts = [{ id: "", text: "\u4E0D\u5173\u8054\u5B50\u76EE\u6807" }].concat(this.data.formGoals || []);
+          var picked = opts[0];
+          for (var k = 0; k < opts.length; k++) if (opts[k].id === (rec.goalId || "")) {
+            picked = opts[k];
+            break;
+          }
+          this.setData({ formGoalLabel: picked.id ? picked.text : "\u4E0D\u5173\u8054\u5B50\u76EE\u6807", formGoalId: picked.id || "" });
+        },
+        // FR-25：删除一条练习记录（软删，可从时间线看到「删除练习记录」留痕）
+        onDeleteRecord: function(e) {
+          var id = e.currentTarget.dataset.id;
+          if (!id) return;
+          if (this._deleting) return;
+          this._deleting = true;
+          var self = this;
+          wx.showModal({
+            title: "\u5220\u9664\u7EC3\u4E60\u8BB0\u5F55",
+            content: "\u5220\u9664\u540E\u4F1A\u4ECE\u8BB0\u5F55\u3001\u6C47\u603B\u548C\u75D5\u8FF9\u91CC\u6D88\u5931\uFF0C\u786E\u8BA4\u5220\u9664\uFF1F",
+            confirmColor: themeApply.confirmColor(),
+            success: function(r) {
+              if (!r.confirm) {
+                self._deleting = false;
+                return;
+              }
+              var res = store.removeCheckin(id);
+              if (res.error) {
+                self._deleting = false;
+                wx.showToast({ title: rules.errorText(res.error), icon: "none" });
+                return;
+              }
+              self.refresh();
+              wx.showToast({ title: "\u5DF2\u5220\u9664", icon: "none" });
+              self._deleting = false;
+            },
+            fail: function() {
+              self._deleting = false;
+            }
+          });
+        },
+        onFormDateChange: function(e) {
+          this.setData({ formDate: e.detail.value });
         },
         closeAdd: function() {
           this.setData({ showAdd: false });
@@ -5901,26 +6219,11 @@
         },
         confirmAdd: function() {
           if (this._adding) return;
-          var sid = this.data.formSkillIds[this.data.formSkillIndex];
-          if (!sid) {
-            wx.showToast({ title: "\u5148\u9009\u4E00\u9879\u6280\u80FD", icon: "none" });
-            return;
-          }
-          var wroteContent = this.data.formContent.trim();
-          var wroteNote = this.data.formNote.trim();
-          if (!wroteContent && !wroteNote) {
-            wx.showToast({ title: "\u5199\u4E00\u53E5\u7EC3\u4E86\u4EC0\u4E48", icon: "none" });
-            return;
-          }
+          var payload = this.buildRecordPayload();
+          if (!payload) return;
+          var wasEditing = !!this.data.editingId;
           this._adding = true;
-          var minutes = parseInt(this.data.formDuration, 10);
-          if (isNaN(minutes) || minutes < 0) minutes = 0;
-          var res = store.checkin(sid, {
-            content: wroteContent || wroteNote,
-            note: wroteContent ? wroteNote : "",
-            duration: minutes,
-            goalId: this.data.formGoalId
-          });
+          var res = wasEditing ? store.updateCheckin(this.data.editingId, payload) : store.checkin(payload.skillId, payload);
           this.setData({ showAdd: false });
           if (res.error) {
             this._adding = false;
@@ -5928,7 +6231,36 @@
             return;
           }
           this.refresh();
-          wx.showToast({ title: "\u5DF2\u8BB0\u5F55 \xB7 +5\u7ECF\u9A8C", icon: "none" });
+          wx.showToast({ title: wasEditing ? "\u5DF2\u4FDD\u5B58\u4FEE\u6539" : "\u5DF2\u8BB0\u5F55 \xB7 +5\u7ECF\u9A8C", icon: "none" });
+        },
+        // 表单 → 记录 payload。校验不通过时就地提示并返回 null（与新增/编辑共用同一套规则）。
+        buildRecordPayload: function() {
+          var sid = this.data.formSkillIds[this.data.formSkillIndex];
+          if (!sid) {
+            wx.showToast({ title: "\u5148\u9009\u4E00\u9879\u6280\u80FD", icon: "none" });
+            return null;
+          }
+          var wroteContent = this.data.formContent.trim();
+          var wroteNote = this.data.formNote.trim();
+          if (!wroteContent && !wroteNote) {
+            wx.showToast({ title: "\u5199\u4E00\u53E5\u7EC3\u4E86\u4EC0\u4E48", icon: "none" });
+            return null;
+          }
+          var minutes = parseInt(this.data.formDuration, 10);
+          if (isNaN(minutes) || minutes < 0) minutes = 0;
+          var date = this.data.formDate || store.todayStr();
+          if (date > store.todayStr()) {
+            wx.showToast({ title: "\u4E0D\u80FD\u8BB0\u5230\u672A\u6765\u7684\u65E5\u671F", icon: "none" });
+            return null;
+          }
+          return {
+            skillId: sid,
+            content: wroteContent || wroteNote,
+            note: wroteContent ? wroteNote : "",
+            duration: minutes,
+            goalId: this.data.formGoalId,
+            date
+          };
         },
         goDetail: function(e) {
           wx.navigateTo({ url: "/pages/skill-detail/skill-detail?id=" + e.currentTarget.dataset.id });
@@ -7123,7 +7455,7 @@
           this._deleting = true;
           wx.showModal({
             title: "\u5220\u9664\u6280\u80FD",
-            content: "\u786E\u8BA4\u5220\u9664\u300C" + this.data.skill.name + "\u300D\uFF1F\u6B64\u64CD\u4F5C\u4E0D\u53EF\u6062\u590D\u3002",
+            content: "\u786E\u8BA4\u5220\u9664\u300C" + this.data.skill.name + "\u300D\uFF1F\u53EF\u5728\u300C\u6211\u7684 \u2192 \u6570\u636E \u2192 \u5DF2\u5220\u9664\u6280\u80FD\u300D\u6062\u590D\u3002",
             confirmColor: themeApply.confirmColor(),
             success: function(r) {
               if (!r.confirm) {

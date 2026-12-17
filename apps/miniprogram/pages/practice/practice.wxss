@@ -35,6 +35,11 @@
 .pr-goal-orphan { color: #8A743D; }
 .pr-note { display: block; font-size: 22rpx; color: #5F594D; line-height: 1.5; margin-top: 6rpx; }
 
+/* 行内操作：改 / 删（FR-24/25）。文字操作，右侧留白给记录内容 */
+.pr-ops { display: flex; justify-content: flex-end; margin-top: 8rpx; }
+.pr-op { font-size: 21rpx; color: var(--accent); padding: 6rpx 0 6rpx 22rpx; }
+.pr-op-danger { color: #8A743D; }
+
 /* 长列表分页：再看 N 条 */
 .pr-more {
   display: flex; align-items: center; justify-content: space-between;

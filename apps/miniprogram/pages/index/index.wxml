@@ -83,6 +83,15 @@
     <view class="empty-seed" bindtap="onLoadSeed" hover-class="pressed" hover-stay-time="80">或者先看看示例技能</view>
   </view>
 
+  <!-- FR-28：目录搜索（领域 chip 之上；与目录页同口径，搜名称/目标/领域/别名） -->
+  <view class="field index-search" wx:if="{{skills.length > 0}}">
+    <view class="field-box field-pick">
+      <input class="field-input" type="text" value="{{keyword}}" bindinput="onSearch"
+             placeholder="搜技能名、目标、领域或别名" placeholder-class="field-ph" confirm-type="search" />
+      <text class="field-clear" wx:if="{{keyword}}" bindtap="onClearSearch" hover-class="pressed">✕</text>
+    </view>
+  </view>
+
   <!-- 筛选：领域 -->
   <scroll-view class="chip-row" scroll-x wx:if="{{skills.length > 0}}">
     <view class="chip {{activeDomain === 'all' ? 'chip-active' : ''}}" data-id="all" bindtap="onDomainTap" hover-class="pressed" hover-stay-time="80">全部</view>
@@ -134,6 +143,7 @@
   <view class="empty-card" wx:elif="{{skills.length > 0}}">
     <text class="empty-title">这个筛选下没有技能</text>
     <text class="empty-desc">换个领域或状态看看</text>
+    <view class="empty-reset" bindtap="onResetFilter" hover-class="pressed-soft" hover-stay-time="80">清除筛选</view>
   </view>
 
   <view class="bottom-space"></view>

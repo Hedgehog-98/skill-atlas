@@ -24,8 +24,13 @@ Page({
     pageSize: 30,
     hasMore: false,
 
-    // 新增记录弹层
+    // 新增/编辑记录弹层
     showAdd: false,
+    // FR-24：editingId 非空 = 编辑已有记录；空 = 新增
+    editingId: '',
+    sheetTitle: '记一笔练习',
+    sheetSub: '练了什么留下来，痕迹才会长出来 · +5 经验',
+    confirmLabel: '记下来',
     formSkillIndex: 0,
     formSkillIds: [],
     formSkillNames: [],
@@ -35,6 +40,9 @@ Page({
     formContent: '',
     formDuration: '',
     formNote: '',
+    // FR-24：练习日期，默认今天；可补记以前，不能填未来
+    formDate: '',
+    today: '',
     formFocus: false,
     contentFocus: false,
     noteFocus: false,
@@ -121,16 +129,22 @@ Page({
     this.setData({ visibleCount: this.data.visibleCount + this.data.pageSize }, this.refresh);
   },
 
-  // 新增记录：弹层打开时把技能预选到当前正在看的那个
+  // 新增记录：弹层打开时把技能预选到当前正在看的那个（FR-24：日期默认今天）
   openAdd: function () {
     // 标志位归位：上次提交成功后它留在 true 防退场连点，重新打开弹层是新的一次意图
     this._adding = false;
+    this._deleting = false;
     var idx = 0;
     for (var i = 0; i < this.data.formSkillIds.length; i++) {
       if (this.data.formSkillIds[i] === this.data.skillId) { idx = i; break; }
     }
+    var today = store.todayStr();
     this.setData({
       showAdd: true,
+      editingId: '',
+      sheetTitle: '记一笔练习',
+      sheetSub: '练了什么留下来，痕迹才会长出来 · +5 经验',
+      confirmLabel: '记下来',
       formSkillIndex: idx,
       formGoals: [],
       formGoalId: '',
@@ -138,12 +152,89 @@ Page({
       formContent: '',
       formDuration: '',
       formNote: '',
+      formDate: today,
+      today: today,
       formFocus: false,
       contentFocus: false,
       noteFocus: false
     });
     // 预选技能后补上它的子目标选项
     this.syncGoals(idx);
+  },
+
+  // FR-24：打开编辑弹层，把该条记录现有内容灌进去（技能不可改：记录归属固定）
+  openEdit: function (e) {
+    var id = e.currentTarget.dataset.id;
+    var d = store.getState().data;
+    var rec = null;
+    for (var i = 0; i < (d.checkins || []).length; i++) {
+      if (d.checkins[i] && d.checkins[i].id === id) { rec = d.checkins[i]; break; }
+    }
+    if (!rec) { wx.showToast({ title: '这条记录不在了', icon: 'none' }); return; }
+    this._adding = false;
+    this._deleting = false;
+    var idx = 0;
+    for (var j = 0; j < this.data.formSkillIds.length; j++) {
+      if (this.data.formSkillIds[j] === rec.skillId) { idx = j; break; }
+    }
+    var today = store.todayStr();
+    var date = (typeof rec.date === 'string' && rec.date) ? rec.date : today;
+    // 日期不晚于今天：旧数据若异常晚于今天，回落到今天，避免确认时被拒
+    if (date > today) date = today;
+    this.setData({
+      showAdd: true,
+      editingId: id,
+      sheetTitle: '改这条练习',
+      sheetSub: '改完只刷新这一条的修改时间，其他记录不动',
+      confirmLabel: '保存修改',
+      formSkillIndex: idx,
+      formGoalId: rec.goalId || '',
+      formContent: rec.content || '',
+      formDuration: rec.duration ? String(rec.duration) : '',
+      formNote: rec.note || '',
+      formDate: date,
+      today: today,
+      formFocus: false,
+      contentFocus: false,
+      noteFocus: false
+    });
+    this.syncGoals(idx);
+    // 回填子目标显示文本（syncGoals 刚把选项刷成该技能的）
+    var opts = [{ id: '', text: '不关联子目标' }].concat(this.data.formGoals || []);
+    var picked = opts[0];
+    for (var k = 0; k < opts.length; k++) if (opts[k].id === (rec.goalId || '')) { picked = opts[k]; break; }
+    this.setData({ formGoalLabel: picked.id ? picked.text : '不关联子目标', formGoalId: picked.id || '' });
+  },
+
+  // FR-25：删除一条练习记录（软删，可从时间线看到「删除练习记录」留痕）
+  onDeleteRecord: function (e) {
+    var id = e.currentTarget.dataset.id;
+    if (!id) return;
+    if (this._deleting) return;
+    this._deleting = true;
+    var self = this;
+    wx.showModal({
+      title: '删除练习记录',
+      content: '删除后会从记录、汇总和痕迹里消失，确认删除？',
+      confirmColor: themeApply.confirmColor(),
+      success: function (r) {
+        if (!r.confirm) { self._deleting = false; return; }
+        var res = store.removeCheckin(id);
+        if (res.error) {
+          self._deleting = false;
+          wx.showToast({ title: rules.errorText(res.error), icon: 'none' });
+          return;
+        }
+        self.refresh();
+        wx.showToast({ title: '已删除', icon: 'none' });
+        self._deleting = false;
+      },
+      fail: function () { self._deleting = false; }
+    });
+  },
+
+  onFormDateChange: function (e) {
+    this.setData({ formDate: e.detail.value });
   },
 
   closeAdd: function () { this.setData({ showAdd: false }); },
@@ -196,22 +287,13 @@ Page({
   confirmAdd: function () {
     // 防重入：Toast 600ms 期间按钮仍可点，连点两次会落两条一样的记录
     if (this._adding) return;
-    var sid = this.data.formSkillIds[this.data.formSkillIndex];
-    if (!sid) { wx.showToast({ title: '先选一项技能', icon: 'none' }); return; }
-    var wroteContent = this.data.formContent.trim();
-    var wroteNote = this.data.formNote.trim();
-    if (!wroteContent && !wroteNote) { wx.showToast({ title: '写一句练了什么', icon: 'none' }); return; }
+    var payload = this.buildRecordPayload();
+    if (!payload) return;
+    var wasEditing = !!this.data.editingId;
     this._adding = true;
-    var minutes = parseInt(this.data.formDuration, 10);
-    if (isNaN(minutes) || minutes < 0) minutes = 0;
-    // 只写了心得时把它提升成内容：否则列表主文案会显示成"完成一次练习"，
-    // 用户写的那句话反而退成副文案。有内容时心得独立保留。
-    var res = store.checkin(sid, {
-      content: wroteContent || wroteNote,
-      note: wroteContent ? wroteNote : '',
-      duration: minutes,
-      goalId: this.data.formGoalId
-    });
+    var res = wasEditing
+      ? store.updateCheckin(this.data.editingId, payload)
+      : store.checkin(payload.skillId, payload);
     this.setData({ showAdd: false });
     // 成功不放开标志位：setData 关弹层是异步的，退场动画里还能点到按钮；
     // 下次 openAdd 打开弹层时再归位。
@@ -221,7 +303,30 @@ Page({
       return;
     }
     this.refresh();
-    wx.showToast({ title: '已记录 · +5经验', icon: 'none' });
+    wx.showToast({ title: wasEditing ? '已保存修改' : '已记录 · +5经验', icon: 'none' });
+  },
+
+  // 表单 → 记录 payload。校验不通过时就地提示并返回 null（与新增/编辑共用同一套规则）。
+  buildRecordPayload: function () {
+    var sid = this.data.formSkillIds[this.data.formSkillIndex];
+    if (!sid) { wx.showToast({ title: '先选一项技能', icon: 'none' }); return null; }
+    var wroteContent = this.data.formContent.trim();
+    var wroteNote = this.data.formNote.trim();
+    if (!wroteContent && !wroteNote) { wx.showToast({ title: '写一句练了什么', icon: 'none' }); return null; }
+    var minutes = parseInt(this.data.formDuration, 10);
+    if (isNaN(minutes) || minutes < 0) minutes = 0;
+    var date = this.data.formDate || store.todayStr();
+    if (date > store.todayStr()) { wx.showToast({ title: '不能记到未来的日期', icon: 'none' }); return null; }
+    // 只写了心得时把它提升成内容：否则列表主文案会显示成"完成一次练习"，
+    // 用户写的那句话反而退成副文案。有内容时心得独立保留。
+    return {
+      skillId: sid,
+      content: wroteContent || wroteNote,
+      note: wroteContent ? wroteNote : '',
+      duration: minutes,
+      goalId: this.data.formGoalId,
+      date: date
+    };
   },
 
   goDetail: function (e) {
