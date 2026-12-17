@@ -9,7 +9,7 @@
 | 日期 | 2026-12-16 |
 | 状态 | 已评审通过（V1.0） |
 | 产品形态 | 微信小程序（原生），纯本地存储 |
-| 变更记录 | V1.0 首版：基于 grilling 决策树（Q1–Q6）与现有代码事实梳理；2026-12-16 补：RTM 补全至 16/16、M1–M3 可测性核对、旧版 PRD 加历史标注；2026-12-16 评审通过：M1/M2/M3 目标值拍板（≥5 项 / ≥4 周 / ≥1 次）、M3 保留并补导出计数、旧版 PRD 保留作验收底账；同日实施：M2 `activeWeeks`、M3 `exportCount` 落地并补测试；2026-12-16 追加决策：多端（小程序 / 网页版 / 手机端）**各自本地存储，不接后端**，见 15.6；2026-12-17 补录：小程序 AppID `wxb69de3db1bb80dc0`（用户 2026-12-14 提供）写入 13.3，依赖就绪度与 RK-02 同步更正 |
+| 变更记录 | V1.0 首版：基于 grilling 决策树（Q1–Q6）与现有代码事实梳理；2026-12-16 补：RTM 补全至 16/16、M1–M3 可测性核对、旧版 PRD 加历史标注；2026-12-16 评审通过：M1/M2/M3 目标值拍板（≥5 项 / ≥4 周 / ≥1 次）、M3 保留并补导出计数、旧版 PRD 保留作验收底账；同日实施：M2 `activeWeeks`、M3 `exportCount` 落地并补测试；2026-12-16 追加决策：多端（小程序 / 网页版 / 手机端）**各自本地存储，不接后端**，见 15.6；2026-12-17 补录：小程序 AppID `wxb69de3db1bb80dc0`（用户 2026-12-14 提供）写入 13.3，依赖就绪度与 RK-02 同步更正；2026-12-17 需求拓展：新增 FR-21（记录级变更时间与软删除，见 15.7，v1.1 预留，待评审），FR-22/FR-23 已定案待展开 |
 | 评审记录 | 第 1 轮通过（2026-12-16）：用户确认三项待拍板全部按建议值，见 15.5 |
 
 **事实来源**：本文档中的数字与结构均来自当前代码库（`skill-atlas-miniprogram`），非估算值处已注明。决策类结论来自 grilling 会话中用户确认的推荐答案。
@@ -175,6 +175,7 @@
 | FR-14 | 必须有文件镜像兜底 | Given 微信清理缓存，When 重开小程序，Then 从文件镜像恢复数据 |
 | FR-15 | 导出必须可回导 | Given 导出备份 JSON，When 导入，Then 旧版本备份经迁移后完整恢复 |
 | FR-16 | 损坏数据不得致崩 | Given Storage 数据损坏，When 启动，Then 自动从镜像恢复或补字段，不崩溃 |
+| FR-21 | 记录级变更时间与软删除必须落库（V1.1 预留，无用户可见变化） | Given 任意技能/子目标/练习记录/计划被修改或删除，When 写入完成，Then 被改记录刷新 `updatedAt`（删除时另写 `deletedAt`），其他记录字段不变；`deletedAt` 非空的记录不出现在任何列表、统计与派生视图中；详见 15.7 |
 
 ---
 
@@ -217,14 +218,15 @@
 
 | 实体 | 关键字段 | 说明 |
 |---|---|---|
-| skill | id/name/domain/group/goals/status/prereqIds/badge/badgeHistory | 技能主体 |
-| checkin | id/skillId/date/content/duration/note/goalId | 练习记录 |
-| plan | id/title/skillId/date/done | 计划 |
-| event | id/skillId/type/text | 成长流水（含 create/checkin/goal/plan/complete/reopen/remove） |
+| skill | id/name/domain/group/goals/status/prereqIds/badge/badgeHistory/**updatedAt/deletedAt** | 技能主体 |
+| goal（嵌入 goals[]） | id/text/done/**updatedAt/deletedAt** | 子目标；随技能编辑整体重写，FR-21 起保留软删项 |
+| checkin | id/skillId/date/content/duration/note/goalId/**updatedAt/deletedAt** | 练习记录 |
+| plan | id/title/skillId/date/done/**updatedAt/deletedAt** | 计划 |
+| event | id/skillId/type/text/date/time | 成长流水（含 create/checkin/goal/plan/complete/reopen/remove）；追加型不可变日志，**不纳入 FR-21** |
 | badges | 8 枚成就印 + category/tier/earnedAt | 成就印 |
 | state.exportCount | number（默认 0） | 导出备份累计次数，M3 计数来源；仅复制成功时自增，恢复示例/清空不清 |
 
-Schema 版本：v3（迁移自动补字段，兼容旧数据与备份导入）。
+Schema 版本：v3。**FR-21 落地时升 v4**（旧记录补 `updatedAt`=迁移时刻、`deletedAt`=''；字段齐全的 v4 数据迁移应无变更）。
 
 ### 10.2 最小数据能力（本期）
 
@@ -335,10 +337,11 @@ Schema 版本：v3（迁移自动补字段，兼容旧数据与备份导入）�
 | FR-18 | 7.1 | pages/skill-form 两级领域选择（onGroupTap / onDomainChange / onDomainPick） | catalog-common.test.js, form-template.test.js |
 | FR-19 | 7.1 | pages/skill-form 常用技能库弹层 + store.addSkill(commonId/aliases) | catalog-common.test.js |
 | FR-20 | 7.1 | utils/atlas-view.searchNodes(aliases) | catalog-common.test.js, catalog.test.js |
+| FR-21 | 7.2、15.7 | 待实施：rules.migrateState（schema v4 补 updatedAt/deletedAt）、store 写路径与读取过滤（软删除） | 待补（建议新增更新至 store-deep/rules 测试；落地时回填） |
 | 概念区分 | 三、七 | utils/concepts.js | concepts.test.js |
 | M1/M2/M3 指标 | 2.3、10.2 | stats.doneSkills / rules.activeWeeks / store.recordExport | metrics.test.js |
 
-> 全表 17/17 覆盖，无空位（17 条 FR 各有代码落点与测试文件；FR-03 与 FR-02 共用练习页测试）。
+> 全表 17/17 覆盖，无空位（17 条 FR 各有代码落点与测试文件；FR-03 与 FR-02 共用练习页测试）。FR-21 为 2026-12-17 新增的 v1.1 预留需求，代码与测试落点待实施后回填。
 
 ### 15.2 决策记录（grilling Q1–Q6）
 
@@ -408,3 +411,122 @@ Schema 版本：v3（迁移自动补字段，兼容旧数据与备份导入）�
 ---
 
 **文档状态**：已评审通过（V1.0，2026-12-16 第 1 轮；同日 15.6 追加多端本地存储决策）。评审结论与实施记录见 15.5；后续变更按变更评估走，不轻易破 Q4「锁死 9 页」。
+
+---
+
+### 15.7 FR-21 需求详解 · 记录级变更时间与软删除（2026-12-17 新增，待评审）
+
+> 状态：**需求已定稿，待评审/待排期**；本轮只出需求，未改代码。来源：2026-12-17 用户提问「后续加入后端会不会很麻烦」→ 评估结论「4 项低成本预留」→ 用户确认「同意，写进 FR-21 到 FR-23，先出 FR-21」。FR-22（状态版本与设备标识）、FR-23（备份载荷 `exportedAt`）同批定案，本文只展开 FR-21。
+
+**一句话**：给每条**可变记录**记「最后一次改动时间」和「删除时间」，删除从物理删除改为打标记。**用户看不到任何变化**，这是为将来可能加入的同步/合并/多端增量准备的数据地基。
+
+#### 15.7.1 背景与目标
+
+**现状事实（代码核对，2026-12-17）**：
+
+| 事实 | 证据 |
+|---|---|
+| 可变记录无修改时间 | `skill` 只有 `createdAt: todayStr()`（store.js addSkill）；`checkin` / `plan` 无时间戳字段；`event` 只有 `date`/`time` |
+| 删除是物理删除 | `removeSkill` 用 `splice` + `filter` 级联清 `checkins`/`plans`（store.js:1049）；`removePlan` 用 `splice`（store.js:1226）；编辑技能时子目标数组整体重写，被删的子目标直接消失（store.js:1020） |
+| 后果 | 多端/后端同步时：无法判断哪端更新（缺修改时间）、删除无法传播（无删除标记，另一端会把已删数据再拉回）；冲突策略只能靠猜 |
+| 写入唯一关口 | 所有写路径走 `writeState(state)`（store.js:529），是统一打时间戳的天然入口 |
+
+**目标**：FR-21 落地后，任意一条可变记录都能回答三个问题——「最后一次改动是什么时候」「是否已被删除」「是不是从没改过（迁移补的）」。
+
+**不做**：本期不改任何页面与交互，不引入同步逻辑，不做 `deviceId`/`rev`（FR-22）、不改导出格式（FR-23）。
+
+#### 15.7.2 用户与场景
+
+- **目标用户**：当前单机用户 —— **无感知**，本需求不产生任何界面或流程变化（用户可见影响 = 0）。
+- **真正受益者是「未来的同步机制」**：冲突合并、增量拉取、删除传播、备份新旧判断都以这两个字段为前提。
+- 用户故事（内部视角）：
+
+> 作为未来的同步机制，我想要每条记录带 `updatedAt` 与 `deletedAt`，以便在两台设备都改过同一条数据时判断哪端更新、以及把「删除」也当成一次可传播的变更。
+
+#### 15.7.3 范围
+
+| 纳入 | 不纳入（本期不做） |
+|---|---|
+| `skills`、`skills[].goals`、`checkins`、`plans` 四条可变记录集合 | `events`：追加型不可变日志，天然只增不删，已有 `date`/`time`，不纳入 |
+| 删除改为软删除（写 `deletedAt`，读时过滤） | 任何同步/合并/冲突弹窗、`deviceId`/`rev`（FR-22） |
+| 迁移补齐旧记录字段（schema v3 → v4） | 导出/导入格式变更（FR-23） |
+| 删除后的视图/统计/派生过滤 | 回收站、撤销删除等 UI 功能（如需另立需求） |
+
+#### 15.7.4 功能规则（可测试）
+
+| # | 规则 | 说明 |
+|---|---|---|
+| R1 | 每条可变记录必须有 `updatedAt`（非空字符串） | 新建时 = 当前时间；旧数据迁移时 = 迁移时刻 |
+| R2 | 每条可变记录必须有 `deletedAt`（字符串，未删除为空串 `''`） | 删除即写入删除时刻，记录**保留在数组中** |
+| R3 | 修改操作只刷新**被改记录**的 `updatedAt` | 编辑技能只改技能本身与其被改的子目标；未动的记录时间不变，避免「改一条全表都像刚改过」 |
+| R4 | 删子目标不直接移除，标记该子目标 `deletedAt` 非空 | 与技能删除同一口径，统一软删 |
+| R5 | 删除技能 = 标记技能本身 + 级联标记其 `checkins`/`plans` 的 `deletedAt` | 与现 FR-12 行为等价：外部看到的效果仍是「一并清除」；`events` 照旧保留 |
+| R6 | 所有读取路径必须过滤 `deletedAt` 非空记录 | 列表、搜索、统计（`computeStats`）、视图派生、徽章/成就计算一律视同不存在 |
+| R7 | 导入旧备份（无新字段）走迁移补齐，行为不变 | 导入者若含已软删记录应被忽略 |
+| R8 | 规则本身可单测、可回滚 | 软删记录可从数组物理清理（提供一次性清理口径，不作默认） |
+
+#### 15.7.5 数据与口径
+
+- **时间格式**：沿用现有 `todayStr()` 口径的日期串或 ISO 时间串（二选一由研发定；**同一种即可**，验收只要求「非空、可比较、只增不减」）。产品侧不强制格式，避免过度设计。
+- **迁移**：schemaVersion `3 → 4`。旧记录补 `updatedAt` = 迁移时刻、`deletedAt` = `''`；已是 v4 且字段齐全时 `migrateState` 应 `changed === false`（与现 round-trip 约定一致）。
+- **兼容**：`packages/core/rules.js` 的 `migrateState` 为真源，小程序 `utils/` 为副本，改后须跑 `scripts/sync-core.js` 同步并过 `core-sync.test.js`。
+- **存储容量**：每条记录约增加 2 个字段（几十字节），当前数据量远低于 1MB 上限；软删记录长期累积的体积可忽略，若接近 80% 预警阈值再按 R8 物理清理。
+- **对现有指标的影响**：M1/M2/M3 与分组分布在过滤软删后仍应得出与今天相同的结果（种子数据校验）。
+
+#### 15.7.6 交互与视觉
+
+无。**不新增页面、不改任何 WXML/WXSS**，符合 Q4「锁死 9 页」；所有变化发生在数据层与规则层。
+
+#### 15.7.7 异常与边界
+
+| 场景 | 处理 |
+|---|---|
+| 旧备份缺 `updatedAt`/`deletedAt` | 迁移补默认值，不报错（R7） |
+| 删除不存在的记录 | 维持现行为：返回 `NOT_FOUND_OR_FORBIDDEN`，不写任何时间 |
+| 软删记录被直接编辑 | 视同不存在（过滤后查不到），不允许「复活」 |
+| 同一天内多次修改 | `updatedAt` 取最后时刻；同一天磁盘上允许相等（不要求唯一） |
+| 迁移中途失败 | 迁移为纯函数、幂等；失败不改原数据，下次读再补 |
+
+#### 15.7.8 验收标准（Given/When/Then，可被测试直接引用）
+
+- **AC-1 新建即带字段**：Given 新建一条技能/练习/计划，When 写入完成，Then 该记录 `updatedAt` 非空且 `deletedAt === ''`。
+- **AC-2 修改只动被改记录**：Given 技能 A 与技能 B 各有一条记录，When 只修改 A（如改名称或勾子目标），Then A 的 `updatedAt` 变化而 B 的完全不变。
+- **AC-3 删除为软删除**：Given 存在技能 S 且其有 2 条练习、1 条计划，When 删除 S，Then `state.skills` 中 S 仍在但 `deletedAt` 非空；对应练习与计划也 `deletedAt` 非空；`events` 保留；所有列表/统计不再包含它们（总练习数、已点亮数、分组分布与删除前一致）。
+- **AC-4 删子目标软删**：Given 技能有 3 个子目标，When 编辑删除其中 1 个，Then 被删子目标仍在原数组且 `deletedAt` 非空、其余 2 个 `updatedAt` 不变，界面只显示 2 个。
+- **AC-5 旧备份兼容**：Given 一份 schemaVersion=3 的旧备份（无新字段），When 导入，Then 全部记录补齐字段且内容与导入前一致，界面表现不变。
+- **AC-6 round-trip 幂等**：Given v4 且字段齐全的数据，When 再跑一次迁移，Then `changed === false` / `changes.length === 0`。
+- **AC-7 指标不变**：Given 内置种子，When 迁移到 v4 并过滤软删，Then `stats.doneSkills`、`stats.activeWeeks`、`exportCount`、分组分布与迁移前一致（由测试锁定）。
+- **AC-8 无页面回归**：Given 全套端到端冒烟，When FR-21 落地后重跑，Then 52 条断言仍全部通过、无脚本错误。
+
+#### 15.7.9 优先级与理由
+
+| 项 | 值 |
+|---|---|
+| 优先级 | **Must（v1.1 预留）** |
+| 理由 | 成本低（数据层局部改动 + 迁移 + 测试），收益是「将来上后端不返工」；不做的话历史数据无法回填真实修改时间，冲突判断会失真，届时还要再做一次全量迁移 |
+| 成本估算 | 约 1–2 人日（数据层 + 迁移 + 测试，估算，非承诺） |
+
+#### 15.7.10 风险与依赖
+
+| 风险/依赖 | 说明 | 应对 |
+|---|---|---|
+| 与测试中的版本断言冲突 | 多处断言写死 `schemaVersion === 3`（rules.test.js、store-deep.test.js），升 v4 需同步改断言并补迁移测试 | 改测试属预期改动，评审时确认 |
+| 语义偷跑 | 软删记录留在数组里，若漏掉某处过滤会导致「删了还出现」 | R6 收敛读取入口 + AC-3 覆盖统计与列表；`deriveNodes`/`computeStats` 加过滤 |
+| 多端副本漂移 | 规则在 `packages/core/`，小程序 `utils/` 是副本 | 改完跑 `sync-core.js` + `core-sync.test.js`（17 断言守字节一致） |
+| 数据体积 | 软删长期累积 | 远低于 1MB 上限；接近 80% 用 R8 清理口径 |
+
+#### 15.7.11 路线图中的位置
+
+| 版本 | 内容 | 状态 |
+|---|---|---|
+| v1.1 | **FR-21（本文）**、FR-22、FR-23 | FR-21 需求已出，待评审 |
+| v1.2 | 数据资产（导出 Markdown、导入差异预览、PWA 入口等） | 待排期 |
+| v2.0 | 云备份 / 同步（若启动，本需求即是其前置） | 仅当明确要求跨设备同步时触发 |
+
+#### 15.7.12 评审待确认项（≤3 问）
+
+1. `updatedAt` 用「日期串（YYYY-MM-DD）」还是「ISO 时间串」？建议 ISO（同一天内多次修改也能分辨先后），不影响任何界面。
+2. 软删记录默认永久保留、仅在容量接近阈值时物理清理，是否接受？
+3. `events` 确认不纳入（它是追加型日志，删除已用 `remove` 事件留痕），是否同意？
+
+---
