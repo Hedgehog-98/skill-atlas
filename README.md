@@ -50,7 +50,7 @@ npm install
 npm run verify        # 静态检查 1569 项 + 22 套单测 992 项断言
 ```
 
-用微信开发者工具打开 `apps/miniprogram` 即可预览（AppID 见 `project.config.json`，当前为他人归属的测试 AppID，真机预览前需换成本人 AppID）。
+用微信开发者工具打开 `apps/miniprogram` 即可预览。**小程序 AppID：`wxb69de3db1bb80dc0`**（用户 2026-12-14 提供，已写入 `apps/miniprogram/project.config.json` 的 `appid` 字段，从 `touristappid` 改来）。导入时需用该 AppID 对应的小程序管理员/开发者微信扫码登录，才可真机预览与上传；若上传返回 `41002 appid missing`，是当前登录账号下该 AppID 的主体/权限问题（详见 PRD 13.1 与 13.3）。
 
 > **路径说明**：`docs/` 下部分历史文档写于 2026-12-14 迁仓前，其中的 `skill-atlas-miniprogram/` 指的就是现在的 `apps/miniprogram/`，原文保留未改（历史事实不篡改）。
 
@@ -68,6 +68,6 @@ npm run verify        # 静态检查 1569 项 + 22 套单测 992 项断言
 ## 约定
 
 - **数据只存本机**：纯离线，无后端、无账号；换设备前用「我的 → 导出备份」手动备份。
-- **不改领域 / 分组 id**：9 个 domain、8 个 group 的 id 已写进用户数据与备份，改 id 需迁移。
+- **不改领域 / 分组 id**：25 个 domain、9 个 group 的 id 已写进用户数据与备份，改 id 需迁移（2026-12-17 由 9 领域 / 8 分组扩展而来，旧 id 保留）。
 - **不自行创造素材**：插画类素材留给设计侧，代码只用几何线与现有器具母版。
 - **打包体积防线**：`scripts/check.js` 第 17 类规则会拦根目录的设计/文档文件，并校验 `packOptions.ignore` 齐全。
