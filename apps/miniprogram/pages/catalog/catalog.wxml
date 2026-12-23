@@ -6,6 +6,18 @@
     <text class="catalog-count">共 {{totalCount}} 项</text>
   </view>
 
+  <!-- FR-29：常驻「发现技能」区（方案 B：不加底部 Tab）。先练后建档 -->
+  <view class="discover-banner">
+    <text class="kicker">发现技能 · 不用先建档</text>
+    <text class="discover-title">挑一件今天能上手的事</text>
+    <text class="discover-desc">内置 {{commonCount}} 条精选，预览子目标后加入图谱，或直接试练一次</text>
+    <view class="scene-row">
+      <view class="scene-chip {{activeScene === 'today' ? 'on' : ''}}" data-id="today" bindtap="onSceneTap" hover-class="pressed" hover-stay-time="80">今天想动手</view>
+      <view class="scene-chip {{activeScene === 'quick' ? 'on' : ''}}" data-id="quick" bindtap="onSceneTap" hover-class="pressed" hover-stay-time="80">5 分钟上手</view>
+      <view class="scene-chip {{activeScene === 'solo' ? 'on' : ''}}" data-id="solo" bindtap="onSceneTap" hover-class="pressed" hover-stay-time="80">一个人练</view>
+    </view>
+  </view>
+
   <!-- 搜索框：与全局输入框同形 -->
   <view class="field">
     <view class="field-box field-pick">
@@ -50,23 +62,56 @@
     <text class="result-reset" wx:if="{{hasFilter && activeQuick !== 'lib'}}" bindtap="onReset" hover-class="pressed">清除筛选</text>
   </view>
 
-  <!-- 常用技能库：按分组列出 70 条精选，点一条进新建表单带入骨架 -->
+  <!-- FR-29 发现技能：9 组 + 组内领域两级筛选，卡片直接预览子目标 -->
   <block wx:if="{{activeQuick === 'lib'}}">
-    <view class="group" wx:for="{{commonGroups}}" wx:for-item="section" wx:key="group">
+    <view class="group">
       <view class="group-head">
-        <view class="group-dot" style="background:{{section.color}}"></view>
-        <text class="group-name">{{section.name}}</text>
-        <text class="group-count">{{section.items.length}}</text>
+        <text class="group-name">按分组挑</text>
+        <text class="group-count">{{commonCount}} 条精选</text>
       </view>
-      <view class="common-row" wx:for="{{section.items}}" wx:for-item="item" wx:key="id"
-            data-id="{{item.id}}" bindtap="goFormCommon" hover-class="pressed-soft" hover-stay-time="80">
-        <view class="common-row-main">
-          <text class="common-row-name">{{item.name}}</text>
-          <text class="common-row-meta">{{item.domainName}} · {{item.levelGoal}}</text>
+      <view class="group-chip-wrap">
+        <view class="group-chip {{libGroup === 'all' ? 'on' : ''}}" data-id="all" bindtap="onLibGroupTap" hover-class="pressed" hover-stay-time="80">全部</view>
+        <view class="group-chip {{libGroup === item.id ? 'on' : ''}}" wx:for="{{groups}}" wx:for-item="item" wx:key="id"
+              data-id="{{item.id}}" bindtap="onLibGroupTap" hover-class="pressed" hover-stay-time="80">
+          <view class="group-chip-dot" style="background:{{item.color}}"></view>
+          <text>{{item.name}}</text>
         </view>
-        <text class="common-row-goal">{{item.goal}}</text>
       </view>
     </view>
+
+    <view class="group" wx:if="{{libDomains.length > 0}}">
+      <view class="group-head">
+        <text class="group-name">组内领域</text>
+        <text class="group-count">{{libCards.length}} 条</text>
+      </view>
+      <view class="domain-chip-wrap">
+        <view class="domain-chip {{libDomain === 'all' ? 'on' : ''}}" data-id="all" bindtap="onLibDomainTap" hover-class="pressed" hover-stay-time="80">全部领域</view>
+        <view class="domain-chip {{libDomain === item.id ? 'on' : ''}}" wx:for="{{libDomains}}" wx:for-item="item" wx:key="id"
+              data-id="{{item.id}}" bindtap="onLibDomainTap" hover-class="pressed" hover-stay-time="80">{{item.name}}</view>
+      </view>
+    </view>
+
+    <view class="common-card" wx:for="{{libCards}}" wx:for-item="item" wx:key="id">
+      <view class="common-card-head">
+        <text class="common-card-name">{{item.name}}</text>
+        <text class="common-card-meta" style="color:{{item.groupColor}}">{{item.domainName}} · {{item.levelGoal}}</text>
+      </view>
+      <text class="common-card-goal">{{item.goal}}</text>
+      <view class="common-goals" wx:if="{{item.goals.length > 0}}">
+        <text class="common-goal-line" wx:for="{{item.goals}}" wx:for-item="goal" wx:key="*this">· {{goal}}</text>
+      </view>
+      <view class="v2-btn-row common-card-actions">
+        <view class="v2-btn solid small" data-id="{{item.id}}" bindtap="onCommonAdd" hover-class="pressed" hover-stay-time="80">加入我的图谱</view>
+        <view class="v2-btn ghost small" data-id="{{item.id}}" bindtap="onCommonTrial" hover-class="pressed" hover-stay-time="80">先试练 ›</view>
+      </view>
+    </view>
+
+    <view class="empty-card" wx:if="{{libCards.length === 0}}">
+      <text class="empty-title">这个条件下没有精选</text>
+      <text class="empty-desc">换个分组或场景看看</text>
+      <view class="empty-seed" bindtap="onDiscoverAll" hover-class="pressed">查看全部 {{commonCount}} 条精选</view>
+    </view>
+    <view class="discover-more" wx:else bindtap="onDiscoverAll" hover-class="pressed" hover-stay-time="80">查看全部 {{commonCount}} 条精选 ›</view>
   </block>
 
   <!-- 分组目录（常用库视图下不显示技能目录） -->

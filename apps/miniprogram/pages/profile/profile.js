@@ -32,6 +32,13 @@ Page({
     levelRows: [],
     expRules: [],
     domainDist: null,
+    // V2.0：成就印概览 + 成长卡片 / 技能配方（Q3：仅本地生成文本）
+    awardCount: 0,
+    sealList: [],
+    showRecipe: false,
+    recipeSkillNames: [],
+    recipeSkillIndex: 0,
+    recipeText: '',
     // 容量：只在接近微信单 key 1MB 上限时才说。平时不显示——
     // "已用 3%" 是纯噪音，用户既不关心也无从行动。
     storage: null,
@@ -48,8 +55,22 @@ Page({
     // 领域能力分布：技能只在 decorateState 里带 group，deriveNodes 才是页面通用形态。
     // 这里直接用 decorateSkill 的结果（d.skills 已带 group），省一次派生。
     var nodes = view.deriveNodes(d.skills);
+    var badges = (d.badges || []).filter(function (b) { return b.kind === 'achievement'; });
+    var awardCount = 0;
+    for (var bi = 0; bi < badges.length; bi++) if (badges[bi].earned) awardCount++;
+    function catEarned(cat) {
+      for (var k = 0; k < badges.length; k++) if (badges[k].category === cat && badges[k].earned) return true;
+      return false;
+    }
+    var sealList = [
+      { glyph: '初', name: '起步', lit: catEarned('start') },
+      { glyph: '恒', name: '坚持', lit: catEarned('persist') },
+      { glyph: '伍', name: '点亮', lit: catEarned('light') },
+      { glyph: '专', name: '精进', lit: catEarned('depth') }
+    ];
     this.setData({
       profile: d.profile, stats: d.stats,
+      awardCount: awardCount, sealList: sealList,
       level: d.stats.level, nextLevel: d.stats.nextLevel,
       // 等级行：不再渲染 emoji，改成「见习者 · 二级」
       levelText: this.levelLine(d.stats.level, d.stats.levelIndex || 0),
@@ -234,6 +255,49 @@ Page({
     wx.showModal({
       title: '清空所有数据', content: '此操作不可恢复，确认清空全部技能与记录？', confirmColor: themeApply.confirmColor(),
       success: function (r) { if (r.confirm) { store.clearAll(); self.refresh(); wx.showToast({ title: '已清空', icon: 'none' }); } }
+    });
+  },
+
+  // Q3：成长卡片与配方仅本地生成纯文本（不含心得），由用户自行发送
+  onGrowthCard: function () {
+    var res = store.buildGrowthCard();
+    if (res.error) { wx.showToast({ title: '生成失败', icon: 'none' }); return; }
+    wx.setClipboardData({
+      data: res.data,
+      success: function () { wx.showToast({ title: '成长卡片已复制', icon: 'none' }); }
+    });
+  },
+
+  openRecipe: function () {
+    var nodes = view.deriveNodes(store.getState().data.skills);
+    if (!nodes.length) { wx.showToast({ title: '还没有技能可导出配方', icon: 'none' }); return; }
+    var names = [];
+    for (var i = 0; i < nodes.length; i++) names.push(nodes[i].name);
+    var first = store.buildRecipe(nodes[0].id);
+    this.setData({
+      showRecipe: true, recipeSkillNames: names, recipeSkillIndex: 0,
+      recipeText: first.data || ''
+    });
+  },
+
+  closeRecipe: function () { this.setData({ showRecipe: false }); },
+
+  onRecipeSkillChange: function (e) {
+    var idx = parseInt(e.detail.value, 10) || 0;
+    var nodes = view.deriveNodes(store.getState().data.skills);
+    var text = nodes[idx] ? (store.buildRecipe(nodes[idx].id).data || '') : '';
+    this.setData({ recipeSkillIndex: idx, recipeText: text });
+  },
+
+  confirmRecipe: function () {
+    var self = this;
+    if (!this.data.recipeText) { wx.showToast({ title: '先选一项技能', icon: 'none' }); return; }
+    wx.setClipboardData({
+      data: this.data.recipeText,
+      success: function () {
+        self.setData({ showRecipe: false });
+        wx.showToast({ title: '技能配方已复制', icon: 'none' });
+      }
     });
   },
 

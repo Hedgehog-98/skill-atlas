@@ -50,8 +50,8 @@ async function run(browser, label, viewport) {
 
   // 3. 打卡弹层 → 填写 → 提交
   const beforeTrace = await page.$$eval('.trace-dot.on', (els) => els.length);
-  const checkinBtn = await page.$('.action-bar .act-ghost');
-  ok(label + ' 详情页有打卡按钮', !!checkinBtn);
+  const checkinBtn = await page.$('.action-bar .act-checkin');
+  ok(label + ' 详情页有「记一次练习」按钮', !!checkinBtn);
   if (checkinBtn) {
     await checkinBtn.click();
     await page.waitForTimeout(200);

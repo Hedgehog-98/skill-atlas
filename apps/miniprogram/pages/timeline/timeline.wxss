@@ -1,5 +1,6 @@
 /* 流水头。骨架见 app.wxss .sheet */
 .sheet::before { background: #52697A; }
+.tl-title { display: block; font-size: 38rpx; font-weight: 800; color: #26241F; margin-top: 8rpx; }
 .chip-row { margin-top: 20rpx; }
 
 /* 流水：日期在左，条目用横线分隔，不用卡片 */
@@ -8,8 +9,18 @@
 .log-date { display: flex; align-items: baseline; margin-bottom: 4rpx; }
 .log-date-main { font-size: 26rpx; font-weight: 700; color: #26241F; }
 .log-date-count { font-size: 22rpx; color: #6B6558; margin-left: 10rpx; }
-.log-items { border-top: 1rpx solid #DCD5C4; }
+.log-items {
+  background: #FCFAF5; border: 2rpx solid #DCD5C4; border-radius: 12rpx;
+  padding: 6rpx 20rpx;
+}
 .log-item { display: flex; align-items: center; padding: 20rpx 0; border-bottom: 1rpx solid #EAE5D9; }
+.log-item:last-child { border-bottom: none; }
+.tl-summary {
+  background: #F7F4EC; border: 2rpx solid #DCD5C4; border-radius: 12rpx;
+  padding: 22rpx 24rpx; margin-top: 20rpx;
+}
+.tl-summary-title { display: block; font-size: 20rpx; letter-spacing: 4rpx; color: #6B6558; font-weight: 700; }
+.tl-summary-text { display: block; font-size: 24rpx; color: #3D3A33; line-height: 1.55; margin-top: 8rpx; }
 .log-mark {
   flex-shrink: 0; text-align: center;
   min-width: 84rpx; box-sizing: border-box;

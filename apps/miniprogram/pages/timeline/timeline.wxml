@@ -1,6 +1,8 @@
 <view class="{{themeClass}} page">
 
   <view class="sheet">
+    <text class="kicker">TIMELINE · 记录会自己长出来</text>
+    <text class="tl-title">成长时间线</text>
     <view class="sheet-head">
       <text class="sheet-kicker">流水</text>
       <text class="sheet-tag">{{totalEvents}} 条记录</text>
@@ -34,6 +36,11 @@
         </view>
       </view>
     </view>
+  </view>
+
+  <view class="tl-summary" wx:if="{{monthSummary && groups.length > 0}}">
+    <text class="tl-summary-title">{{monthSummary.title}}</text>
+    <text class="tl-summary-text">{{monthSummary.text}}</text>
   </view>
 
   <view class="empty-card" wx:else>

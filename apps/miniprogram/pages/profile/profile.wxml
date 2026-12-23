@@ -1,9 +1,11 @@
 <view class="{{themeClass}} page">
 
-  <!-- 版权页：像一本书最后一页，署名+印数+版本 -->
+  <!-- 我的档案：像一本书最后一页，署名+印数+版本 -->
   <view class="colophon">
+    <text class="kicker">PROFILE · 数据只在本机</text>
+    <text class="pf-title">我的档案</text>
     <view class="sheet-head">
-      <text class="sheet-kicker">版权页</text>
+      <text class="sheet-kicker">署名</text>
       <text class="sheet-tag">v{{version}}</text>
     </view>
 
@@ -53,7 +55,7 @@
     </view>
   </view>
 
-  <!-- 主指标：只讲一件事——点亮了几项、练了几天。其余数字退到下面。 -->
+  <!-- 概览卡：点亮数 + 三项可自证指标（对齐设计稿 04） -->
   <view class="block" wx:if="{{head && head.total > 0}}">
     <view class="head-stat">
       <view class="hs-main">
@@ -62,6 +64,12 @@
         <text class="hs-cap">项已点亮</text>
       </view>
       <text class="hs-sub">{{head.subText}}</text>
+      <view class="hs-line"></view>
+      <view class="hs-metrics">
+        <view class="hs-metric"><text class="hs-metric-num">{{stats.streak || 0}}</text><text class="hs-metric-cap">连续打卡天</text></view>
+        <view class="hs-metric"><text class="hs-metric-num">{{stats.totalCheckins || 0}}</text><text class="hs-metric-cap">累计练习次</text></view>
+        <view class="hs-metric"><text class="hs-metric-num">{{awardCount}}</text><text class="hs-metric-cap">成就印枚</text></view>
+      </view>
     </view>
   </view>
 
@@ -95,6 +103,19 @@
     <text class="dist-note">{{domainDist.touchedGroups}} 个分组有技能，{{domainDist.practice}} 次练习分布在 {{domainDist.list.length}} 类里</text>
   </view>
 
+  <!-- 成就印：四类各取一枚代表，已落印与未落印用实/灰两态区分 -->
+  <view class="block" wx:if="{{sealList.length > 0}}">
+    <text class="block-title">成就印</text>
+    <view class="seal-panel">
+      <view class="seal-row">
+        <view class="seal-col" wx:for="{{sealList}}" wx:key="name">
+          <view class="seal-face {{item.lit ? 'lit' : 'unlit'}}">{{item.glyph}}</view>
+          <text class="seal-name">{{item.name}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
   <view class="block">
     <text class="block-title">外观</text>
     <view class="theme-row">
@@ -120,6 +141,8 @@
   <view class="block">
     <text class="block-title">数据</text>
     <view class="table">
+      <view class="t-row t-link" bindtap="onGrowthCard" hover-class="pressed-soft" hover-stay-time="80"><text class="t-key">生成成长卡片</text><text class="t-arrow">›</text></view>
+      <view class="t-row t-link" bindtap="openRecipe" hover-class="pressed-soft" hover-stay-time="80"><text class="t-key">导出技能配方</text><text class="t-arrow">›</text></view>
       <view class="t-row t-link" bindtap="onExport" hover-class="pressed-soft" hover-stay-time="80"><text class="t-key">导出备份</text><text class="t-arrow">›</text></view>
       <view class="t-row t-link" bindtap="openImport" hover-class="pressed-soft" hover-stay-time="80"><text class="t-key">导入备份</text><text class="t-arrow">›</text></view>
       <view class="t-row t-link" bindtap="onReset" hover-class="pressed-soft" hover-stay-time="80"><text class="t-key">恢复示例</text><text class="t-arrow">›</text></view>
@@ -228,6 +251,32 @@
       <view class="sheet-btn ghost" bindtap="closeImport" hover-class="pressed" hover-stay-time="80">取消</view>
       <view class="sheet-btn {{importText ? 'solid' : 'disabled'}}" wx:if="{{!importPreview}}" bindtap="onImportPreview" hover-class="pressed" hover-stay-time="80">预览差异</view>
       <view class="sheet-btn solid" wx:else bindtap="confirmImport" hover-class="pressed" hover-stay-time="80">覆盖导入</view>
+    </view>
+  </view>
+</view>
+
+<!-- Q3：导出技能配方（仅本地纯文本，不含心得） -->
+<view class="{{themeClass}} mask" wx:if="{{showRecipe}}" bindtap="closeRecipe">
+  <view class="sheet-panel" catchtap="noop">
+    <view class="sheet-grip"></view>
+    <text class="sheet-title">导出技能配方</text>
+    <text class="sheet-sub">只含名称、领域、目标与子目标，不含练习心得</text>
+
+    <view class="field">
+      <text class="field-label">选择技能</text>
+      <picker mode="selector" range="{{recipeSkillNames}}" value="{{recipeSkillIndex}}" bindchange="onRecipeSkillChange">
+        <view class="field-box field-pick">
+          <text class="field-pick-val">{{recipeSkillNames[recipeSkillIndex]}}</text>
+          <text class="field-pick-arrow">▾</text>
+        </view>
+      </picker>
+    </view>
+
+    <view class="recipe-preview">{{recipeText}}</view>
+
+    <view class="sheet-actions">
+      <view class="sheet-btn ghost" bindtap="closeRecipe" hover-class="pressed" hover-stay-time="80">取消</view>
+      <view class="sheet-btn solid" bindtap="confirmRecipe" hover-class="pressed" hover-stay-time="80">复制配方</view>
     </view>
   </view>
 </view>

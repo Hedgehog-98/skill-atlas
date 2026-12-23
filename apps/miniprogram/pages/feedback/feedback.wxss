@@ -1,0 +1,39 @@
+/* 07 练完即时反馈：49 格 +1 / 连续天数 / 转正卡 / 回流区 */
+.fb-head { margin: 20rpx 0 24rpx; }
+.fb-title { display: block; font-size: 40rpx; font-weight: 800; color: #26241F; margin-top: 10rpx; }
+
+.fb-card {
+  background: #FCFAF5; border: 2rpx solid #DCD5C4; border-radius: 12rpx;
+  padding: 28rpx; margin-bottom: 20rpx;
+}
+.fb-grid-row { display: flex; align-items: center; justify-content: space-between; }
+.fb-grid { display: flex; flex-wrap: wrap; width: 220rpx; flex-shrink: 0; gap: 4rpx; }
+.fb-cell { width: 28rpx; height: 28rpx; }
+.fb-dot { width: 100%; height: 100%; border-radius: 4rpx; background: #F0EBDE; border: 1rpx solid #E4DED0; }
+.fb-dot.on { background: var(--accent); border-color: var(--accent-deep); }
+.fb-dot.fresh { border: 3rpx solid #26241F; }
+.fb-dot.preview { background: var(--accent-tint); border: 3rpx solid var(--accent); }
+.fb-stat { display: flex; flex-direction: column; align-items: center; flex: 1; }
+.fb-streak { font-size: 34rpx; font-weight: 800; color: var(--accent); }
+.fb-stat-cap { font-size: 20rpx; color: #6B6558; margin-top: 8rpx; }
+
+.fb-line { height: 1rpx; background: #EAE5D9; margin: 24rpx 0; }
+.fb-prog-row { margin: 14rpx 0; }
+.fb-prog-label { display: block; font-size: 20rpx; letter-spacing: 3rpx; color: #6B6558; font-weight: 700; }
+.fb-prog-text { display: block; font-size: 24rpx; color: #3D3A33; line-height: 1.55; margin-top: 6rpx; }
+
+.conv-card {
+  background: #F7F4EC; border: 2rpx solid #DCD5C4; border-radius: 12rpx;
+  padding: 24rpx 26rpx; margin-bottom: 20rpx;
+}
+.conv-text { display: block; font-size: 24rpx; color: #3D3A33; line-height: 1.6; margin-top: 10rpx; }
+.conv-actions { margin-top: 18rpx; }
+.conv-alt { flex: 0 0 180rpx; }
+
+.fb-more {
+  background: #FCFAF5; border: 2rpx solid #DCD5C4; border-radius: 12rpx;
+  padding: 24rpx 26rpx; margin-bottom: 20rpx;
+}
+.fb-more-label { display: block; font-size: 20rpx; letter-spacing: 4rpx; color: #6B6558; font-weight: 700; margin-bottom: 16rpx; }
+.fb-more-note { display: block; font-size: 20rpx; color: #8C8474; margin-top: 14rpx; line-height: 1.5; }
+.fb-foot { display: block; font-size: 20rpx; color: #8C8474; text-align: center; padding: 10rpx 0 30rpx; }

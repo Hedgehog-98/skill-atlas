@@ -37,6 +37,9 @@ coverage/
 # 临时
 *.tmp
 
+# WorkBuddy 画布附属元数据（非交付物）
+*.miora
+
 # 美图设计室 CLI 的交付缓存（本地状态）
 .designkit-history-delivery/
 

@@ -1,16 +1,19 @@
-/* 器材说明书：一个器具 + 参数列表。骨架见 app.wxss .sheet */
-.sheet { padding-bottom: 8rpx; }
+/* 技能头部卡：名称 + 状态一行，目标一句，器具与三行注解横排 */
+.sheet { padding-bottom: 20rpx; }
 .sheet::before { background: var(--accent); }
-.sheet-figure { display: flex; justify-content: center; padding: 10rpx 0 4rpx; }
-.sheet-motif { width: 320rpx; height: 320rpx; }
-.sheet-name { display: block; font-size: 44rpx; font-weight: 800; color: #26241F; margin-top: 6rpx; }
-.sheet-tags { margin-top: 12rpx; }
+.sheet-title-row { display: flex; align-items: center; justify-content: space-between; gap: 12rpx; margin-top: 14rpx; }
+.sheet-name { font-size: 40rpx; font-weight: 800; color: #26241F; flex: 1; min-width: 0; }
+.sheet-tags { flex-shrink: 0; }
+.sheet-goal { display: block; font-size: 24rpx; color: #5F594D; line-height: 1.5; margin-top: 8rpx; }
+.sheet-spec { display: flex; align-items: center; gap: 20rpx; margin-top: 16rpx; }
+.sheet-figure { flex-shrink: 0; display: flex; align-items: center; justify-content: center; width: 124rpx; height: 124rpx; }
+.sheet-motif { width: 112rpx; height: 112rpx; }
 
-.param-list { margin-top: 20rpx; border-top: 1rpx solid #EAE5D9; }
-.param { display: flex; align-items: flex-start; padding: 16rpx 0; border-bottom: 1rpx dashed #EAE5D9; }
+.param-list { flex: 1; min-width: 0; padding-left: 20rpx; border-left: 1rpx solid #EAE5D9; }
+.param { display: flex; align-items: flex-start; padding: 6rpx 0; border-bottom: 1rpx dashed #EAE5D9; }
 .param:last-child { border-bottom: none; }
-.param-key { width: 140rpx; flex-shrink: 0; font-size: 22rpx; color: var(--accent); font-weight: 700; }
-.param-val { flex: 1; font-size: 27rpx; color: #3D3A33; line-height: 1.5; }
+.param-key { width: 116rpx; flex-shrink: 0; font-size: 20rpx; color: #6B6558; }
+.param-val { flex: 1; font-size: 24rpx; color: #3D3A33; line-height: 1.45; font-weight: 700; }
 
 .card { background: #FCFAF5; border: 2rpx solid #DCD5C4; border-radius: 12rpx; padding: 28rpx; margin-top: 20rpx; }
 .card-label { font-size: 26rpx; font-weight: 700; color: #26241F; display: block; margin-bottom: 18rpx; }
@@ -49,6 +52,7 @@
 .act-btn { flex: 1; text-align: center; padding: 24rpx 0; border-radius: 8rpx; font-size: 27rpx; font-weight: 700; }
 .act-ghost { background: #F4F1E9; color: #3D3A33; border: 1rpx solid #E2DCCB; }
 .act-primary { background: var(--accent); color: #FCFAF5; flex: 1.4; }
+.act-checkin { flex: 1.6; }
 /* 删除：不给底色，只给文字。它是低频且不可逆的操作，
    不该和「打卡」占同样的视觉面积——原来四个按钮等宽等色，最危险的那个最显眼也不对。 */
 .act-quiet { flex: 0 0 auto; padding: 24rpx 8rpx; font-size: 24rpx; font-weight: 400; color: #8C8474; }
@@ -64,16 +68,15 @@
 .trace-head { display: flex; justify-content: space-between; align-items: baseline; }
 .trace-head .card-label { margin-bottom: 0; }
 .trace-num { font-size: 22rpx; color: #5F594D; }
-/* 练习痕迹：占满整行、7 列。格子无间隙，相邻格边框叠成一道线，
-   连成一整块日历砖——断档才看得出来"整整两周是空的"。
-   宽度用固定 rpx 而非 14.2857%：7 份百分比累加不足 100%，
-   rpx→px 取整后第 7 格会被挤到下一行（实测 6 列 × 8 行）。 */
-/* 卡片内宽实测 642rpx（页 750 − 页边距 48 − 卡片内距 56 − 边框 4），
-   7 × 91 = 637rpx 正好铺满且不会换行。 */
-.trace-grid { display: flex; flex-wrap: wrap; margin-top: 16rpx; width: 637rpx; }
-.trace-cell { width: 91rpx; height: 56rpx; display: flex; box-sizing: border-box; }
+/* 练习痕迹：7×7 方格靠左，右侧放天数。固定 7×34=238rpx，不用长小数百分比 */
+.trace-body { display: flex; align-items: flex-end; justify-content: space-between; margin-top: 16rpx; }
+.trace-grid { display: flex; flex-wrap: wrap; width: 238rpx; flex-shrink: 0; }
+.trace-cell { width: 34rpx; height: 32rpx; display: flex; box-sizing: border-box; }
 .trace-dot { flex: 1; background: #F0EBDE; border: 1rpx solid #E4DED0; box-sizing: border-box; }
 .trace-dot.on { background: var(--accent); border-color: var(--accent-deep); }
+.trace-side { flex: 1; display: flex; flex-direction: column; align-items: flex-end; }
+.trace-side-num { font-size: 48rpx; font-weight: 800; color: var(--accent); line-height: 1; }
+.trace-side-cap { font-size: 20rpx; color: #6B6558; margin-top: 6rpx; }
 
 /* 练习记录全屏入口：最近 5 条只是摘要，完整历史另开一页 */
 .trace-more {

@@ -1,28 +1,32 @@
 <view class="{{themeClass}} page" wx:if="{{skill}}">
 
-  <!-- 器材说明书：器具在上，三行参数在下 -->
+  <!-- 技能头部卡：名称与状态一行，目标一句，器具与三行注解横排（对齐设计稿 02） -->
   <view class="sheet">
     <view class="sheet-head">
       <text class="sheet-kicker">器材</text>
       <text class="sheet-tag">{{skill.domainName}} · {{skill.levelGoal}}</text>
     </view>
 
-    <view class="sheet-figure">
-      <image class="sheet-motif" src="{{skill.motifSrc}}" mode="aspectFit" />
+    <view class="sheet-title-row">
+      <text class="sheet-name">{{skill.name}}</text>
+      <view class="sheet-tags">
+        <text class="state-chip state-{{skill.viewStatus === 'done' ? 'done' : (skill.viewStatus === 'locked' ? 'locked' : 'active')}}">
+          {{skill.isDone ? '已点亮' : (skill.isLocked ? '未解锁' : '学习中')}}
+        </text>
+      </view>
     </view>
-
-    <text class="sheet-name">{{skill.name}}</text>
-    <view class="sheet-tags">
-      <text class="state-chip state-{{skill.viewStatus === 'done' ? 'done' : (skill.viewStatus === 'locked' ? 'locked' : 'active')}}">
-        {{skill.isDone ? '已点亮' : (skill.isLocked ? '未解锁' : '学习中')}}
-      </text>
-    </view>
+    <text class="sheet-goal" wx:if="{{skill.goal}}">{{skill.goal}}</text>
 
     <!-- 参数：把子目标当成器材上的三个可调项 -->
-    <view class="param-list">
-      <view class="param" wx:for="{{annotations}}" wx:key="key">
-        <text class="param-key">{{item.label}}</text>
-        <text class="param-val">{{item.text}}</text>
+    <view class="sheet-spec">
+      <view class="sheet-figure">
+        <image class="sheet-motif" src="{{skill.motifSrc}}" mode="aspectFit" />
+      </view>
+      <view class="param-list">
+        <view class="param" wx:for="{{annotations}}" wx:key="key">
+          <text class="param-key">{{item.label}}</text>
+          <text class="param-val">{{item.text}}</text>
+        </view>
       </view>
     </view>
   </view>
@@ -46,9 +50,15 @@
       <text class="card-label">练习痕迹</text>
       <text class="trace-num">{{traceDone}} 天 / 近 7 周</text>
     </view>
-    <view class="trace-grid">
-      <view class="trace-cell" wx:for="{{trace}}" wx:for-item="cell" wx:key="date">
-        <view class="trace-dot {{cell.on ? 'on' : ''}}"></view>
+    <view class="trace-body">
+      <view class="trace-grid">
+        <view class="trace-cell" wx:for="{{trace}}" wx:for-item="cell" wx:key="date">
+          <view class="trace-dot {{cell.on ? 'on' : ''}}"></view>
+        </view>
+      </view>
+      <view class="trace-side">
+        <text class="trace-side-num">{{traceDone}}</text>
+        <text class="trace-side-cap">天点亮</text>
       </view>
     </view>
     <!-- 最近 5 条只是摘要，完整历史进全屏页看——这里不放"展开更多"，
@@ -115,10 +125,10 @@
      没有主次——用户不知道这里该点哪个。改成：一个主操作（点亮/重开）+
      两个次操作 + 「删除」退成纯文字，不再和次操作抢位置。 -->
 <view class="{{themeClass}} action-bar" wx:if="{{skill}}">
-  <view class="act-btn act-ghost" bindtap="onCheckin" hover-class="pressed" hover-stay-time="80">打卡</view>
+  <view class="act-btn act-primary act-checkin" bindtap="onCheckin" hover-class="pressed" hover-stay-time="80">记一次练习</view>
+  <view class="act-btn act-ghost" wx:if="{{!skill.isDone && !skill.isLocked}}" bindtap="onComplete" hover-class="pressed" hover-stay-time="80">点亮</view>
+  <view class="act-btn act-ghost" wx:if="{{skill.isDone}}" bindtap="onReopen" hover-class="pressed" hover-stay-time="80">重新开启</view>
   <view class="act-btn act-ghost" bindtap="onEdit" hover-class="pressed" hover-stay-time="80">编辑</view>
-  <view class="act-btn act-primary" wx:if="{{!skill.isDone && !skill.isLocked}}" bindtap="onComplete" hover-class="pressed" hover-stay-time="80">点亮</view>
-  <view class="act-btn act-primary" wx:if="{{skill.isDone}}" bindtap="onReopen" hover-class="pressed" hover-stay-time="80">重新开启</view>
   <view class="act-btn act-quiet" bindtap="onDelete" hover-class="pressed" hover-stay-time="80">删除</view>
 </view>
 

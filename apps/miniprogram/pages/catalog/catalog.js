@@ -18,6 +18,12 @@ Page({
     frequentCount: 0,
     commonGroups: [],
     commonCount: 0,
+    // V2.0 发现技能（FR-29）：9 组 + 组内领域两级筛选、子目标预览卡片
+    activeScene: '',
+    libGroup: 'life',
+    libDomain: 'all',
+    libDomains: [],
+    libCards: [],
     groups: [],
     statusTabs: [],
     sections: [],
@@ -53,6 +59,42 @@ Page({
       });
     }
     var commonSections = view.groupNodes(commonRaw, groups);
+
+    // V2.0 发现技能：给 70 条补上子目标预览与分组色，按 组 → 领域 → 场景 过滤
+    var SOLO_DOMAINS = { life: 1, cooking: 1, home: 1, health: 1, garden: 1, pet: 1,
+      sports: 1, fitness: 1, art: 1, music: 1, handcraft: 1, writing: 1, language: 1 };
+    var groupColorMap = {};
+    for (var g0 = 0; g0 < groups.length; g0++) groupColorMap[groups[g0].id] = groups[g0].color;
+    var libAll = [];
+    for (var c1 = 0; c1 < commonAll.length; c1++) {
+      var cs1 = commonAll[c1];
+      var dom1 = null;
+      for (var dj1 = 0; dj1 < (d.domains || []).length; dj1++) if (d.domains[dj1].id === cs1.domain) dom1 = d.domains[dj1];
+      var grp = dom1 ? dom1.group : 'other';
+      libAll.push({
+        id: cs1.id, name: cs1.name, domain: cs1.domain, group: grp,
+        domainName: dom1 ? dom1.name : '其他', groupColor: groupColorMap[grp] || '#7B7669',
+        levelGoal: cs1.levelGoal, goal: cs1.goal,
+        goals: (cs1.goals || []).slice(0, 2), aliases: (cs1.aliases || []).slice()
+      });
+    }
+    var libGroup = this.data.libGroup;
+    var libDomain = this.data.libDomain;
+    var activeScene = this.data.activeScene;
+    var libDomains = [], domainSeen = {};
+    var libCards = [];
+    for (var c2 = 0; c2 < libAll.length; c2++) {
+      var item = libAll[c2];
+      if (libGroup !== 'all' && item.group !== libGroup) continue;
+      if (!domainSeen[item.domain]) {
+        domainSeen[item.domain] = 1;
+        libDomains.push({ id: item.domain, name: item.domainName });
+      }
+      if (libDomain !== 'all' && item.domain !== libDomain) continue;
+      if (activeScene === 'quick' && item.levelGoal !== '入门') continue;
+      if (activeScene === 'solo' && !SOLO_DOMAINS[item.domain]) continue;
+      libCards.push(item);
+    }
 
     var keyword = this.data.keyword;
     var activeStatus = this.data.activeStatus;
@@ -97,6 +139,8 @@ Page({
       frequentCount: frequent.length,
       commonGroups: commonSections,
       commonCount: commonRaw.length,
+      libDomains: libDomains,
+      libCards: libCards,
       resultCount: resultCount,
       totalCount: nodes.length,
       hasFilter: !!(keyword || activeGroup !== 'all' || activeStatus !== 'all' || activeQuick)
@@ -133,6 +177,56 @@ Page({
   goFormCommon: function (e) {
     var id = e.currentTarget.dataset.id;
     wx.navigateTo({ url: '/pages/skill-form/skill-form?common=' + id });
+  },
+
+  // V2.0 发现技能：场景快捷条（真实字段筛选，不造假）
+  onSceneTap: function (e) {
+    var id = e.currentTarget.dataset.id || '';
+    this.setData({
+      activeScene: this.data.activeScene === id ? '' : id,
+      activeQuick: 'lib', libDomain: 'all'
+    }, this.refresh);
+  },
+
+  // 9 组 chip：切组时重置组内领域
+  onLibGroupTap: function (e) {
+    this.setData({ libGroup: e.currentTarget.dataset.id || 'all', libDomain: 'all' }, this.refresh);
+  },
+
+  onLibDomainTap: function (e) {
+    this.setData({ libDomain: e.currentTarget.dataset.id || 'all' }, this.refresh);
+  },
+
+  onDiscoverAll: function () {
+    this.setData({ activeQuick: 'lib', libGroup: 'all', libDomain: 'all', activeScene: '' }, this.refresh);
+  },
+
+  // FR-29：预览子目标后一键加入图谱（带入名称/领域/目标/子目标/别名，不强制进表单）
+  onCommonAdd: function (e) {
+    var id = e.currentTarget.dataset.id;
+    var cs = store.commonSkillById(id);
+    if (!cs) { wx.showToast({ title: '这条精选不存在', icon: 'none' }); return; }
+    var skills = store.getState().data.skills || [];
+    for (var i = 0; i < skills.length; i++) {
+      if (skills[i].commonId === id && !skills[i].deletedAt) {
+        wx.showToast({ title: '已在你的图谱里', icon: 'none' });
+        return;
+      }
+    }
+    var res = store.addSkill({
+      name: cs.name, domain: cs.domain, levelGoal: cs.levelGoal, goal: cs.goal,
+      goals: (cs.goals || []).slice(), commonId: cs.id, aliases: (cs.aliases || []).slice()
+    });
+    if (res.error) { wx.showToast({ title: '加入失败', icon: 'none' }); return; }
+    this.refresh();
+    wx.showToast({ title: '已加入我的图谱', icon: 'none' });
+  },
+
+  // FR-31：先试练一次，不建档
+  onCommonTrial: function (e) {
+    var id = e.currentTarget.dataset.id;
+    if (!id) return;
+    wx.navigateTo({ url: '/pages/trial/trial?common=' + id });
   },
 
   goDetail: function (e) {

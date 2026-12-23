@@ -18,7 +18,8 @@ const GEN = path.join(WEB, '.gen');
 
 const PAGES = [
   'index', 'plan', 'badges', 'timeline', 'profile',
-  'catalog', 'practice', 'skill-form', 'skill-detail'
+  'catalog', 'practice', 'skill-form', 'skill-detail',
+  'trial', 'feedback'
 ];
 const TAB_PAGES = ['index', 'plan', 'badges', 'timeline', 'profile'];
 

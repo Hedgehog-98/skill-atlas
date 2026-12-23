@@ -1,0 +1,48 @@
+<view class="{{themeClass}} page trial-page">
+
+  <!-- 遮罩上下文：明确"从哪来、能怎么退回" -->
+  <view class="trial-context">
+    <text class="trial-back" bindtap="onClose" hover-class="pressed" hover-stay-time="80">‹ 返回</text>
+    <text class="trial-ctx-text">目录 · 发现技能</text>
+  </view>
+
+  <!-- 行动卡抽屉（对齐设计稿 06） -->
+  <view class="trial-sheet">
+    <view class="sheet-grip"></view>
+    <text class="kicker">{{isTrial ? '先练一次 · 不用先建档' : '记一次练习 · ' + domainName}}</text>
+    <text class="trial-name">{{skillName}}</text>
+
+    <view class="act-box">
+      <text class="act-label">{{isTrial ? '第一条子目标' : '这次要做的'}}</text>
+      <text class="act-content">{{actionTitle}}</text>
+      <text class="act-hint">{{actionHint}}</text>
+    </view>
+
+    <view class="timer-box">
+      <view class="timer-head" bindtap="onTimerToggle" hover-class="pressed" hover-stay-time="80">
+        <text class="timer-num">{{timerText}}</text>
+        <text class="timer-state">{{timerRunning ? '点击暂停' : '点击开始计时'}}</text>
+      </view>
+      <view class="v2-btn-row timer-chips">
+        <view class="v2-btn ghost small {{duration === 5 ? 'on' : ''}}" data-min="5" bindtap="onDurationTap" hover-class="pressed" hover-stay-time="80">5 分钟</view>
+        <view class="v2-btn ghost small {{duration === 10 ? 'on' : ''}}" data-min="10" bindtap="onDurationTap" hover-class="pressed" hover-stay-time="80">10 分钟</view>
+        <view class="v2-btn ghost small {{duration === 15 ? 'on' : ''}}" data-min="15" bindtap="onDurationTap" hover-class="pressed" hover-stay-time="80">15 分钟</view>
+        <view class="timer-reset" bindtap="onTimerReset" hover-class="pressed" hover-stay-time="80">重置</view>
+      </view>
+    </view>
+
+    <view class="preview-box">
+      <text class="preview-kicker">即将记下</text>
+      <view class="preview-row"><text class="preview-key">内容</text><text class="preview-val">{{content || actionTitle}}</text></view>
+      <view class="preview-row"><text class="preview-key">日期 / 归属</text><text class="preview-val">{{today}} · {{duration}} 分钟 · {{isTrial ? '试练（可转正）' : skillName}}</text></view>
+    </view>
+
+    <text class="trial-foot" wx:if="{{isTrial}}">试练单列，不计入正式痕迹；加入图谱后转正</text>
+    <text class="trial-foot" wx:else>中断不清零，49 格痕迹只记录，不评判</text>
+
+    <view class="v2-btn-row trial-actions">
+      <view class="v2-btn solid" bindtap="onRecord" hover-class="pressed" hover-stay-time="80">记一笔</view>
+      <view class="v2-btn ghost trial-alt" bindtap="onClose" hover-class="pressed" hover-stay-time="80">先不练</view>
+    </view>
+  </view>
+</view>

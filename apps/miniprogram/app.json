@@ -8,7 +8,9 @@
     "pages/catalog/catalog",
     "pages/practice/practice",
     "pages/skill-form/skill-form",
-    "pages/skill-detail/skill-detail"
+    "pages/skill-detail/skill-detail",
+    "pages/trial/trial",
+    "pages/feedback/feedback"
   ],
   "window": {
     "navigationBarTitleText": "技能图谱",

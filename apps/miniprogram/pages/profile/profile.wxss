@@ -1,6 +1,7 @@
 /* 版权页：署名 + 版本，像一本书的最后一页。骨架见 app.wxss .colophon */
 .colophon { padding-bottom: 26rpx; }
 .colophon::before { background: var(--accent); }
+.pf-title { display: block; font-size: 40rpx; font-weight: 800; color: #26241F; margin-top: 8rpx; }
 
 .sign-row { display: flex; align-items: center; margin-top: 22rpx; }
 .avatar {
@@ -70,6 +71,11 @@
 .hs-of { font-size: 28rpx; color: #5F594D; margin-left: 8rpx; }
 .hs-cap { font-size: 24rpx; color: #3D3A33; margin-left: 12rpx; }
 .hs-sub { display: block; font-size: 22rpx; color: #5F594D; margin-top: 10rpx; }
+.hs-line { height: 1rpx; background: #EAE5D9; margin: 20rpx 0 16rpx; }
+.hs-metrics { display: flex; justify-content: space-between; }
+.hs-metric { display: flex; flex-direction: column; gap: 4rpx; }
+.hs-metric-num { font-size: 32rpx; font-weight: 800; color: #26241F; }
+.hs-metric-cap { font-size: 20rpx; color: #6B6558; }
 
 /* 领域分布：横条不用百分比堆叠，用"该领域点亮占比"。
    条长表达的是"这一类里我点亮了几成"，不是"这一类占我总投入的几成"——
@@ -112,3 +118,11 @@
 .pv-key { font-size: 22rpx; color: #6B6558; }
 .pv-val { font-size: 24rpx; color: #26241F; font-weight: 700; }
 .pv-warn { display: block; font-size: 21rpx; color: #8E2F22; line-height: 1.5; margin-top: 10rpx; }
+
+/* V2.0 成就印面板与配方预览 */
+.seal-panel { background: #FCFAF5; border: 2rpx solid #DCD5C4; border-radius: 12rpx; padding: 24rpx 22rpx; }
+.recipe-preview {
+  margin-top: 24rpx; padding: 20rpx 22rpx;
+  background: #F4F1E9; border: 2rpx solid #DCD5C4; border-radius: 10rpx;
+  font-size: 22rpx; color: #3D3A33; line-height: 1.7; white-space: pre-line;
+}

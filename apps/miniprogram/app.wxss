@@ -232,3 +232,104 @@ button { border-radius: 16rpx; }
 .sheet-btn.solid { background: var(--accent); color: #FCFAF5; }
 .sheet-btn.danger { background: #F7E4DE; color: #8E2F22; border: 2rpx solid #E0C3B9; }
 .sheet-btn.disabled { background: #EAE5D9; color: #7C7260; }
+
+/* ══ V2.0 通用组件（对齐 Ardot 七屏设计稿，令牌全部沿用上面）═════════
+   设计稿：纸底/墨色/朱砂、1px 描边、无投影无渐变；状态用实/半空/描边方块。
+   这一层只放跨页复用的骨架，页面差异写各自 wxss。 */
+
+.kicker {
+  display: block; font-size: 20rpx; font-weight: 700; letter-spacing: 3rpx;
+  color: var(--accent);
+}
+.kicker-muted { color: #6B6558; letter-spacing: 4rpx; }
+
+/* 两档按钮：主按钮朱砂实底、次按钮纸底描边。全站同一高度，避免每页各写一套 */
+.v2-btn-row { display: flex; gap: 14rpx; }
+.v2-btn {
+  flex: 1; height: 64rpx; border-radius: 8rpx;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24rpx; font-weight: 700; line-height: 1;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.v2-btn.solid { background: var(--accent); color: #FCFAF5; }
+.v2-btn.ghost { background: #F7F4EC; color: #26241F; border: 2rpx solid #DCD5C4; }
+.v2-btn.small { height: 56rpx; font-size: 22rpx; }
+.v2-btn .v2-btn-ghost { color: #5F594D; font-weight: 400; }
+
+/* 上手 7 格进度条（FR-32） */
+.quest-bar {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 4rpx; margin-bottom: 18rpx;
+}
+.quest-text { font-size: 20rpx; font-weight: 700; color: #6B6558; }
+.quest-skip { font-size: 18rpx; color: #8C8474; padding: 6rpx 0 6rpx 14rpx; flex-shrink: 0; }
+.quest-cells { display: flex; gap: 6rpx; margin-top: 10rpx; }
+.quest-cell { flex: 1; height: 8rpx; border-radius: 999rpx; background: #E6E0D2; }
+.quest-cell.on { background: var(--accent); }
+
+/* 今日一练（FR-30）：一屏一个确定动作 + 理由 + 换一个 */
+.today-card {
+  background: #FCFAF5; border: 2rpx solid #DCD5C4; border-radius: 12rpx;
+  padding: 22rpx 24rpx; margin-bottom: 18rpx;
+}
+.today-title { display: block; font-size: 28rpx; font-weight: 800; color: #26241F; margin-top: 8rpx; line-height: 1.4; }
+.today-reason { display: block; font-size: 20rpx; color: #6B6558; margin-top: 6rpx; line-height: 1.45; }
+.today-actions { margin-top: 16rpx; }
+.today-alt { flex: 0 0 180rpx; }
+
+/* 分组/领域两级 chip（FR-29）：色点 + 文字，选中填分组色 */
+.group-chip-wrap { display: flex; flex-wrap: wrap; gap: 12rpx; }
+.group-chip {
+  display: inline-flex; align-items: center; gap: 10rpx;
+  padding: 10rpx 18rpx; border-radius: 6rpx;
+  background: #FCFAF5; border: 2rpx solid #DCD5C4;
+  font-size: 20rpx; color: #3D3A33;
+}
+.group-chip-dot { width: 12rpx; height: 12rpx; border-radius: 999rpx; flex-shrink: 0; }
+.domain-chip-wrap { display: flex; flex-wrap: wrap; gap: 12rpx; }
+.domain-chip {
+  padding: 8rpx 18rpx; border-radius: 6rpx;
+  background: #F7F4EC; border: 2rpx solid #E2DCCB;
+  font-size: 20rpx; color: #6B6558;
+}
+.domain-chip.on { background: var(--accent-tint); border-color: var(--accent); color: var(--accent-deep); font-weight: 700; }
+
+/* 常用技能卡：子目标预览 + 双动作（加入图谱 / 先试练） */
+.discover-banner {
+  background: #FCFAF5; border: 2rpx solid #DCD5C4; border-radius: 12rpx;
+  padding: 24rpx 26rpx; margin-bottom: 20rpx;
+}
+.discover-title { display: block; font-size: 32rpx; font-weight: 800; color: #26241F; margin-top: 8rpx; }
+.discover-desc { display: block; font-size: 22rpx; color: #6B6558; line-height: 1.55; margin-top: 8rpx; }
+.scene-row { display: flex; flex-wrap: wrap; gap: 12rpx; margin-top: 16rpx; }
+.scene-chip {
+  padding: 8rpx 16rpx; border-radius: 6rpx;
+  background: #F7F4EC; border: 2rpx solid #E2DCCB;
+  font-size: 20rpx; color: #5F594D;
+}
+.scene-chip.on { border-color: var(--accent); color: var(--accent-deep); font-weight: 700; }
+
+.common-card {
+  background: #FCFAF5; border: 2rpx solid #DCD5C4; border-radius: 12rpx;
+  padding: 22rpx 24rpx; margin-bottom: 16rpx;
+}
+.common-card-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12rpx; }
+.common-card-name { font-size: 28rpx; font-weight: 800; color: #26241F; flex-shrink: 0; }
+.common-card-meta { font-size: 20rpx; color: #A8622B; text-align: right; }
+.common-card-goal { display: block; font-size: 22rpx; color: #5F594D; line-height: 1.5; margin-top: 8rpx; }
+.common-goals { margin-top: 12rpx; }
+.common-goal-line { display: block; font-size: 20rpx; color: #6B6558; line-height: 1.7; }
+.common-card-actions { margin-top: 16rpx; }
+
+/* 成就印：朱砂落印双内框 / 未落印灰底 */
+.seal-row { display: flex; justify-content: space-between; }
+.seal-col { display: flex; flex-direction: column; align-items: center; gap: 10rpx; }
+.seal-face {
+  width: 104rpx; height: 104rpx; border-radius: 10rpx;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 44rpx; font-weight: 800;
+}
+.seal-face.lit { background: var(--accent); color: #FCFAF5; border: 6rpx solid #FCFAF5; box-shadow: inset 0 0 0 2rpx var(--accent-deep); }
+.seal-face.unlit { background: #EAE5D9; color: #A69E8E; border: 2rpx solid #DCD5C4; }
+.seal-name { font-size: 20rpx; color: #6B6558; }
+

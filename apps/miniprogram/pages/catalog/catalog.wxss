@@ -45,3 +45,15 @@
 /* 目录行覆写：目录页无守卫文案，行高略收 */
 .catalog-head + .field + .seg-bar { margin-top: 18rpx; }
 .empty-reset { margin-top: 24rpx; }
+
+/* V2.0 发现技能：分组 chip 选中态 + 底部查看全部入口 */
+.group-chip.on {
+  background: #F7F4EC; border-color: var(--accent);
+  color: var(--accent-deep); font-weight: 700;
+}
+.discover-more {
+  height: 72rpx; border-radius: 8rpx; margin-top: 8rpx;
+  background: #F7F4EC; border: 2rpx solid #DCD5C4;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22rpx; color: var(--accent-deep);
+}

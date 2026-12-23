@@ -1584,6 +1584,93 @@ function setOnboarded(v) {
   return r.error ? r : { data: state.onboarded, error: null };
 }
 
+// ══ V2.0 增量（FR-29~35）：全部为 schema v4 可选字段，不改既有 id/统计口径 ══
+
+// FR-32：收起上手进度条（只改展示开关，进度仍从现有状态派生，不清零）
+function setQuestSkipped(v) {
+  var state = ensureState();
+  if (!state.profile || typeof state.profile !== 'object') state.profile = {};
+  state.profile.questSkipped = v !== false;
+  var r = writeState(state);
+  return r.error ? r : { data: state.profile.questSkipped, error: null };
+}
+
+// FR-31/Q2：试练单独存放在 state.trials，绝不写进 checkins——
+// 这样统计、49 格痕迹、时间线、练习记录全部零污染；加入图谱后调用 convertTrial 转正。
+function addTrial(payload) {
+  var state = ensureState();
+  var p = (payload && typeof payload === 'object') ? payload : {};
+  var commonId = rules.sanitizeText(p.commonId || '', 40);
+  if (!commonId || !commonSkillById(commonId)) return { data: null, error: 'INVALID_PAYLOAD' };
+  var date = typeof p.date === 'string' && p.date ? p.date : todayStr();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date > todayStr()) return { data: null, error: 'INVALID_PAYLOAD' };
+  var duration = (typeof p.duration === 'number' && isFinite(p.duration) && p.duration >= 0) ? Math.round(p.duration) : 0;
+  if (!Array.isArray(state.trials)) state.trials = [];
+  var trial = {
+    id: uid('tr'), commonId: commonId, date: date,
+    content: rules.sanitizeText(p.content || '', 80), duration: duration,
+    createdAt: rules.isoNow(), deletedAt: ''
+  };
+  state.trials.push(trial);
+  var r = writeState(state);
+  return r.error ? r : { data: trial, error: null };
+}
+
+function getTrials() {
+  var state = ensureState();
+  return { data: rules.aliveList(state.trials), error: null };
+}
+
+// 试练转正：把这一笔转为正式练习记录（写入 checkins 与流水），并移除对应试练条目。
+function convertTrial(trialId, skillId) {
+  var state = ensureState();
+  var trial = findById(state.trials || [], trialId);
+  if (!trial) return { data: null, error: 'NOT_FOUND' };
+  var r = checkin(skillId, { content: trial.content, duration: trial.duration, date: trial.date });
+  if (r.error) return r;
+  state = ensureState();
+  var t = findById(state.trials || [], trialId);
+  if (t) t.deletedAt = rules.isoNow();
+  var w = writeState(state);
+  return w.error ? w : { data: decorateState(state), error: null };
+}
+
+// Q3：成长卡片与技能配方——仅本地生成纯文本，由用户自行复制发送，不含心得与隐私字段
+function buildGrowthCard() {
+  var state = ensureState();
+  var stats = computeStats(state);
+  var skills = rules.aliveList(state.skills);
+  var lit = [];
+  for (var i = 0; i < skills.length; i++) if (skills[i].status === 'done') lit.push(skills[i].name);
+  var lines = [
+    '【技能图谱 · 成长卡片】',
+    '已点亮 ' + stats.doneSkills + '/' + stats.totalSkills + ' 项技能',
+    '累计练习 ' + stats.totalCheckins + ' 次 · 连续 ' + stats.streak + ' 天',
+    '点亮：' + (lit.length ? lit.join('、') : '还没有点亮的技能')
+  ];
+  return { data: lines.join('\n'), error: null };
+}
+
+function buildRecipe(skillId) {
+  var state = ensureState();
+  var skill = findById(state.skills, skillId);
+  if (!skill) return { data: null, error: 'NOT_FOUND' };
+  var dom = findDomain(skill.domain);
+  var lines = ['【技能配方】' + skill.name, '领域：' + (dom ? dom.name : '其他') + ' · ' + (skill.levelGoal || '入门')];
+  if (skill.goal) lines.push('目标：' + skill.goal);
+  var gs = rules.aliveList(skill.goals);
+  for (var i = 0; i < gs.length; i++) lines.push((i + 1) + '. ' + gs[i].text);
+  if (skill.prereqIds && skill.prereqIds.length) {
+    var pre = [];
+    for (var j = 0; j < skill.prereqIds.length; j++) {
+      var p = findById(state.skills, skill.prereqIds[j]);
+      if (p) pre.push(p.name);
+    }
+    if (pre.length) lines.push('前置：' + pre.join('、'));
+  }
+  return { data: lines.join('\n'), error: null };
+}
+
 // 容量测量：对照微信单 key 1MB / 总 10MB 上限，接近阈值时预警
 function getStorageInfo() {
   var state = ensureState();
@@ -1633,6 +1720,12 @@ module.exports = {
   hasMirror: hasMirror,
   isOnboarded: isOnboarded,
   setOnboarded: setOnboarded,
+  setQuestSkipped: setQuestSkipped,
+  addTrial: addTrial,
+  getTrials: getTrials,
+  convertTrial: convertTrial,
+  buildGrowthCard: buildGrowthCard,
+  buildRecipe: buildRecipe,
   todayStr: todayStr,
   formatDate: formatDate,
   addDays: addDays

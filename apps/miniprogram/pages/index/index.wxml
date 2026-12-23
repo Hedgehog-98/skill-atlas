@@ -1,5 +1,27 @@
 <view class="{{themeClass}} page">
 
+  <!-- FR-32：上手 7 格进度条。全部从现有状态派生，可收起，不清零 -->
+  <view class="quest" wx:if="{{quest && !quest.skipped && quest.count < quest.total}}">
+    <view class="quest-bar">
+      <text class="quest-text">上手 {{quest.count}}/{{quest.total}} · {{quest.nextText}}</text>
+      <text class="quest-skip" bindtap="onQuestSkip" hover-class="pressed" hover-stay-time="80">先不参加 ×</text>
+    </view>
+    <view class="quest-cells">
+      <view class="quest-cell {{item.on ? 'on' : ''}}" wx:for="{{quest.cells}}" wx:key="name"></view>
+    </view>
+  </view>
+
+  <!-- FR-30：今日一练。一屏一个确定动作 + 理由 + 开始练 / 换一个 -->
+  <view class="today-card" wx:if="{{todayAction}}">
+    <text class="kicker">今日一练 · 今天排了</text>
+    <text class="today-title">{{todayAction.title}}</text>
+    <text class="today-reason">{{todayAction.reason}}</text>
+    <view class="v2-btn-row today-actions">
+      <view class="v2-btn solid" bindtap="onTodayStart" hover-class="pressed" hover-stay-time="80">开始练</view>
+      <view class="v2-btn ghost small today-alt" bindtap="onTodayShuffle" hover-class="pressed" hover-stay-time="80">换一个 ›</view>
+    </view>
+  </view>
+
   <!-- 主指标：只留一个数字。原来 exp/等级/完成率/连续天数/徽章并列，用户不知道看哪个。
        已点亮数用强调色：这是全页唯一"值得被看见"的数字，其余都是墨色。 -->
   <view class="head-line" wx:if="{{head && head.total > 0}}">
@@ -15,7 +37,7 @@
        等于让用户做选择；所以合并成一条，按优先级取一个。
        标题与正文分两行：挤在一行时 kicker 像被正文压住，读起来是一个长句；
        分开后「接上次」是标签，「5 天没练了…」才是话。 -->
-  <view class="notice {{nextAction.kind === 'next' ? 'next' : 'welcome'}}" wx:if="{{nextAction}}"
+  <view class="notice {{nextAction.kind === 'next' ? 'next' : 'welcome'}}" wx:if="{{!todayAction && nextAction}}"
         bindtap="goNextAction" hover-class="pressed" hover-stay-time="60">
     <view class="notice-main">
       <text class="notice-kicker">{{nextAction.kicker}}</text>

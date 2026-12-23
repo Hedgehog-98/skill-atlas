@@ -1,10 +1,13 @@
 /* 图谱页：标本区 + 目录。公共骨架见 app.wxss（.page/.sheet/.chip/.seg-*） */
 
+/* V2.0：上手进度条容器（内部 .quest-bar/.quest-cells 在 app.wxss） */
+.quest { display: block; }
+
 /* ── 主指标：一屏只留一个数字 ─────────────────────────────
    原来整行是 30rpx/800 的「2 / 13 项已点亮」，字号偏大、颜色全墨，
    和下面的标本卡片抢同一层视觉重量。设计稿把它拆成 25px 数字 + 小字，
    数字用强调色：全页只有这一个数字值得被先看到。 */
-.head-line { display: flex; align-items: flex-end; justify-content: space-between; padding: 0 2rpx 18rpx; }
+.head-line { display: flex; align-items: flex-end; justify-content: space-between; padding: 0 2rpx 14rpx; }
 .head-main-wrap { display: flex; align-items: baseline; }
 .head-num { font-size: 50rpx; font-weight: 700; color: var(--accent); line-height: 1.05; letter-spacing: -1rpx; }
 .head-of { font-size: 26rpx; color: #5F594D; margin-left: 8rpx; }
@@ -37,27 +40,27 @@
   background: #FCFAF5;
   border: 2rpx solid #DCD5C4;
   border-radius: 12rpx;
-  padding: 26rpx 26rpx 24rpx;
+  padding: 20rpx 22rpx 20rpx;
 }
 .plate::before {
-  content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 8rpx;
+  content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 6rpx;
   background: var(--accent); border-radius: 12rpx 0 0 12rpx;
 }
 
 /* 器具在左，注解在右，中间不留引线（窄屏下引线必然挤） */
-.specimen { display: flex; align-items: center; margin-top: 6rpx; }
+.specimen { display: flex; align-items: center; margin-top: 4rpx; }
 .figure {
-  width: 172rpx; height: 190rpx; flex-shrink: 0;
+  width: 136rpx; height: 150rpx; flex-shrink: 0;
   display: flex; align-items: center; justify-content: center;
 }
-.motif { width: 172rpx; height: 184rpx; }
-.anno-col { flex: 1; min-width: 0; padding-left: 26rpx; border-left: 1rpx solid #EAE5D9; }
-.anno { padding: 7rpx 0; }
+.motif { width: 136rpx; height: 146rpx; }
+.anno-col { flex: 1; min-width: 0; padding-left: 22rpx; border-left: 1rpx solid #EAE5D9; }
+.anno { padding: 5rpx 0; }
 .anno:not(:last-child) { border-bottom: 1rpx dashed #EAE5D9; }
-.anno-label { display: block; font-size: 22rpx; color: var(--accent); font-weight: 700; }
-.anno-text { display: block; font-size: 26rpx; color: #3D3A33; line-height: 1.5; margin-top: 4rpx; }
+.anno-label { display: block; font-size: 20rpx; color: #6B6558; }
+.anno-text { display: block; font-size: 24rpx; color: #3D3A33; line-height: 1.4; margin-top: 2rpx; font-weight: 700; }
 
-.plate-title-row { display: flex; align-items: center; justify-content: space-between; margin-top: 16rpx; }
+.plate-title-row { display: flex; align-items: center; justify-content: space-between; margin-top: 12rpx; }
 .plate-name { font-size: 38rpx; font-weight: 800; color: #26241F; flex: 1; min-width: 0; }
 .plate-goal { display: block; font-size: 26rpx; color: #5F594D; line-height: 1.55; margin-top: 8rpx; }
 .lead-text { display: block; font-size: 24rpx; color: #5F594D; line-height: 1.6; margin-top: 8rpx; }
@@ -70,10 +73,10 @@
    在 rpx→px 取整后会超出容器 0.1px，第 7 格被挤到下一行——
    实测渲染出来是 6 列 × 8 行，剩下的两格单独掉在末尾。
    固定 40rpx × 7 = 280rpx 是精确值，不受取整影响。 */
-.trace-block { display: flex; align-items: flex-end; margin-top: 18rpx; }
+.trace-block { display: flex; align-items: flex-end; margin-top: 14rpx; }
 .trace-left { flex-shrink: 0; }
-.trace-grid { display: flex; flex-wrap: wrap; width: 280rpx; flex-shrink: 0; }
-.trace-cell { width: 40rpx; height: 38rpx; display: flex; box-sizing: border-box; }
+.trace-grid { display: flex; flex-wrap: wrap; width: 238rpx; flex-shrink: 0; }
+.trace-cell { width: 34rpx; height: 32rpx; display: flex; box-sizing: border-box; }
 /* 格子之间不留缝：相邻格的 1rpx 边框叠在一起，正好是一道分隔线。
    这样 49 格连成一整块"日历砖"，断档区就是一大片连续留白——
    加了 padding 之后每格变成独立小卡片，断档只剩 49 个小点，看不出"连续空了两周"。 */
@@ -81,16 +84,16 @@
 .trace-dot.on { background: var(--accent); border-color: var(--accent-deep); }
 .trace-cap { display: block; font-size: 20rpx; color: #6B6558; margin-top: 10rpx; letter-spacing: 1rpx; }
 .trace-side { flex: 1; padding-left: 24rpx; display: flex; flex-direction: column; align-items: flex-end; }
-.trace-side-num { font-size: 52rpx; font-weight: 700; color: var(--accent); line-height: 1; letter-spacing: -1rpx; }
-.trace-side-cap { font-size: 22rpx; color: #6B6558; margin-top: 6rpx; }
+.trace-side-num { font-size: 44rpx; font-weight: 700; color: var(--accent); line-height: 1; letter-spacing: -1rpx; }
+.trace-side-cap { font-size: 20rpx; color: #6B6558; margin-top: 6rpx; }
 
-.plate-actions { display: flex; margin-top: 20rpx; }
+.plate-actions { display: flex; margin-top: 16rpx; }
 .plate-btn {
-  flex: 1; text-align: center; padding: 22rpx 16rpx; border-radius: 8rpx;
-  background: var(--accent); color: #FCFAF5; font-size: 28rpx; font-weight: 700;
+  flex: 1; text-align: center; padding: 16rpx 14rpx; border-radius: 8rpx;
+  background: var(--accent); color: #FCFAF5; font-size: 24rpx; font-weight: 700;
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
-.plate-btn.ghost { background: #FCFAF5; color: var(--accent-deep); border: 2rpx solid var(--accent-line); margin-left: 16rpx; }
+.plate-btn.ghost { background: #F7F4EC; color: #26241F; border: 2rpx solid #DCD5C4; margin-left: 14rpx; }
 
 /* 空态 */
 .empty-plate { display: flex; flex-direction: column; align-items: center; padding: 48rpx 30rpx 40rpx; }

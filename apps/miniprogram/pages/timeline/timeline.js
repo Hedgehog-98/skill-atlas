@@ -24,6 +24,7 @@ Page({
     groups: [],
     totalEvents: 0,
     totalSkills: 0,
+    monthSummary: null,
     filterType: 'all',
     filterTabs: [
       { id: 'all', name: '全部' },
@@ -97,8 +98,23 @@ Page({
       });
       groups.push({ date: order[j], label: this.formatDateLabel(order[j]), items: items });
     }
+    // 月度小结：只算本月真实事件，不编造练习天数
+    var month = store.todayStr().slice(0, 7);
+    var checkins = 0, lights = 0, monthEvents = 0;
+    for (var m = 0; m < events.length; m++) {
+      if (String(events[m].date || '').indexOf(month) !== 0) continue;
+      monthEvents++;
+      if (events[m].type === 'checkin') checkins++;
+      if (events[m].type === 'complete') lights++;
+    }
+    var monthSummary = monthEvents > 0 ? {
+      title: parseInt(month.split('-')[1], 10) + ' 月小结',
+      text: '练习 ' + checkins + ' 次 · 点亮 ' + lights + ' 项技能 · 留下 ' + monthEvents + ' 条记录'
+    } : null;
+
     this.setData({
       groups: groups, totalEvents: events.length, filterTabs: filterTabs,
+      monthSummary: monthSummary,
       // 空态要分「没建技能」和「建了但没练」两种——说错话比不说更糟
       totalSkills: (d.skills || []).length
     });

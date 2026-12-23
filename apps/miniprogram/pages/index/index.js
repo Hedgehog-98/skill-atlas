@@ -2,6 +2,88 @@ var store = require('../../utils/store.js');
 var view = require('../../utils/atlas-view.js');
 var themeApply = require('../../utils/theme-apply.js');
 
+// FR-32「7 天点亮第一枚印」：全部从现有状态派生，不新增字段、不改 schema v4。
+// 每一步都是用户已经做成的一件具体事；跳过只收起入口，不清零进度。
+var QUEST_STEPS = [
+  { name: '打开图谱', hint: '看清今天从哪开始' },
+  { name: '建第一项技能', hint: '给想学的事立一份档案' },
+  { name: '勾掉一条子目标', hint: '把大目标拆成能做完的一步' },
+  { name: '记下一次练习', hint: '留下一格真实痕迹' },
+  { name: '连着练两天', hint: '让痕迹连成一小段' },
+  { name: '排一个计划', hint: '给下一次练习定个时间' },
+  { name: '点亮第一项技能', hint: '落一枚属于你的印' }
+];
+
+function buildQuest(d, stats) {
+  var skills = (d && d.skills) || [];
+  var done = [
+    store.isOnboarded() || skills.length > 0,
+    skills.length > 0,
+    (stats && stats.doneGoals || 0) >= 1,
+    (stats && stats.totalCheckins || 0) >= 1,
+    (stats && stats.streak || 0) >= 2,
+    (stats && stats.totalPlans || 0) >= 1,
+    (stats && stats.doneSkills || 0) >= 1
+  ];
+  var count = 0;
+  for (var i = 0; i < done.length; i++) if (done[i]) count++;
+  var next = -1;
+  for (var j = 0; j < done.length; j++) if (!done[j]) { next = j; break; }
+  var cells = [];
+  for (var k = 0; k < QUEST_STEPS.length; k++) cells.push({ on: done[k], name: QUEST_STEPS[k].name });
+  return {
+    count: count,
+    total: QUEST_STEPS.length,
+    cells: cells,
+    nextText: next >= 0 ? ('下一步：' + QUEST_STEPS[next].name) : '7 天任务已完成',
+    skipped: !!(d && d.profile && d.profile.questSkipped)
+  };
+}
+
+// FR-30「今日一练」：从现有技能/子目标/常用库确定性派生候选，一次只呈现一条。
+// 选不出来时不硬塞假动作，返回 null 回退到原「接上次 / 下一步」提示。
+function buildTodayOptions(nodes, welcome, nextStep, d) {
+  var out = [];
+  var seen = {};
+  function push(item) {
+    var key = (item.skillId || '') + '|' + (item.commonId || '') + '|' + item.title;
+    if (seen[key]) return;
+    seen[key] = 1;
+    out.push(item);
+  }
+  function firstOpenGoal(node) {
+    var gs = (node && node.goals) || [];
+    for (var i = 0; i < gs.length; i++) if (!gs[i].done && !gs[i].deletedAt) return gs[i].text;
+    return '';
+  }
+  if (welcome && welcome.node) {
+    var w = welcome.node;
+    push({ title: firstOpenGoal(w) || ('练 5 分钟：' + w.name),
+      reason: w.name + ' · 接上次', skillId: w.id, commonId: '' });
+  }
+  if (nextStep && nextStep.node) {
+    var n = nextStep.node;
+    push({ title: firstOpenGoal(n) || ('复习 ' + n.name),
+      reason: n.name + ' · 下一步可解锁', skillId: n.id, commonId: '' });
+  }
+  for (var i = 0; i < nodes.length && out.length < 6; i++) {
+    var node = nodes[i];
+    if (node.isDone || node.isLocked) continue;
+    var g = firstOpenGoal(node);
+    if (g) push({ title: g, reason: node.name + ' · 未完成子目标', skillId: node.id, commonId: '' });
+  }
+  if (!nodes.length) {
+    var commons = (d && d.commonSkills) || store.COMMON_SKILLS || [];
+    for (var c = 0; c < commons.length && out.length < 3; c++) {
+      var cs = commons[c];
+      if (cs.id !== 'c_home_cooking' && cs.id !== 'c_react' && cs.id !== 'c_excel') continue;
+      push({ title: (cs.goals && cs.goals[0]) || cs.goal, reason: cs.name + ' · 内置精选 · 不用先建档',
+        skillId: '', commonId: cs.id });
+    }
+  }
+  return out;
+}
+
 Page({
   data: {
     profile: {},
@@ -28,6 +110,11 @@ Page({
     welcome: null,
     nextStep: null,
     nextAction: null,
+    // V2.0：上手进度条与今日一练（纯派生，不改 schema）
+    quest: null,
+    todayOptions: [],
+    todayIndex: 0,
+    todayAction: null,
     // 首次引导：三步。只在新装（没有数据）时出现一次，看完写 onboarded=true。
     // 不做插图讲情怀——三步之后直接落到"建第一项技能"，所以最后一屏就是入口。
     showOnboard: false,
@@ -122,8 +209,14 @@ Page({
     var focus = this.pickFocus(nodes, filtered);
     var welcome = view.welcomeBack(nodes, today);
     var nextStep = view.nextUnlock(nodes);
+    var todayOptions = buildTodayOptions(nodes, welcome, nextStep, d);
+    var todayAction = todayOptions.length
+      ? todayOptions[this.data.todayIndex % todayOptions.length] : null;
 
     this.setData({
+      quest: buildQuest(d, d.stats || {}),
+      todayOptions: todayOptions,
+      todayAction: todayAction,
       profile: d.profile || {},
       stats: d.stats || {},
       level: (d.stats && d.stats.level) || {},
@@ -265,6 +358,26 @@ Page({
     var a = this.data.nextAction;
     if (!a || !a.id) return;
     wx.navigateTo({ url: '/pages/skill-detail/skill-detail?id=' + a.id });
+  },
+
+  // FR-32：收起上手进度条（不清零已完成步数）
+  onQuestSkip: function () {
+    store.setQuestSkipped(true);
+    this.refresh();
+  },
+
+  // FR-30：「换一个」在确定性候选里轮转，不随机抖动
+  onTodayShuffle: function () {
+    if (!this.data.todayOptions.length) return;
+    this.setData({ todayIndex: (this.data.todayIndex + 1) % this.data.todayOptions.length }, this.refresh);
+  },
+
+  // FR-30/31：「开始练」进首练行动卡；已有技能带上技能 id，无技能带常用库 id
+  onTodayStart: function () {
+    var a = this.data.todayAction;
+    if (!a) return;
+    var q = a.skillId ? ('skill=' + a.skillId) : (a.commonId ? ('common=' + a.commonId) : '');
+    wx.navigateTo({ url: '/pages/trial/trial' + (q ? ('?' + q) : '') });
   },
 
   // 空态可以直接载入示例：入口就在眼前，不用先去「我的」找

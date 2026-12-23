@@ -1,0 +1,55 @@
+<view class="{{themeClass}} page">
+
+  <view class="fb-head">
+    <text class="kicker">练习已记下</text>
+    <text class="fb-title">{{headline}}</text>
+  </view>
+
+  <!-- 即时反馈卡：一屏只回答「我得到什么、下一步在哪」 -->
+  <view class="fb-card">
+    <view class="fb-grid-row">
+      <view class="fb-grid">
+        <view class="fb-cell" wx:for="{{trace}}" wx:for-item="cell" wx:key="date">
+          <view class="fb-dot {{cell.on ? 'on' : ''}} {{cell.fresh ? 'fresh' : ''}} {{cell.preview ? 'preview' : ''}}"></view>
+        </view>
+      </view>
+      <view class="fb-stat">
+        <text class="fb-streak">连续 {{streak}} 天</text>
+        <text class="fb-stat-cap">{{isTrial ? '试练 · 暂不计入' : '+1 格痕迹'}}</text>
+      </view>
+    </view>
+
+    <view class="fb-line"></view>
+
+    <view class="fb-prog-row">
+      <text class="fb-prog-label">技能进度</text>
+      <text class="fb-prog-text">{{skillName}} · 子目标 {{goalDone}}/{{goalTotal}}{{goalLeft > 0 ? '，距点亮还差 ' + goalLeft + ' 步' : '，子目标已全完成'}}</text>
+    </view>
+    <view class="fb-prog-row" wx:if="{{nextBadge}}">
+      <text class="fb-prog-label">下一枚印</text>
+      <text class="fb-prog-text">{{nextBadge.name}} · {{nextBadge.desc}}（{{nextBadge.current}}/{{nextBadge.target}}）</text>
+    </view>
+  </view>
+
+  <!-- 试练转正：Q2 口径，加入图谱后转正不重复计数 -->
+  <view class="conv-card" wx:if="{{isTrial}}">
+    <text class="kicker">试练记录 · 单列</text>
+    <text class="conv-text">把「{{skillName}}」加入我的图谱，继续这条痕迹？</text>
+    <view class="v2-btn-row conv-actions">
+      <view class="v2-btn solid small" bindtap="onConvert" hover-class="pressed" hover-stay-time="80">加入图谱</view>
+      <view class="v2-btn ghost small conv-alt" bindtap="onAgain" hover-class="pressed" hover-stay-time="80">先看看</view>
+    </view>
+  </view>
+
+  <!-- 回流区：不把用户丢在结束页 -->
+  <view class="fb-more">
+    <text class="fb-more-label">今天还可以</text>
+    <view class="v2-btn-row">
+      <view class="v2-btn ghost small" bindtap="onAgain" hover-class="pressed" hover-stay-time="80">再练一条 ›</view>
+      <view class="v2-btn ghost small" bindtap="onTimeline" hover-class="pressed" hover-stay-time="80">看时间线 ›</view>
+    </view>
+    <text class="fb-more-note">明天「今日一练」会优先接上这次练过的技能</text>
+  </view>
+
+  <text class="fb-foot">中断不清零，49 格痕迹只记录，不评判</text>
+</view>
